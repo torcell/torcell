@@ -1222,9 +1222,9 @@
   
   body.dz-D table.dept-table td.dpto-col.mat-pend,body.dz-D table.dept-table td.dpto-col.mat-prep{padding-top:8px;}
   @media (max-width:700px){body.dz-D table.dept-table td.dpto-col.mat-pend,body.dz-D table.dept-table td.dpto-col.mat-prep{padding-top:4px;}
-  body.dz-D td.dpto-col.mat-pend::before,body.dz-D td.dpto-col.mat-prep::before{top:0;left:0;width:12px;height:12px;font-size:9px;line-height:12px;}}
+  body.dz-D td.dpto-col.mat-pend::before,body.dz-D td.dpto-col.mat-prep::before{top:0;left:0;--cap-h:12px;width:12px;font-size:9px;}}
   
-  body.dz-D td.dpto-col.mat-pend::before,body.dz-D td.dpto-col.mat-prep::before{top:3px;left:3px;margin-left:0;width:15px;height:15px;font-size:10px;line-height:15px;}
+  body.dz-D td.dpto-col.mat-pend::before,body.dz-D td.dpto-col.mat-prep::before{top:3px;left:3px;margin-left:0;--cap-h:15px;width:15px;font-size:10px;} /* @@insignia-redonda: el alto lo manda --cap-h del molde (antes height:15px con min-width:18px del molde = ovoide) */
   
   
   body.dz-D .cell-td.st-pendiente{background:color-mix(in srgb,var(--pendiente) 16%,var(--panel));box-shadow:none;}
@@ -2201,7 +2201,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.73.224';
+const APP_VERSION = '0.73.225';
 const BACKEND_REQUERIDO = 57;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
