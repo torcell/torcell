@@ -241,6 +241,9 @@
   .mat-tabla{width:100%;border-collapse:collapse;font-size:12.5px;}
   .mat-tabla th, .mat-tabla td{border:1px solid var(--border);padding:6px 7px;text-align:center;vertical-align:middle;}
   .mat-tabla th{background:var(--panel-soft);font-size:11.5px;color:var(--sub);position:sticky;top:0;z-index:1;}
+  /* @@encabezado-linea: la linea de abajo del encabezado pegado es del encabezado, no de la tabla colapsada */
+  .mat-tabla th{border-bottom-width:0;box-shadow:inset 0 -1px 0 var(--border);}
+  .mat-tabla tr:has(>th)+tr>td{border-top-width:0;}
   .mat-tabla td.mat-nombre{text-align:left;font-weight:700;white-space:nowrap;}
   .mat-tabla tr.mat-pend td.mat-nombre::before{content:'!';display:inline-block;width:16px;height:16px;margin-right:6px;border-radius:50%;background:var(--rojo-tag);color:#fff;font-size:11px;line-height:16px;text-align:center;}
   .mat-tabla tr.mat-resalta td{background:rgba(255,193,7,.22);}
@@ -1206,6 +1209,9 @@
   .vt-head .ribbon-flag.estado-badge{width:auto;}
   body.dz-D table.dept-table{border-collapse:collapse;border-spacing:0 !important;}
   body.dz-D table.dept-table :is(th,td){border:1px solid var(--border-strong);}
+  /* @@encabezado-linea: con el encabezado pegado arriba la tabla colapsada le saca la linea de abajo; se dibuja con sombra */
+  body.dz-D table.dept-table th{border-bottom-width:0;box-shadow:inset 0 -1px 0 var(--border-strong);}
+  body.dz-D table.dept-table tbody:first-of-type tr:first-child>td{border-top-width:0;}
   body.dz-D table.dept-table td.cell-td{border-left-width:4px;}
   body.dz-D table.dept-table td.cell-td.st-pendiente{border-left-color:var(--pendiente);}
   body.dz-D table.dept-table td.cell-td.st-proceso{border-left-color:var(--proceso);}
@@ -2195,7 +2201,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.73.223';
+const APP_VERSION = '0.73.224';
 const BACKEND_REQUERIDO = 57;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
