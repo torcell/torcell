@@ -11,6 +11,7 @@
 <script>(function(){try{var t=sessionStorage.getItem('hubSesion')||localStorage.getItem('hubSesion');var h=t?JSON.parse(t):null;if(h&&h.secciones&&h.secciones.indexOf('oficina')===-1){try{sessionStorage.setItem('progresoObraAvisoGate','No tienes acceso a esa sección. Elige una de las disponibles.');}catch(e){}window.__gateErr={d:'index.html?menu=1',t:'permiso'};}}catch(e){}})();</script>
 <title>Oficina Técnica · Obra Bellavista</title>
 <link rel="stylesheet" href="carga.css?v=8">
+<link rel="stylesheet" href="capsulas.css?v=1"><!-- @@molde-capsulas -->
 <script id="temasComun">(function(){var K='obraTemaComun',L=[["claro", "Claro"], ["oscuro", "Oscuro"], ["obra", "Obra"], ["verde-azul", "Verde azulado"]],D='obra';
 function ok(v){for(var i=0;i<L.length;i++)if(L[i][0]===v)return true;return false;}
 function pon(t){document.documentElement.setAttribute('data-tema',t);}
@@ -33,7 +34,7 @@ body::before{content:'';position:fixed;left:0;top:0;width:100%;height:100%;heigh
 .pg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;}
 .pg-t{border:1px solid var(--line);background:var(--panel);padding:10px 12px;display:flex;flex-direction:column;gap:4px;}
 .pg-t span{font-size:12px;color:var(--sub);font-weight:600;}
-.pg-t b{font-size:22px;font-weight:800;}
+.pg-t b{font-size:19px;font-weight:600;}
 .pg-n{margin:10px 0 0;font-size:12px;color:var(--sub);}
 
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 'Segoe UI',system-ui,sans-serif}
@@ -213,6 +214,7 @@ td input[type=date]{min-width:130px}
 /* icono a la izquierda del botón, texto al medio */
 button:has(>.ic.ib){position:relative;padding-left:34px;padding-right:34px;text-align:center;}
 button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-align:baseline;}
+@media(max-width:520px){header h1 .enc{display:block;margin:2px 0 0 0;}}
 </style>
 <style>
 /* ==== invitado: solo mira ==== */
@@ -242,7 +244,8 @@ header #guardarBtn{order:10;}
 header #temaComun{order:97;margin-left:auto !important;}
 header #irMenuA{order:98;}
 header #salir{order:99;}
-header .hq b{font-weight:700;}
+header .hq b{font-weight:600;}
+header h1 .enc{display:inline-block;white-space:nowrap;margin-left:12px;font-size:13px;font-weight:400;color:var(--sub);}
 :root[data-tema="claro"] header .btn,:root[data-tema="oscuro"] header .btn,:root[data-tema="obra"] header .btn{background:var(--panel);color:var(--text);border:1px solid var(--c-strong);font-weight:600;}
 :root[data-tema="claro"] header .btn:hover,:root[data-tema="oscuro"] header .btn:hover,:root[data-tema="obra"] header .btn:hover{background:var(--c-soft);border-color:var(--c-accent);}
 :root[data-tema="claro"] header p,:root[data-tema="oscuro"] header p,:root[data-tema="obra"] header p{color:var(--sub);opacity:1;}
@@ -259,11 +262,11 @@ header .hq b{font-weight:700;}
 
 <script>try{if(sessionStorage.getItem('cargaEntrando')==='1')document.getElementById('cgV3').className='cg3 cgquieta';}catch(e){}</script>
 <script src="carga.js?v=11"></script>
-<script src="flujo.js?v=3"></script><!-- @@flujo-comun -->
+<script src="flujo.js?v=4"></script><!-- @@flujo-comun -->
 <script src="rendimiento.js?v=15"></script><!-- @@rendimiento-comun -->
 <script>if(!window.CargaPagina){var o=document.getElementById('cargaGlobal');if(o)o.style.display='none';window.CargaPagina={el:null,cortar:function(){},espera:function(){},hecho:function(){},mensaje:function(){},fin:function(){return Promise.resolve();},error:function(d){if(d)location.replace(d);return Promise.resolve();},salir:function(d){if(d)location.replace(d);return Promise.resolve();}};window.salirConError=function(d){if(d)location.replace(d);};}</script>
 <header>
-  <img class="brand-logo lt" alt="Constructora Cerro Apoquindo" src="img/logo-claro.png?v=1"><img class="brand-logo dk" alt="Constructora Cerro Apoquindo" src="img/logo-oscuro.png?v=1"><div class="t"><h1><i class="ic ic-escuadra"></i> Oficina Técnica</h1><p>Obra Bellavista · La Florida</p><p class="hq">Conectado como: <b id="quien"></b> · Encargado de sección: <b>Edwin Carroz</b></p></div>
+  <img class="brand-logo lt" alt="Constructora Cerro Apoquindo" src="img/logo-claro.png?v=1"><img class="brand-logo dk" alt="Constructora Cerro Apoquindo" src="img/logo-oscuro.png?v=1"><div class="t"><h1><i class="ic ic-escuadra"></i> Oficina Técnica<span class="enc">Encargado: Edwin Carroz</span></h1><p>Obra Bellavista · La Florida</p><p class="hq">Conectado como: <b id="quien"></b></p></div>
   
   <button class="cs-btn" id="irMenuA" type="button"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg><span>Cambiar de sección</span></button>
   <button class="btn" id="temaComun" type="button">Tema</button>

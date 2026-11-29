@@ -32,6 +32,7 @@ const FLUJO_CSS = `
 .fl-enl{display:flex;align-items:center;gap:8px;color:var(--sub);font-size:12px;}
 .fl-enl svg{flex:none;width:14px;height:62px;}
 .fl-sep{height:0;}
+.fl-ok{display:inline-block;width:12px;height:12px;margin-left:7px;vertical-align:-1px;border-radius:50%;background:#2e7d4f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 6.2l2 2 4-4.4' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat;}
 .fl-dest{animation:flDest 1.2s ease-out;}
 @keyframes flDest{0%{box-shadow:0 0 0 3px var(--acc,var(--accent,#0b6b86));}100%{box-shadow:0 0 0 3px transparent;}}
 .fl-cu li.fl-vin{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;}
@@ -51,7 +52,7 @@ function dibujarFlujo(raiz, vinculos){
   vinculos = vinculos || {};
   if(!document.getElementById('flujoCss')){ const s = document.createElement('style'); s.id = 'flujoCss'; s.textContent = FLUJO_CSS; document.head.appendChild(s); }
   const fila = f => '<div class="fl-sec"><p class="fl-rol">' + esc(f.rol) + '</p><div class="fl-fila">' + f.pasos.map(p =>
-    '<div class="fl-caja"><div class="fl-ce" style="background:' + f.color + '">' + esc(p.t) + '</div><ul class="fl-cu">' + p.l.map(x => vinculos[x] ? '<li class="fl-vin" tabindex="0" role="link" data-ir="' + esc(vinculos[x]) + '">' + esc(x) + '</li>' : '<li>' + esc(x) + '</li>').join('') + '</ul></div>').join('') + '</div></div>';
+    '<div class="fl-caja"><div class="fl-ce" style="background:' + f.color + '">' + esc(p.t) + '</div><ul class="fl-cu">' + p.l.map(x => vinculos[x] ? '<li class="fl-vin" tabindex="0" role="link" data-ir="' + esc(vinculos[x]) + '">' + esc(x) + '<span class="fl-ok" title="Hecho" aria-label="Hecho"></span></li>' : '<li>' + esc(x) + '</li>').join('') + '</ul></div>').join('') + '</div></div>';
   const medio = '<div class="fl-medio">' + [0, 1, 2, 3].map(c => { const e = FLUJO_ENLACES.find(x => x.col === c); return e ? '<div class="fl-enl">' + flechaVert(e.baja) + '<span>' + esc(e.txt) + '</span></div>' : '<div></div>'; }).join('') + '</div>';
   if(!raiz.dataset.vin){ raiz.dataset.vin = '1'; const ir = e => { const li = e.target.closest('[data-ir]'); if(!li || (e.type === 'keydown' && e.key !== 'Enter')) return; const t = document.getElementById(li.dataset.ir); if(!t) return; t.scrollIntoView({block: 'start'}); t.classList.remove('fl-dest'); void t.offsetWidth; t.classList.add('fl-dest'); }; raiz.addEventListener('click', ir); raiz.addEventListener('keydown', ir); }
   raiz.innerHTML = '<div class="fl">' + fila(FLUJO[0]) + medio + fila(FLUJO[1]) + '</div>';
