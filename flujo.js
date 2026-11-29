@@ -32,9 +32,11 @@ const FLUJO_CSS = `
 .fl-enl{display:flex;align-items:center;gap:8px;color:var(--sub);font-size:12px;}
 .fl-enl svg{flex:none;width:14px;height:62px;}
 .fl-sep{height:0;}
-.fl-ok{display:inline-block;width:12px;height:12px;margin-left:7px;vertical-align:-1px;border-radius:50%;background:#2e7d4f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 6.2l2 2 4-4.4' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat;}
+.fl-ok{display:inline-block;width:14px;height:14px;margin-left:7px;vertical-align:-2px;background:var(--acc,var(--accent,#0b6b86));-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='butt' stroke-linejoin='miter'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='butt' stroke-linejoin='miter'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") center/contain no-repeat;}   /* @@flujo-check: check del set Lápiz, toma el color del tema */
 .fl-dest{animation:flDest 1.2s ease-out;}
 @keyframes flDest{0%{box-shadow:0 0 0 3px var(--acc,var(--accent,#0b6b86));}100%{box-shadow:0 0 0 3px transparent;}}
+.fl-cu li.fl-vin{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}   /* @@flujo-check: el check queda en el borde derecho aunque el texto baje de línea */
+.fl-cu li.fl-vin .fl-ok{margin:.3em 0 0 0;flex:none;}
 .fl-cu li.fl-vin{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;}
 .fl-cu li.fl-vin:hover,.fl-cu li.fl-vin:focus-visible{color:var(--acc,var(--accent,#0b6b86));outline:none;}
 @media (max-width:720px){

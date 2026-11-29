@@ -1621,6 +1621,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 <script>try{if(sessionStorage.getItem('cargaEntrando')==='1')document.getElementById('cgV3').className='cg3 cgquieta';}catch(e){}</script>
 <script src="carga.js?v=11"></script>
+<script src="comun.js?v=1"></script><!-- @@comun -->
 <script src="rendimiento.js?v=16" defer></script><!-- @@rendimiento-comun -->
 <script>if(!window.CargaPagina){var o=document.getElementById('cargaGlobal');if(o)o.style.display='none';window.CargaPagina={el:null,cortar:function(){},espera:function(){},hecho:function(){},mensaje:function(){},fin:function(){return Promise.resolve();},error:function(d){if(d)location.replace(d);return Promise.resolve();},salir:function(d){if(d)location.replace(d);return Promise.resolve();}};window.salirConError=function(d){if(d)location.replace(d);};}</script>
 <div id="cielo" aria-hidden="true"></div>
@@ -2194,7 +2195,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.73.233';
+const APP_VERSION = '0.73.234';
 const BACKEND_REQUERIDO = 57;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -4279,7 +4280,6 @@ document.getElementById('allowGuestPricesChk').addEventListener('change', (e) =>
 // ===== precio de referencia: se muestra solo si está el check en Precios y metrajes =====
 const verRef = () => !!RATES.verRef;
 const preciosOcultos = () => document.body.classList.contains('hide-prices');
-function moneyReal(n){ if(n===null||n===undefined) return '—'; const r = Math.round(n); return (r < 0 ? '-' : '') + '$' + Math.abs(r).toLocaleString('es-CL'); }
 function money(n){ return (preciosOcultos() && n !== null && n !== undefined) ? '$ ••••' : moneyReal(n); }
 
 function statsDeCategoria(cat){
@@ -8408,7 +8408,6 @@ document.getElementById('liqOpenBtn').addEventListener('click', () => {
 });
 // ===== tipo de pago: con AFP = fin de mes y finiquito; quien está inactivo o finiquitado siempre va por Finiquito =====
 const liqConAfp = t => t === 'finmes' || t === 'finiquito';
-const liqTipoEtiqueta = t => t === 'finiquito' ? 'Finiquito' : t === 'finmes' ? 'Fin de mes' : 'Quincena';
 const liqEsSalida = w => { const e = (workerStatus[w] || {}).estado; return e === 'inactivo' || e === 'finiquitado'; };
 // ===== pagado dentro del cierre: tiene liquidación después del cierre y nada pendiente (o su finiquito quedó retenido); al sacar un cierre nuevo se reinicia =====
 // ===== los pagos viejos pueden estar con el nombre corto ("Edgardo" y hoy "Edgardo Perez"): vale si es el único con ese nombre =====

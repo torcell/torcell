@@ -29,7 +29,6 @@ pinta();b.addEventListener('click',function(){var i=0;for(;i<L.length;i++)if(L[i
 :root[data-tema="obra"] body{background:transparent;}
 body::before{content:'';position:fixed;left:0;top:0;width:100%;height:100%;height:100lvh;z-index:-1;pointer-events:none;background-color:#0b2b36;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.06) 0 1px,transparent 1px 56px),repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 1px,transparent 1px 56px),linear-gradient(135deg,#0b2b36 0%,#13505f 55%,#2f6f8f 100%);transform:translateZ(0);}
 :root:not([data-tema="obra"]) body::before{display:none;}
-.kpis:empty{display:none;}
 /* @@cuadro-cifras */
 .pg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;}
 .pg-t{border:1px solid var(--line);background:var(--panel);padding:10px 12px;display:flex;flex-direction:column;gap:4px;}
@@ -46,12 +45,6 @@ header p{margin:2px 0 0;font-size:12.5px;opacity:.8}
 .btn:hover{background:rgba(127,127,127,.18)}
 .btn:active{transform:scale(.97)}
 main{padding:12px 16px 40px;max-width:1280px;margin:0 auto}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
-.kpi{background:var(--panel);border:2px solid var(--line);padding:10px 12px}
-.kpi label{display:block;font-size:12px;color:var(--sub);font-weight:600}
-.kpi input{width:100%;border:0;border-bottom:2px dashed var(--line);background:transparent;color:var(--text);font:800 24px 'Segoe UI',sans-serif;padding:2px 0;outline:none;border-radius:0}
-.kpi input:focus{border-bottom-color:var(--acc)}
-.kpi small{color:var(--sub);font-size:11.5px}
 .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
 .card{background:var(--panel);border:2px solid var(--line);grid-column:span 12;min-width:0}
 @media (min-width:900px){.card.m{grid-column:span 6}}
@@ -61,51 +54,8 @@ main{padding:12px 16px 40px;max-width:1280px;margin:0 auto}
 table{border-collapse:collapse;width:100%;font-size:13.5px}
 th{text-align:left;font-size:11.5px;color:var(--sub);text-transform:uppercase;letter-spacing:.03em;padding:4px 6px;border-bottom:2px solid var(--line);white-space:nowrap}
 td{padding:3px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
-td input,td select{width:100%;min-width:80px;border:1px solid transparent;background:transparent;color:var(--text);font:inherit;padding:5px 4px;border-radius:0}
-td input:hover,td select:hover{border-color:var(--line)}
-td input:focus,td select:focus{border-color:var(--acc);outline:none;background:var(--bg)}
-td.x{width:34px;text-align:center}
-.est{border:2px solid;font:700 12px "Segoe UI",sans-serif;padding:4px 0;cursor:pointer;width:104px;white-space:nowrap;text-align:center;border-radius:0;background:transparent}
-.est.ok{color:var(--ok);background:var(--okb)} .est.warn{color:var(--warn);background:var(--warnb)} .est.bad{color:var(--bad);background:var(--badb)}
-.del{border:0;background:transparent;color:var(--sub);font-size:16px;cursor:pointer;padding:4px 8px;border-radius:0}
-.del:hover{color:var(--bad)}
-.add{margin-top:8px;font-size:12.5px;color:var(--acc);border-color:var(--acc)}
-ul.lista{list-style:none;margin:0;padding:0}
-ul.lista li{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}
-ul.lista input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc);flex:none}
-ul.lista input[type=text]{flex:1;border:1px solid transparent;background:transparent;color:var(--text);font:inherit;padding:5px 4px;min-width:0;border-radius:0}
-ul.lista input[type=text]:hover{border-color:var(--line)}
-ul.lista input[type=text]:focus{border-color:var(--acc);outline:none;background:var(--bg)}
-ul.lista li.hecho input[type=text]{text-decoration:line-through;color:var(--sub)}
-.barra{height:10px;background:var(--line);min-width:60px}
-.barra i{display:block;height:100%;background:var(--acc)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-.nuevobar{display:flex;align-items:center;gap:12px;margin:0 0 12px;flex-wrap:wrap;font-size:13px;color:var(--sub)}
-.nuevobar .btn{color:var(--acc);border-color:var(--acc);background:var(--panel)}
-input.tit{font:700 15px 'Segoe UI',sans-serif;color:var(--text);background:transparent;border:1px dashed transparent;padding:3px 6px;flex:1;min-width:0;border-radius:0}
-input.tit:hover{border-color:var(--line)} input.tit:focus{border-color:var(--acc);outline:none;background:var(--bg)}
-input.thin{font:inherit;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--sub);background:transparent;border:1px dashed transparent;padding:2px 4px;width:100%;min-width:90px;border-radius:0}
-input.thin:hover{border-color:var(--line)} input.thin:focus{border-color:var(--acc);outline:none;background:var(--bg);color:var(--text)}
-.solo-adm{display:none !important}
 .rend2{--border:var(--line);--border-strong:var(--line);--accent:var(--acc);--accent2:var(--acc);--rojo-tag:var(--bad)}
-body.adm .solo-adm{display:inline-flex !important}
-body.adm .no-adm{display:none !important}
-#guardarBtn[hidden]{display:none}
-.chkc{width:20px;height:20px;accent-color:var(--acc)}
-td input[type=date]{min-width:130px}
-.card h2 .del{margin-left:4px}
-.dlg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
-.dlg[hidden]{display:none}
-.dlgc{background:var(--panel);color:var(--text);border:2px solid var(--text);width:100%;max-width:520px;max-height:90vh;overflow:auto;padding:16px}
-.dlgc h3{margin:0 0 10px;font-size:17px}
-.dlgc label{display:block;font-size:12.5px;font-weight:600;color:var(--sub);margin-bottom:10px}
-.dlgc input,.dlgc select{display:block;width:100%;margin-top:4px;padding:8px;font:inherit;font-size:14px;color:var(--text);background:var(--bg);border:2px solid var(--line);border-radius:0}
-.ncp{margin:6px 0;font-size:12.5px;font-weight:700;color:var(--sub)}
-.ncfila{display:flex;gap:6px;margin-bottom:6px;align-items:center}
-.ncfila input{margin:0;flex:1.2;min-width:0} .ncfila select{margin:0;flex:1;min-width:0}
-.dlgb{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
-.btn.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
-:root[data-tema="oscuro"] .btn.pri{color:#06222b}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 #cargaGlobal{position:fixed;inset:0;width:100vw;z-index:99990;background:linear-gradient(135deg,#0b2b36 0%,#13505f 55%,#2f6f8f 100%);}
@@ -215,14 +165,13 @@ td input[type=date]{min-width:130px}
 button:has(>.ic.ib){position:relative;padding-left:34px;padding-right:34px;text-align:center;}
 button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-align:baseline;}
 @media(max-width:520px){header h1 .enc{display:block;margin:2px 0 0 0;}}
-.lotes{overflow-x:auto;}
+.lotes{overflow-x:auto;min-height:150px;}
 .lotes table{min-width:520px;}
 </style>
 <style>
 /* ==== invitado: solo mira ==== */
 body.lectura main{pointer-events:none;}
 body.lectura .fl-vin{pointer-events:auto;}   /* @@flujo-vinculos: ir al cuadro no modifica nada, también sirve al invitado */
-body.lectura #guardarBtn,body.lectura #nuevoBar,body.lectura .del,body.lectura .add{display:none !important;}
 .avlect{font-size:12.5px;padding:8px 12px;margin:8px 14px;border:1px solid var(--border,#888);line-height:1.35;}
 </style>
 <style id="temasComunCss">
@@ -242,7 +191,6 @@ header .brand-logo.lt{display:none;}
 :root[data-tema="claro"] header .brand-logo.lt{display:block;}
 :root[data-tema="claro"] header .brand-logo.dk{display:none;}
 /* @@encabezado-oficina: los botones van en la misma fila del logo, a la derecha */
-header #guardarBtn{order:10;}
 header #temaComun{order:97;margin-left:auto !important;}
 header #irMenuA{order:98;}
 header #salir{order:99;}
@@ -264,7 +212,8 @@ header h1 .enc{display:inline-block;white-space:nowrap;margin-left:12px;font-siz
 
 <script>try{if(sessionStorage.getItem('cargaEntrando')==='1')document.getElementById('cgV3').className='cg3 cgquieta';}catch(e){}</script>
 <script src="carga.js?v=11"></script>
-<script src="flujo.js?v=4"></script><!-- @@flujo-comun -->
+<script src="comun.js?v=1"></script><!-- @@comun -->
+<script src="flujo.js?v=6"></script><!-- @@flujo-comun -->
 <script src="rendimiento.js?v=16"></script><!-- @@rendimiento-comun -->
 <script>if(!window.CargaPagina){var o=document.getElementById('cargaGlobal');if(o)o.style.display='none';window.CargaPagina={el:null,cortar:function(){},espera:function(){},hecho:function(){},mensaje:function(){},fin:function(){return Promise.resolve();},error:function(d){if(d)location.replace(d);return Promise.resolve();},salir:function(d){if(d)location.replace(d);return Promise.resolve();}};window.salirConError=function(d){if(d)location.replace(d);};}</script>
 <header>
@@ -273,23 +222,14 @@ header h1 .enc{display:inline-block;white-space:nowrap;margin-left:12px;font-siz
   <button class="cs-btn" id="irMenuA" type="button"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg><span>Cambiar de sección</span></button>
   <button class="btn" id="temaComun" type="button">Tema</button>
   <button class="btn" id="salir" type="button">Cerrar sesión</button>
-  <button class="btn" id="guardarBtn" type="button" hidden><i class="ic ib ic-guardar"></i>Guardar cambios</button>
 </header>
 <script>
 document.getElementById('irMenuA').addEventListener('click', function(e){ e.preventDefault(); irMenuCarga(e.currentTarget); });
 </script>
 
 <main>
-  <section class="kpis" id="kpis"></section>
   <div class="grid" id="grid"></div>
 </main>
-<div class="dlg" id="nuevoDlg" hidden><div class="dlgc" role="dialog" aria-label="Nuevo cuadro">
-  <h3>Nuevo cuadro</h3>
-  <label>Nombre del cuadro<input id="ncNombre" placeholder="Ej: Gastos del mes" maxlength="60"></label>
-  <label>Tipo<select id="ncTipo"><option value="tabla">Tabla con columnas</option><option value="check">Lista de checks</option></select></label>
-  <div id="ncColsBox"><p class="ncp">Columnas (qué dato lleva cada una)</p><div id="ncCols"></div><button class="btn add" id="ncMas" type="button">＋ Agregar columna</button></div>
-  <div class="dlgb"><button class="btn" id="ncCancelar" type="button">Cancelar</button><button class="btn pri" id="ncCrear" type="button">Crear cuadro</button></div>
-</div></div>
 <script>
 (function(){
   const K = 'oficinaToken', N = 'oficinaNombre', URL_DB = 'https://script.google.com/macros/s/AKfycbyYlsRuk-ptv1FPIQFy4bMoffTfoa39ujpH6CF9isJAdh_Y6zfwfBNyJmTMxcmcJ1LX/exec';
@@ -312,48 +252,20 @@ document.getElementById('irMenuA').addEventListener('click', function(e){ e.prev
 })();
 const IC_MAP = {"\ud83c\udf19": "luna", "\u2600\ufe0f": "sol", "\u2606": "estrella", "\u2605": "estrella", "\u2726": "estrella", "\ud83d\udcca": "estadisticas", "\ud83c\udfa8": "paleta", "\ud83d\udcbe": "guardar", "\ud83e\ude7a": "diagnostico", "\ud83d\udce7": "correo", "\u2709": "correo", "\ud83d\uddd3": "calendario", "\ud83d\uddd3\ufe0f": "calendario", "\ud83d\udd58": "reloj", "\u23f1": "reloj", "\u23f3": "reloj", "\ud83d\udd13": "candadoa", "\ud83d\udea8": "al", "\ud83d\udcb0": "pago", "\ud83d\udcb5": "pago", "\ud83e\uddf1": "ladrillo", "\ud83d\udce6": "caja", "\ud83d\udc77": "trabajadores", "\ud83d\udce5": "bandeja", "\ud83d\udcc8": "tendencia", "\ud83d\udd14": "campana", "\ud83d\udd11": "llave", "\ud83d\udee0": "engranaje", "\u2699": "engranaje", "\u2715": "no", "\ud83d\udcc4": "informe", "\ud83d\uddc2\ufe0f": "carpeta", "\ud83d\udcc1": "carpeta", "\ud83d\udd12": "candado", "\ud83d\udcdc": "historial", "\ud83d\udcf7": "foto", "\ud83d\udda8\ufe0f": "impresora", "\u2b06": "subir", "\u2b07": "bajar", "\u23ea": "deshacer", "\ud83d\udcdd": "nota", "\u26d4": "prohibido", "\ud83d\udcf1": "celular", "\ud83d\udcbb": "compu", "\u270e": "lapiz", "\u270f": "lapiz", "\u2b05": "izq", "\ud83c\udfaf": "objetivo", "\u23f0": "alarma", "\u26a1": "rayo", "\ud83d\uddbc": "galeria", "\u279a": "flecha", "\ud83d\udcd0": "escuadra", "\ud83d\udcb3": "tarjeta", "\u2753": "ayuda", "\ud83d\uddd1": "papelera", "\ud83d\udccb": "lista", "\u2611\ufe0f": "casilla", "\u2795": "mas", "\ud83c\udfd7\ufe0f": "casco", "\ud83e\uddba": "casco", "\u2705": "ok", "\u25ef": "circulo"};
 const icHtml = e => IC_MAP[e] ? '<i class="ic ic-' + IC_MAP[e] + '"></i>' : esc(e || '');
-const CFG = {"id": "oficina", "v": 5, "kpis": [], "secciones": [{"id": "flujo", "t": "Flujo de trabajo en obra", "ic": "", "ancho": "c12", "tipo": "flujo"}, {"id": "pago", "t": "Estado de pago", "ic": "\ud83d\udcb0", "ancho": "c12", "tipo": "cifras", "nuevoHasta": "2026-12-05", "pie": "Todo en 0 por ahora: se llena cuando se conecte a la base de datos.", "campos": [["Monto del per\u00edodo", "$ 0"], ["Retenciones", "$ 0"], ["Por pagar", "$ 0"], ["Pagado", "$ 0"], ["Cierre del estado de pago", "sin fecha"], ["Hoja de ruta mensual", "sin firmar"]]}, {"id": "lotes", "t": "Pagos por lote", "ic": "\ud83d\udcb0", "ancho": "c12", "tipo": "lotes", "nuevoHasta": "2026-12-06"}, {"id": "rdi", "t": "Consultas al proyecto (RDI)", "ic": "\ud83d\udcc4", "ancho": "c12", "tipo": "cifras", "nuevoHasta": "2026-12-05", "pie": "Todo en 0 por ahora: se llena cuando se conecte a la base de datos.", "campos": [["Abiertas", "0"], ["Respondidas", "0"], ["Vencidas sin respuesta", "0"], ["Plazo de respuesta", "sin definir"]]}, {"id": "rend", "t": "Rendimiento 2 \u00b7 cer\u00e1mica", "ic": "\ud83d\udcc8", "ancho": "c12", "tipo": "rend"}], "datos": {"kpis": [], "sec": {}}, "editor": false};
-let D;
-const copia = o => JSON.parse(JSON.stringify(o));
-function cargar(){
-  let g = copia(CFG.datos);   // @@sin-copia-local: nada de Oficina se guarda en el navegador; lo vivo viene de la base (rendimiento) y el resto parte en 0
-  if(!g.defs) g.defs = copia(CFG.secciones);
-  if(!g.defs.some(s => s.id === 'flujo')) g.defs.unshift(copia(CFG.secciones.find(x => x.id === 'flujo')));   // @@flujo-comun
-  g.defs = g.defs.map(s => s.id === 'curva' ? copia(CFG.secciones.find(x => x.id === 'rend')) : s);   // la curva S se cambió por Rendimiento 2
-  return g;
-}
-let sucio = false;
-function confirmar(){ sucio = false; pintarBoton(); }
-function guardar(){ if(CFG.editor){ sucio = true; pintarBoton(); } else confirmar(); }
-function pintarBoton(txt){
-  const b = document.getElementById('guardarBtn'); if(!b) return;
-  b.classList.toggle('pri', sucio);
-  b.innerHTML = txt || ('<i class="ic ib ic-guardar"></i>Guardar cambios' + (sucio ? ' ●' : ''));
-}
-window.addEventListener('beforeunload', e => { if(sucio){ e.preventDefault(); e.returnValue = ''; } });
-D = cargar();
-const ESTADOS = ['ok', 'warn', 'bad'];
-const TIPOS = [['txt', 'Texto'], ['num', 'Monto o número'], ['pct', 'Porcentaje %'], ['est', 'Estado (semáforo)'], ['fecha', 'Fecha'], ['chk', 'Visto']];
-const ST = id => D.defs.find(s => s.id === id);
-const ED = !!CFG.editor;
+const CFG = {"secciones": [{"id": "flujo", "t": "Flujo de trabajo en obra", "ic": "", "ancho": "c12", "tipo": "flujo"}, {"id": "pago", "t": "Estado de pago", "ic": "\ud83d\udcb0", "ancho": "c12", "tipo": "cifras", "nuevoHasta": "2026-12-05", "pie": "Todo en 0 por ahora: se llena cuando se conecte a la base de datos.", "campos": [["Monto del per\u00edodo", "$ 0"], ["Retenciones", "$ 0"], ["Por pagar", "$ 0"], ["Pagado", "$ 0"], ["Cierre del estado de pago", "sin fecha"], ["Hoja de ruta mensual", "sin firmar"]]}, {"id": "lotes", "t": "Pagos por lote", "ic": "\ud83d\udcb0", "ancho": "c12", "tipo": "lotes", "nuevoHasta": "2026-12-06"}, {"id": "rdi", "t": "Consultas al proyecto (RDI)", "ic": "\ud83d\udcc4", "ancho": "c12", "tipo": "cifras", "nuevoHasta": "2026-12-05", "pie": "Todo en 0 por ahora: se llena cuando se conecte a la base de datos.", "campos": [["Abiertas", "0"], ["Respondidas", "0"], ["Vencidas sin respuesta", "0"], ["Plazo de respuesta", "sin definir"]]}, {"id": "rend", "t": "Rendimiento 2 \u00b7 cer\u00e1mica", "ic": "\ud83d\udcc8", "ancho": "c12", "tipo": "rend"}]};
 // ===== @@flujo-vinculos: cada labor del diagrama que ya tiene su cuadro lleva a él =====
 const FLUJO_VINC = {'Estados de pago': 'sec-pago', 'Hoja de ruta mensual': 'sec-pago', 'Programa y avance físico': 'sec-rend', 'Consultas al proyecto (RDI)': 'sec-rdi'};
-const numC = v => { const n = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isFinite(n) ? n : null; };
-function valorNuevo(x){ return x.k === 'est' ? 'warn' : x.k === 'sel' ? x.op[0] : x.k === 'pct' ? '0' : x.k === 'chk' ? false : ''; }
 // ===== @@rendimiento-comun: el dibujo viene de rendimiento.js, aquí solo se piden los datos =====
 let CER = null;
 // ===== @@id-pagos: los pagos agrupados por lote (quincena, fin de mes o finiquito) salen de la base; cada lote lleva su ID y su fecha =====
-const $pesos = n => '$ ' + Number(n || 0).toLocaleString('es-CL');
-const fechaCL = s => String(s || '').split('-').reverse().join('/');
 async function pintarLotes(){
   const raiz = document.getElementById('lotesRaiz'); if(!raiz) return;
   let j = null;
   try{ const r = await fetch(OFIC_API.url, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({action: 'oficinaPagos', token: OFIC_API.tok})}); j = await r.json(); }catch(e){}
-  if(!j || !j.ok){ raiz.textContent = 'No se pudieron cargar los pagos. Revisa la conexión y vuelve a abrir la página.'; return; }
+  if(!j || !j.ok || !Array.isArray(j.lotes)){ raiz.textContent = 'No se pudieron cargar los pagos. Revisa la conexión y vuelve a abrir la página.'; return; }
   if(!j.lotes.length){ raiz.textContent = 'Todavía no hay pagos registrados.'; return; }
-  const tipo = t => ({quincena: 'Quincena', finmes: 'Fin de mes', finiquito: 'Finiquito'})[t] || t;
   raiz.innerHTML = '<table><thead><tr><th>ID del lote</th><th>Fecha</th><th>Tipo</th><th>Trabajadores</th><th>Pagado</th><th>Retenido</th></tr></thead><tbody>' +
-    j.lotes.map(l => '<tr><td>' + esc(l.lote) + '</td><td>' + esc(fechaCL(l.fecha)) + '</td><td>' + esc(tipo(l.tipo)) + '</td><td>' + l.trabajadores + '</td><td>' + $pesos(l.pagado) + '</td><td>' + $pesos(l.retenido) + '</td></tr>').join('') + '</tbody></table>';
+    j.lotes.map(l => '<tr><td>' + esc(l.lote) + '</td><td>' + esc(fechaCL(l.fecha)) + '</td><td>' + esc(liqTipoEtiqueta(l.tipo)) + '</td><td>' + l.trabajadores + '</td><td>' + moneyReal(l.pagado) + '</td><td>' + moneyReal(l.retenido) + '</td></tr>').join('') + '</tbody></table>';
 }
 async function pintarRend(){
   if(!document.getElementById('rend2Raiz')) return;
@@ -366,111 +278,17 @@ async function pintarRend(){
   renderRendimiento2(raiz, CER, esc);
 }
 function pintar(){
-  document.getElementById('kpis').innerHTML = CFG.kpis.map((k, i) => `<div class="kpi"><label for="k${i}">${esc(k.t)}</label><input id="k${i}" data-k="${i}" value="${esc(D.kpis[i])}"><small>${esc(k.s || '')}</small></div>`).join('');
-  document.getElementById('grid').innerHTML = D.defs.map(s => {
-    const d = D.sec[s.id] || (D.sec[s.id] = []);
+  document.getElementById('grid').innerHTML = CFG.secciones.map(s => {
     let c = '';
-    if(s.tipo === 'rend'){
-      c = '<div id="rend2Raiz" class="rend2">Cargando…</div>';
-    } else if(s.tipo === 'cifras'){   // @@cuadro-cifras
-      c = '<div class="pg">' + s.campos.map(x => '<div class="pg-t"><span>' + esc(x[0]) + '</span><b>' + esc(x[1]) + '</b></div>').join('') + '</div><p class="pg-n">' + esc(s.pie || '') + '</p>';
-    } else if(s.tipo === 'lotes'){   // @@id-pagos
-      c = '<div id="lotesRaiz" class="lotes">Cargando…</div>';
-    } else if(s.tipo === 'flujo'){
-      c = '<div id="flujoRaiz"></div>';
-    } else if(s.tipo === 'tabla'){
-      c = `<table><thead><tr>${s.cols.map((x, j) => `<th>${ED ? `<input class="thin" data-col="${s.id}:${j}" value="${esc(x.t)}" aria-label="Nombre de la columna">` : esc(x.t)}</th>`).join('')}<th></th></tr></thead><tbody>` +
-        d.map((f, r) => `<tr>${s.cols.map((x, j) => `<td>${celda(s, x, f[j], r, j)}</td>`).join('')}<td class="x"><button class="del" data-del="${s.id}:${r}" title="Borrar fila" aria-label="Borrar fila"><i class="ic ic-no"></i></button></td></tr>`).join('') +
-        `</tbody></table><button class="btn add" data-add="${s.id}" type="button">＋ Agregar fila</button>`;
-    } else {
-      c = `<ul class="lista">` + d.map((f, r) => `<li class="${f[1] ? 'hecho' : ''}"><input type="checkbox" data-chk="${s.id}:${r}" ${f[1] ? 'checked' : ''} aria-label="Hecho"><input type="text" data-txt="${s.id}:${r}" value="${esc(f[0])}"><button class="del" data-del="${s.id}:${r}" title="Borrar" aria-label="Borrar"><i class="ic ic-no"></i></button></li>`).join('') +
-        `</ul><button class="btn add" data-add="${s.id}" type="button">＋ Agregar</button>`;
-    }
-    const n = s.tipo === 'check' ? `${d.filter(f => f[1]).length} de ${d.length} listos` : (s.nota || '');
-    const titulo = ED ? `<input class="tit" data-tit="${s.id}" value="${esc(s.t)}" aria-label="Nombre del cuadro">` : esc(s.t);
-    const borrar = ED ? `<button class="del" data-delsec="${s.id}" title="Borrar este cuadro" aria-label="Borrar este cuadro"><i class="ic ic-papelera"></i></button>` : '';
-    return `<section class="card ${s.ancho || 'm'}" id="sec-${s.id}"><h2>${s.ic ? icHtml(s.ic) : '<i class="ic ic-lista"></i>'} ${titulo}${s.nuevoHasta && Date.now() < new Date(s.nuevoHasta + 'T23:59:59').getTime() ? ' <i class="tnuevo">Nuevo</i>' : ''}<span class="n">${esc(n)}</span>${borrar}</h2><div class="cu">${c}</div></section>`;
+    if(s.tipo === 'rend') c = '<div id="rend2Raiz" class="rend2">Cargando…</div>';
+    else if(s.tipo === 'cifras') c = '<div class="pg">' + s.campos.map(x => '<div class="pg-t"><span>' + esc(x[0]) + '</span><b>' + esc(x[1]) + '</b></div>').join('') + '</div><p class="pg-n">' + esc(s.pie || '') + '</p>';   // @@cuadro-cifras
+    else if(s.tipo === 'lotes') c = '<div id="lotesRaiz" class="lotes">Cargando…</div>';   // @@id-pagos
+    else if(s.tipo === 'flujo') c = '<div id="flujoRaiz"></div>';
+    return `<section class="card ${s.ancho || 'm'}" id="sec-${s.id}"><h2>${s.ic ? icHtml(s.ic) : '<i class="ic ic-lista"></i>'} ${esc(s.t)}${s.nuevoHasta && Date.now() < new Date(s.nuevoHasta + 'T23:59:59').getTime() ? ' <i class="tnuevo">Nuevo</i>' : ''}</h2><div class="cu">${c}</div></section>`;
   }).join('');
   const fr = document.getElementById('flujoRaiz'); if(fr) dibujarFlujo(fr, FLUJO_VINC);
   pintarRend(); pintarLotes();
 }
-function celda(s, x, v, r, j){
-  const id = `${s.id}:${r}:${j}`;
-  if(x.k === 'est') return `<button class="est ${esc(v)}" type="button" data-est="${id}">${({ok:x.ok||'Listo', warn:x.warn||'En curso', bad:x.bad||'Atrasado'})[v] || ''}</button>`;
-  if(x.k === 'pct') return `<div style="display:flex;align-items:center;gap:6px"><input data-c="${id}" value="${esc(v)}" style="width:52px;min-width:52px" inputmode="numeric">%<div class="barra" style="flex:1"><i style="width:${Math.max(0, Math.min(100, Number(v) || 0))}%"></i></div></div>`;
-  if(x.k === 'sel') return `<select data-c="${id}">${x.op.map(o => `<option${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
-  if(x.k === 'chk') return `<input type="checkbox" class="chkc" data-cc="${id}" ${v ? 'checked' : ''} aria-label="Marcar">`;
-  if(x.k === 'fecha') return `<input type="date" data-c="${id}" value="${esc(v)}">`;
-  return `<input data-c="${id}" value="${esc(v)}"${x.k === 'num' ? ' inputmode="decimal"' : ''}>`;
-}
-document.addEventListener('input', e => {
-  const t = e.target;
-  if(t.dataset.k !== undefined){ D.kpis[t.dataset.k] = t.value; guardar(); return; }
-  if(t.dataset.tit){ ST(t.dataset.tit).t = t.value; guardar(); return; }
-  if(t.dataset.col){ const [s, j] = t.dataset.col.split(':'); ST(s).cols[j].t = t.value; guardar(); return; }
-  if(t.dataset.c){ const [s, r, j] = t.dataset.c.split(':'); D.sec[s][r][j] = t.value; guardar(); if(ST(s).cols[j].k === 'pct'){ const b = t.closest('td').querySelector('.barra i'); if(b) b.style.width = Math.max(0, Math.min(100, Number(t.value) || 0)) + '%'; } return; }
-  if(t.dataset.txt){ const [s, r] = t.dataset.txt.split(':'); D.sec[s][r][0] = t.value; guardar(); }
-});
-document.addEventListener('change', e => {
-  const t = e.target;
-  if(t.dataset.c){ const [s, r, j] = t.dataset.c.split(':'); D.sec[s][r][j] = t.value; guardar(); }
-  if(t.dataset.cc){ const [s, r, j] = t.dataset.cc.split(':'); D.sec[s][r][j] = t.checked; guardar(); }
-  if(t.dataset.chk){ const [s, r] = t.dataset.chk.split(':'); D.sec[s][r][1] = t.checked; guardar(); pintar(); }
-});
-document.addEventListener('click', e => {
-  const b = e.target.closest('button'); if(!b) return;
-  if(b.dataset.est){ const [s, r, j] = b.dataset.est.split(':'); const a = D.sec[s][r][j]; D.sec[s][r][j] = ESTADOS[(ESTADOS.indexOf(a) + 1) % 3]; guardar(); pintar(); }
-  else if(b.dataset.del){ const [s, r] = b.dataset.del.split(':'); D.sec[s].splice(Number(r), 1); guardar(); pintar(); }
-  else if(b.dataset.gen){ const s = ST(b.dataset.gen); if(!generarProgramado(s)){ alert('Elige primero el inicio y el término de obra (el término debe ser posterior al inicio).'); return; } guardar(); pintar(); }
-  else if(b.dataset.delsec){ if(!confirm('¿Borrar este cuadro con todos sus datos?')) return; const id = b.dataset.delsec; D.defs = D.defs.filter(s => s.id !== id); delete D.sec[id]; guardar(); pintar(); }
-  else if(b.dataset.add){
-    const s = ST(b.dataset.add);
-    D.sec[s.id].push(s.tipo === 'check' ? ['Nuevo punto', false] : s.cols.map(valorNuevo));
-    guardar(); pintar();
-  }
-});
-(function(){
-  if(!CFG.editor) return;
-  const b = document.getElementById('guardarBtn'); b.hidden = false;
-  b.addEventListener('click', () => { confirmar(); pintarBoton('Guardado'); setTimeout(() => pintarBoton(), 1800); });
-})();
-// ---- nuevo cuadro ----
-(function(){
-  if(!ED) return;
-  const bar = document.getElementById('nuevoBar'); bar.hidden = false;
-  const dlg = document.getElementById('nuevoDlg'), cols = document.getElementById('ncCols');
-  const optsTipos = TIPOS.map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
-  function filaCol(nombre, tipo){
-    const d = document.createElement('div'); d.className = 'ncfila';
-    d.innerHTML = `<input class="ncn" placeholder="Nombre de la columna" value="${esc(nombre || '')}"><select class="nct">${optsTipos}</select><button type="button" class="del" aria-label="Quitar columna"><i class="ic ic-no"></i></button>`;
-    d.querySelector('select').value = tipo || 'txt';
-    d.querySelector('button').addEventListener('click', () => { if(cols.children.length > 1) d.remove(); });
-    cols.appendChild(d);
-  }
-  function abrir(){
-    document.getElementById('ncNombre').value = ''; document.getElementById('ncTipo').value = 'tabla'; cols.innerHTML = '';
-    filaCol('Detalle', 'txt'); filaCol('Avance', 'pct'); filaCol('Estado', 'est');
-    document.getElementById('ncColsBox').hidden = false; dlg.hidden = false; document.getElementById('ncNombre').focus();
-  }
-  document.getElementById('nuevoBtn').addEventListener('click', abrir);
-  document.getElementById('ncTipo').addEventListener('change', e => { document.getElementById('ncColsBox').hidden = e.target.value !== 'tabla'; });
-  document.getElementById('ncMas').addEventListener('click', () => filaCol('', 'txt'));
-  document.getElementById('ncCancelar').addEventListener('click', () => { dlg.hidden = true; });
-  document.getElementById('ncCrear').addEventListener('click', () => {
-    const nombre = document.getElementById('ncNombre').value.trim() || 'Nuevo cuadro';
-    const id = 'n' + Date.now().toString(36);
-    if(document.getElementById('ncTipo').value === 'check'){
-      D.defs.push({id, t: nombre, ic: '\u2611\ufe0f', tipo: 'check', ancho: 'm'}); D.sec[id] = [['Nuevo punto', false]];
-    } else {
-      const cs = [...cols.children].map((f, i) => ({t: f.querySelector('.ncn').value.trim() || 'Columna ' + (i + 1), k: f.querySelector('.nct').value}));
-      cs.forEach(x => { if(x.k === 'txt') delete x.k; if(x.k === 'est'){ x.ok = 'Listo'; x.warn = 'En curso'; x.bad = 'Atrasado'; } });
-      D.defs.push({id, t: nombre, ic: '\ud83d\udccb', tipo: 'tabla', ancho: 'm', cols: cs}); D.sec[id] = [cs.map(valorNuevo)];
-    }
-    guardar(); dlg.hidden = true; pintar();
-    const nueva = document.querySelector('#grid .card:last-child'); if(nueva) nueva.scrollIntoView({block: 'center'});
-  });
-})();
-
 pintar();
 if(window.CargaPagina) CargaPagina.fin();
 </script>
@@ -515,14 +333,5 @@ if(window.CargaPagina) CargaPagina.fin();
   var rafBl = 0;
   if(m) new MutationObserver(function(){ if(rafBl) return; rafBl = requestAnimationFrame(function(){ rafBl = 0; bloquear(); }); }).observe(m, {childList: true, subtree: true});
 })();
-// ===== Con una ventana abierta, la página de atrás no se mueve (rueda y dedo). Las ventanas solo se cierran con sus botones =====
-(function(){
-  const abierta = () => !!document.querySelector('#nuevoDlg:not([hidden])');
-  const puedeMover = (n, dy) => { for(; n && n !== document.documentElement; n = n.parentElement){ if(n.scrollHeight > n.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(n).overflowY) && (dy < 0 ? n.scrollTop > 0 : n.scrollTop + n.clientHeight < n.scrollHeight - 1)) return true; } return false; };
-  document.addEventListener('wheel', e => { if(abierta() && !puedeMover(e.target, e.deltaY)) e.preventDefault(); }, {passive: false});
-  let y0 = 0;
-  document.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, {passive: true});
-  document.addEventListener('touchmove', e => { if(abierta() && !puedeMover(e.target, y0 - e.touches[0].clientY)) e.preventDefault(); }, {passive: false});
-})();
 </script>
-<!-- ==== VERSION: Oficina Técnica · v1.0.24 · 18-11-2026 ==== -->
+<!-- ==== VERSION: Oficina Técnica · v1.1.0 · 29-11-2026 ==== -->
