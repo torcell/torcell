@@ -183,9 +183,11 @@ function renderRendimiento2(raiz, datos, esc){
         + P.map(x => '<div class="py-sr r2-sr"><span class="py-s1">' + esc(x.etq) + '</span><b class="py-s2">' + fmt(x.m) + ' m²</b><span class="py-s3">' + (x.cur ? 'en curso' : '') + '</span><span class="py-s4"></span></div>').join('')
         + '<div class="py-sr r2-sr"><span class="py-s1"><b>Total</b></span><b class="py-s2">' + fmt(tot) + ' m²</b><span class="py-s3"></span><span class="py-s4"></span></div></div>';
     }
-    h += '<div class="rd-tit">Rendimiento semanal · Cerámica</div>' + selPer + (E.per === 'sem' ? tablaSem : tablaPer)
+    h += '<div class="rd-tit">Rendimiento semanal · Cerámica</div>' + selPer
+      + '<div class="r2-tb"' + (E.per !== 'sem' && E.altoTb ? ' style="min-height:' + E.altoTb + 'px"' : '') + '>' + (E.per === 'sem' ? tablaSem : tablaPer) + '</div>'   // @@rend-periodos: la tabla conserva el alto de la semanal para que la ventana no se mueva
       + '<details class="rd-nota"><summary>Cómo se calcula</summary>Cada partida cuenta entera en la semana (lunes a domingo) en que se marcó terminada, aunque haya sido sábado o domingo. El ritmo es el promedio de m² por semana de las semanas completas elegidas; la semana en curso no entra. El término estimado sale de dividir lo que falta por ese ritmo, contando 5 días hábiles por semana (lunes a viernes), así que la fecha nunca cae en sábado ni domingo. La obra empieza a contar el 29/05/2026 y la fecha oficial es el 01/01/2027. No se usa la asistencia.</details>';
     pon(h);
+    const tb = raiz.querySelector('.r2-tb'); if(tb && E.per === 'sem') E.altoTb = tb.offsetHeight;
     // en celular el gráfico es más ancho que la pantalla: se deja mirando el día de hoy y no el principio
     const gw = raiz.querySelector('.py-gw'); if(gw) gw.scrollLeft = Math.max(0, X(xHoy) / Wd * gw.scrollWidth - gw.clientWidth * 0.7);
   }
