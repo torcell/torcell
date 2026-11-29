@@ -11,7 +11,7 @@
 <script>(function(){try{var t=sessionStorage.getItem('hubSesion')||localStorage.getItem('hubSesion');var h=t?JSON.parse(t):null;if(h&&h.secciones&&h.secciones.indexOf('oficina')===-1){try{sessionStorage.setItem('progresoObraAvisoGate','No tienes acceso a esa sección. Elige una de las disponibles.');}catch(e){}window.__gateErr={d:'index.html?menu=1',t:'permiso'};}}catch(e){}})();</script>
 <title>Oficina Técnica · Obra Bellavista</title>
 <link rel="stylesheet" href="carga.css?v=8">
-<script id="temasComun">(function(){var K='obraTemaComun',L=[["claro", "Claro"], ["oscuro", "Oscuro"], ["obra", "Obra"], ["verde-azul", "Verde azulado"]],D='sistema';
+<script id="temasComun">(function(){var K='obraTemaComun',L=[["claro", "Claro"], ["oscuro", "Oscuro"], ["obra", "Obra"], ["verde-azul", "Verde azulado"]],D='obra';
 function ok(v){for(var i=0;i<L.length;i++)if(L[i][0]===v)return true;return false;}
 function pon(t){document.documentElement.setAttribute('data-tema',t);}
 var t='';try{t=localStorage.getItem(K)||'';}catch(e){}
@@ -24,6 +24,11 @@ pinta();b.addEventListener('click',function(){var i=0;for(;i<L.length;i++)if(L[i
 <style>
 :root{--bg:#f2f3f1;--panel:#fff;--text:#1d2327;--sub:#5d666c;--line:#c9cdcb;--head:#0b2b36;--acc:#0b6b86;--ok:#1d7a3e;--warn:#b26a00;--bad:#b3261e;--okb:#e2f3e7;--warnb:#fbefd9;--badb:#fbe3e1;}
 *{box-sizing:border-box}
+/* ===== @@fondo-obra: el mismo fondo de Calidad (cuadrícula azul fija), solo en el tema Obra; claro y oscuro quedan lisos ===== */
+:root[data-tema="obra"] body{background:transparent;}
+body::before{content:'';position:fixed;left:0;top:0;width:100%;height:100%;height:100lvh;z-index:-1;pointer-events:none;background-color:#0b2b36;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.06) 0 1px,transparent 1px 56px),repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 1px,transparent 1px 56px),linear-gradient(135deg,#0b2b36 0%,#13505f 55%,#2f6f8f 100%);transform:translateZ(0);}
+:root:not([data-tema="obra"]) body::before{display:none;}
+.kpis:empty{display:none;}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 'Segoe UI',system-ui,sans-serif}
 header{background:var(--head);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 header .t{flex:1;min-width:200px}
@@ -32,8 +37,6 @@ header p{margin:2px 0 0;font-size:12.5px;opacity:.8}
 .btn{border:2px solid currentColor;background:transparent;color:inherit;font:inherit;font-size:13px;font-weight:700;padding:7px 12px;cursor:pointer;border-radius:0;text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:36px}
 .btn:hover{background:rgba(127,127,127,.18)}
 .btn:active{transform:scale(.97)}
-.aviso{margin:12px 16px 0;padding:10px 14px;border:2px solid var(--warn);background:var(--warnb);color:var(--text);font-size:13.5px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.aviso span{flex:1;min-width:200px}
 main{padding:12px 16px 40px;max-width:1280px;margin:0 auto}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
 .kpi{background:var(--panel);border:2px solid var(--line);padding:10px 12px}
@@ -68,7 +71,6 @@ ul.lista input[type=text]:focus{border-color:var(--acc);outline:none;background:
 ul.lista li.hecho input[type=text]{text-decoration:line-through;color:var(--sub)}
 .barra{height:10px;background:var(--line);min-width:60px}
 .barra i{display:block;height:100%;background:var(--acc)}
-.pie{margin:18px 0 0;font-size:12px;color:var(--sub);text-align:center}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .nuevobar{display:flex;align-items:center;gap:12px;margin:0 0 12px;flex-wrap:wrap;font-size:13px;color:var(--sub)}
 .nuevobar .btn{color:var(--acc);border-color:var(--acc);background:var(--panel)}
@@ -257,12 +259,9 @@ header #salir{order:99;}
 document.getElementById('irMenuA').addEventListener('click', function(e){ e.preventDefault(); irMenuCarga(e.currentTarget); });
 </script>
 
-<div class="aviso"><span><b>Datos de ejemplo.</b> Todo lo que ves está inventado y se puede cambiar: escribe sobre los textos, toca el estado para cambiarlo, agrega o borra filas. Se guarda en este aparato.</span><button class="btn" id="reset" type="button">Restablecer ejemplo</button></div>
 <main>
   <section class="kpis" id="kpis"></section>
-  <div class="nuevobar" id="nuevoBar" hidden><button class="btn" id="nuevoBtn" type="button">＋ Nuevo cuadro</button><span>Crea un cuadro y elige qué datos lleva: texto, montos, porcentajes, estados, fechas o checks.</span></div>
   <div class="grid" id="grid"></div>
-  <p class="pie">Encargado de Oficina Técnica: estados de pago, documentación, materiales y contratos. Las obligaciones del mes se basan en lo habitual de la normativa chilena; confírmalas con tu procedimiento. · Versión 1.0.24</p>
 </main>
 <div class="dlg" id="nuevoDlg" hidden><div class="dlgc" role="dialog" aria-label="Nuevo cuadro">
   <h3>Nuevo cuadro</h3>
@@ -293,7 +292,7 @@ document.getElementById('irMenuA').addEventListener('click', function(e){ e.prev
 })();
 const IC_MAP = {"\ud83c\udf19": "luna", "\u2600\ufe0f": "sol", "\u2606": "estrella", "\u2605": "estrella", "\u2726": "estrella", "\ud83d\udcca": "estadisticas", "\ud83c\udfa8": "paleta", "\ud83d\udcbe": "guardar", "\ud83e\ude7a": "diagnostico", "\ud83d\udce7": "correo", "\u2709": "correo", "\ud83d\uddd3": "calendario", "\ud83d\uddd3\ufe0f": "calendario", "\ud83d\udd58": "reloj", "\u23f1": "reloj", "\u23f3": "reloj", "\ud83d\udd13": "candadoa", "\ud83d\udea8": "al", "\ud83d\udcb0": "pago", "\ud83d\udcb5": "pago", "\ud83e\uddf1": "ladrillo", "\ud83d\udce6": "caja", "\ud83d\udc77": "trabajadores", "\ud83d\udce5": "bandeja", "\ud83d\udcc8": "tendencia", "\ud83d\udd14": "campana", "\ud83d\udd11": "llave", "\ud83d\udee0": "engranaje", "\u2699": "engranaje", "\u2715": "no", "\ud83d\udcc4": "informe", "\ud83d\uddc2\ufe0f": "carpeta", "\ud83d\udcc1": "carpeta", "\ud83d\udd12": "candado", "\ud83d\udcdc": "historial", "\ud83d\udcf7": "foto", "\ud83d\udda8\ufe0f": "impresora", "\u2b06": "subir", "\u2b07": "bajar", "\u23ea": "deshacer", "\ud83d\udcdd": "nota", "\u26d4": "prohibido", "\ud83d\udcf1": "celular", "\ud83d\udcbb": "compu", "\u270e": "lapiz", "\u270f": "lapiz", "\u2b05": "izq", "\ud83c\udfaf": "objetivo", "\u23f0": "alarma", "\u26a1": "rayo", "\ud83d\uddbc": "galeria", "\u279a": "flecha", "\ud83d\udcd0": "escuadra", "\ud83d\udcb3": "tarjeta", "\u2753": "ayuda", "\ud83d\uddd1": "papelera", "\ud83d\udccb": "lista", "\u2611\ufe0f": "casilla", "\u2795": "mas", "\ud83c\udfd7\ufe0f": "casco", "\ud83e\uddba": "casco", "\u2705": "ok", "\u25ef": "circulo"};
 const icHtml = e => IC_MAP[e] ? '<i class="ic ic-' + IC_MAP[e] + '"></i>' : esc(e || '');
-const CFG = {"id": "oficina", "v": 2, "kpis": [{"t": "Avance físico", "s": "% de la obra"}, {"t": "Próximo estado de pago", "s": "fecha de pago"}, {"t": "Cierre del estado de pago", "s": "1 semana antes"}, {"t": "RDI abiertas", "s": "sin respuesta"}, {"t": "Documentos por vencer", "s": "este mes"}], "secciones": [{"id": "flujo", "t": "Flujo de trabajo en obra", "ic": "", "ancho": "c12", "tipo": "flujo"}, {"id": "pago", "t": "Estado de pago", "ic": "💳", "nota": "partidas del mes", "ancho": "m", "tipo": "tabla", "cols": [{"t": "Partida"}, {"t": "Avance mes", "k": "pct"}, {"t": "Monto $", "k": "num"}, {"t": "Estado", "k": "est", "ok": "Cobrado", "warn": "Por cobrar", "bad": "Observado"}]}, {"id": "rend", "t": "Rendimiento 2 · cerámica", "ic": "📈", "ancho": "c12", "tipo": "rend"}, {"id": "obl", "t": "Obligaciones del mes", "ic": "⏰", "ancho": "m", "tipo": "check"}, {"id": "docs", "t": "Control documental", "ic": "📁", "ancho": "m", "tipo": "check"}, {"id": "rdi", "t": "RDI y consultas al proyecto", "ic": "❓", "nota": "requerimientos de información", "ancho": "m", "tipo": "tabla", "cols": [{"t": "N°"}, {"t": "Consulta"}, {"t": "A quién"}, {"t": "Estado", "k": "est", "ok": "Respondida", "warn": "Enviada", "bad": "Sin respuesta"}]}, {"id": "mat", "t": "Materiales y bodega", "ic": "🧱", "nota": "stock vs pedido", "ancho": "m", "tipo": "tabla", "cols": [{"t": "Material"}, {"t": "Unidad"}, {"t": "Stock"}, {"t": "Pedido"}, {"t": "Estado", "k": "est", "ok": "Al día", "warn": "Pedido", "bad": "Falta"}]}, {"id": "subs", "t": "Subcontratos", "ic": "👷", "ancho": "m", "tipo": "tabla", "cols": [{"t": "Contratista"}, {"t": "Trabajo"}, {"t": "Avance", "k": "pct"}, {"t": "Documentos", "k": "est", "ok": "Al día", "warn": "Por vencer", "bad": "Faltan"}]}, {"id": "adic", "t": "Adicionales y modificaciones de contrato", "ic": "➕", "ancho": "c12", "tipo": "tabla", "cols": [{"t": "Detalle"}, {"t": "Monto $", "k": "num"}, {"t": "Fecha"}, {"t": "Estado", "k": "est", "ok": "Aprobado", "warn": "En revisión", "bad": "Rechazado"}]}], "datos": {"kpis": ["41%", "28-oct", "21-oct", "3", "2"], "sec": {"pago": [["Cerámica pisos 1 a 8", "70", "18500000", "ok"], ["Frague pisos 1 a 6", "55", "4200000", "warn"], ["Cerámica muros baño", "35", "9800000", "warn"], ["Instalación de puertas", "10", "2100000", "bad"]], "obl": [["F30 y F30-1 (1.ª semana, antes del 1.er miércoles)", false], ["Hoja de Ruta (miércoles de la 1.ª semana)", true], ["Cierre del estado de pago (1 semana antes del pago)", false], ["Planilla de avance firmada por ITO", false], ["Facturas de subcontratos recibidas", true]], "docs": [["Libro de obras al día", true], ["Planos vigentes y última revisión impresa en obra", true], ["Certificados de materiales (cerámica, adhesivo, fragüe)", false], ["Pólizas y garantías vigentes", true], ["Protocolos de calidad firmados", false], ["Actas de reunión semanal archivadas", true]], "rdi": [["001", "Junta de dilatación en pasillo piso 5", "Arquitecto", "ok"], ["002", "Altura de cerámica en muro de baño", "Arquitecto", "warn"], ["003", "Desnivel en losa terraza", "Calculista", "bad"]], "mat": [["Cerámica 60x60", "m²", "420", "800", "warn"], ["Adhesivo cerámico", "sacos", "65", "60", "ok"], ["Fragüe gris", "kg", "90", "200", "bad"], ["Crucetas 2 mm", "bolsas", "30", "40", "ok"]], "subs": [["Cerámica Sepúlveda", "Cerámica y frague", "52", "ok"], ["Puertas del Sur", "Instalación de puertas", "10", "warn"], ["Eléctrica Rojas", "Canalizaciones", "75", "bad"]], "adic": [["Refuerzo de impermeabilización en baños", "3200000", "12-oct", "warn"], ["Cambio de cerámica en hall", "1800000", "03-oct", "ok"], ["Nicho adicional en cocina", "650000", "08-oct", "bad"]]}}, "editor": true};
+const CFG = {"id": "oficina", "v": 3, "kpis": [], "secciones": [{"id": "flujo", "t": "Flujo de trabajo en obra", "ic": "", "ancho": "c12", "tipo": "flujo"}, {"id": "rend", "t": "Rendimiento 2 \u00b7 cer\u00e1mica", "ic": "\ud83d\udcc8", "ancho": "c12", "tipo": "rend"}], "datos": {"kpis": [], "sec": {}}, "editor": false};
 const KEY = 'of_' + CFG.id;
 let D;
 const copia = o => JSON.parse(JSON.stringify(o));
@@ -354,7 +353,7 @@ function pintar(){
     const n = s.tipo === 'check' ? `${d.filter(f => f[1]).length} de ${d.length} listos` : (s.nota || '');
     const titulo = ED ? `<input class="tit" data-tit="${s.id}" value="${esc(s.t)}" aria-label="Nombre del cuadro">` : esc(s.t);
     const borrar = ED ? `<button class="del" data-delsec="${s.id}" title="Borrar este cuadro" aria-label="Borrar este cuadro"><i class="ic ic-papelera"></i></button>` : '';
-    return `<section class="card ${s.ancho || 'm'}"><h2>${icHtml(s.ic || '<i class="ic ic-lista"></i>')} ${titulo}<span class="n">${esc(n)}</span>${borrar}</h2><div class="cu">${c}</div></section>`;
+    return `<section class="card ${s.ancho || 'm'}"><h2>${s.ic ? icHtml(s.ic) : '<i class="ic ic-lista"></i>'} ${titulo}<span class="n">${esc(n)}</span>${borrar}</h2><div class="cu">${c}</div></section>`;
   }).join('');
   const fr = document.getElementById('flujoRaiz'); if(fr) dibujarFlujo(fr);
   pintarRend();
@@ -393,10 +392,6 @@ document.addEventListener('click', e => {
     D.sec[s.id].push(s.tipo === 'check' ? ['Nuevo punto', false] : s.cols.map(valorNuevo));
     guardar(); pintar();
   }
-});
-document.getElementById('reset').addEventListener('click', () => {
-  if(!confirm('¿Volver a los datos de ejemplo? Se borran los cambios que hiciste.')) return;
-  D = copia(CFG.datos); D.defs = copia(CFG.secciones); confirmar(); pintar();
 });
 (function(){
   if(!CFG.editor) return;

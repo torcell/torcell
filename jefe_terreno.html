@@ -433,7 +433,7 @@ function pintar(){
     const n = s.tipo === 'check' ? `${d.filter(f => f[1]).length} de ${d.length} listos` : s.tipo === 'curva' ? curvaNota(s, d) : (s.nota || '');
     const titulo = ED ? `<input class="tit" data-tit="${s.id}" value="${esc(s.t)}" aria-label="Nombre del cuadro">` : esc(s.t);
     const borrar = ED ? `<button class="del" data-delsec="${s.id}" title="Borrar este cuadro" aria-label="Borrar este cuadro"><i class="ic ic-papelera"></i></button>` : '';
-    return `<section class="card ${s.ancho || 'm'}"><h2>${icHtml(s.ic || '<i class="ic ic-lista"></i>')} ${titulo}<span class="n">${esc(n)}</span>${borrar}</h2><div class="cu">${c}</div></section>`;
+    return `<section class="card ${s.ancho || 'm'}"><h2>${s.ic ? icHtml(s.ic) : '<i class="ic ic-lista"></i>'} ${titulo}<span class="n">${esc(n)}</span>${borrar}</h2><div class="cu">${c}</div></section>`;
   }).join('');
   const fr = document.getElementById('flujoRaiz'); if(fr) dibujarFlujo(fr);
 }
