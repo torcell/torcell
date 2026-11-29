@@ -202,9 +202,11 @@
   .dt-roja{border:1px solid rgba(192,57,43,.7);border-left:4px solid #c0392b;background:rgba(192,57,43,.14);color:#c0392b;padding:8px 12px;margin-bottom:8px;font-size:12.5px;font-weight:700;}
   .dt-roja .btn{margin:6px 0 0;}
   .disp-dot{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:999px;background:var(--rojo-tag);color:#fff;font-size:11px;font-weight:800;}
-  #accesosBtn{position:relative;}
-  .jf-tag{position:absolute;top:-9px;right:-6px;--cap-h:20px;--cap-px:0px;border-radius:50%;background:var(--ok,#43a047);color:#fff;font-size:11px;font-weight:800;box-shadow:0 0 0 2px var(--panel);pointer-events:none;}   /* @@tags-jefes: círculo en la esquina del botón, no mueve el texto */
-  .jf-tag.cero{background:var(--border-strong);}
+  .jf-tag{--cap-h:20px;--cap-px:0px;border-radius:50%;background:var(--ok,#43a047);color:#fff;font-size:11px;font-weight:800;}   /* @@tags-jefes */
+  /* @@tag-conteo-boton: todo conteo dentro de un botón (avisos, aparatos, jefes) va dentro, pegado a la esquina derecha y centrado en vertical */
+  .btn:has(>.avisos-badge,>.disp-dot,>.jf-tag){position:relative;}
+  .btn>.avisos-badge,.btn>.disp-dot,.btn>.jf-tag{position:absolute;right:8px;top:50%;transform:translateY(-50%);margin:0;}
+  .btn:has(>.jf-tag)>.disp-dot{right:34px;}
   .cambio-item{border:1px solid var(--border);background:var(--panel-soft);padding:8px 10px;margin-bottom:6px;font-size:12.5px;}
   .cambio-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--sub);font-size:11.5px;margin-bottom:3px;}
   .cambio-cuenta{font-weight:700;color:var(--text);}
@@ -2205,7 +2207,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.73.229';
+const APP_VERSION = '0.73.230';
 const BACKEND_REQUERIDO = 57;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -3042,10 +3044,10 @@ function pintarTagsJefes(todos){
   if(!b || !isAdmin || !Array.isArray(todos)) return;
   const n = jefesHoy(todos);
   let e = b.querySelector('.jf-tag');
+  if(!n){ if(e) e.remove(); return; }   // sin jefes hoy no se muestra
   if(!e){ e = document.createElement('span'); e.className = 'jf-tag'; b.appendChild(e); }
   e.textContent = String(n);
   e.title = n + (n === 1 ? ' jefe se conectó hoy' : ' jefes se conectaron hoy');
-  e.classList.toggle('cero', !n);
 }
 let jfCargado = false;
 function cargarTagsJefes(){
@@ -6952,7 +6954,7 @@ async function abrirRendimiento(){
   async function ver(n){
     ov.querySelector('#rdT1').classList.toggle('primary', n === 1); ov.querySelector('#rdT2').classList.toggle('primary', n === 2);
     cuerpo.textContent = 'Cargando…';
-    if(n === 2){ cuerpo.textContent = ''; const c2 = document.createElement('div'); cuerpo.appendChild(c2); renderRendimiento2(c2, {cer: cerDatos()}, esc); return; }   // @@rend2-semanal: sale de las partidas del panel, no pide nada al servidor
+    if(n === 2){ cuerpo.textContent = ''; const c2 = document.createElement('div'); cuerpo.appendChild(c2); renderRendimiento2(c2, {cer: cerDatos(), ceramistas: Object.keys(workerStatus).filter(k => { const w = workerStatus[k] || {}; return w.estado === 'activo' && w.especialidad !== 'fraguador' && !esPropio(k); }).length}, esc); return; }   // @@rend2-semanal: sale de las partidas del panel, no pide nada al servidor
     if(!cache[n]){
       if(demo){ await new Promise(r => setTimeout(r, 250)); cache[n] = rendDemo(); }
       else { cache[n] = await llamarDb('rendimientoDatos'); }
