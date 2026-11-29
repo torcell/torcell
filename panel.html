@@ -2207,7 +2207,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.73.231';
+const APP_VERSION = '0.73.232';
 const BACKEND_REQUERIDO = 57;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -4999,9 +4999,13 @@ function asignarTrabajador(id, w){
   scheduleSave(); refrescarCelda(id);
 }
 // ===== @@asignar-unico: si el área tiene un solo trabajador activo, la celda sin trabajador queda con él al marcarla =====
-function unicoDelArea(cat){
+// una sola lista de activos por área: la usan el "único del área" y el conteo de ceramistas actuales de la proyección
+function activosDelArea(cat){
   const esp = cat === 'Frague' ? 'fraguador' : 'ceramista';
-  const activos = activeWorkers().filter(w => (workerStatus[w] || {}).especialidad === esp && !esPropio(w));
+  return activeWorkers().filter(w => (workerStatus[w] || {}).especialidad === esp && !esPropio(w));
+}
+function unicoDelArea(cat){
+  const activos = activosDelArea(cat);
   return activos.length === 1 ? activos[0] : null;
 }
 function asignarUnicoDelArea(id){
@@ -6960,7 +6964,7 @@ async function abrirRendimiento(){
   async function ver(n){
     ov.querySelector('#rdT1').classList.toggle('primary', n === 1); ov.querySelector('#rdT2').classList.toggle('primary', n === 2);
     cuerpo.textContent = 'Cargando…';
-    if(n === 2){ cuerpo.textContent = ''; const c2 = document.createElement('div'); cuerpo.appendChild(c2); renderRendimiento2(c2, {cer: cerDatos(), ceramistas: Object.keys(workerStatus).filter(k => { const w = workerStatus[k] || {}; return w.estado === 'activo' && w.especialidad !== 'fraguador' && !esPropio(k); }).length}, esc); return; }   // @@rend2-semanal: sale de las partidas del panel, no pide nada al servidor
+    if(n === 2){ cuerpo.textContent = ''; const c2 = document.createElement('div'); cuerpo.appendChild(c2); renderRendimiento2(c2, {cer: cerDatos(), ceramistas: activosDelArea('Cerámica').length}, esc); return; }   // @@rend2-semanal: sale de las partidas del panel, no pide nada al servidor
     if(!cache[n]){
       if(demo){ await new Promise(r => setTimeout(r, 250)); cache[n] = rendDemo(); }
       else { cache[n] = await llamarDb('rendimientoDatos'); }
