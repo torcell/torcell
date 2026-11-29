@@ -3,10 +3,10 @@
 // Los datos están en FLUJO: para cambiar una labor se cambia aquí y se ve igual en todas las páginas.
 const FLUJO = [
   {rol: 'Oficina Técnica', color: '#2e7d4f', pasos: [
-    {t: 'Planificar', l: ['Programa y avance físico', 'Avance financiero', 'Hormigonado semanal', 'Reunión de obra']},
-    {t: 'Controlar documentos', l: ['Planos y especificaciones', 'Registros del contrato', 'Cambios de proyecto', 'Versiones vigentes']},
-    {t: 'Cubicar y pagar', l: ['Cubicaciones por partida', 'Control de cantidades', 'Estados de pago', 'Cuadros de subcontratos']},
-    {t: 'Reportar', l: ['Visita diaria a terreno', 'Incumplimientos a jefatura', 'Informes de costo y plazo', 'Coordinar con Calidad']}]},
+    {t: 'Planificar', l: ['Programa y avance físico', 'Avance financiero', 'Hormigonado semanal', 'Reunión de obra', 'Minutas y acuerdos']},
+    {t: 'Controlar documentos', l: ['Planos y especificaciones', 'Registros del contrato', 'Cambios de proyecto', 'Versiones vigentes', 'Consultas al proyecto (RDI)']},
+    {t: 'Cubicar y pagar', l: ['Cubicaciones por partida', 'Control de cantidades', 'Estados de pago', 'Hoja de ruta mensual', 'Presupuesto y costo real', 'Compras y pedidos', 'Contrato y recepción de subcontratos']},
+    {t: 'Reportar', l: ['Visita diaria a terreno', 'Incumplimientos a jefatura', 'Informes de costo y plazo', 'Control de maquinaria', 'Coordinar con Calidad']}]},
   {rol: 'Jefe de Terreno', color: '#2f6f8f', pasos: [
     {t: 'Recibir programa', l: ['Programa semanal de obra', 'Planos vigentes', 'Cubicaciones por partida', 'Metas de la semana']},
     {t: 'Organizar la obra', l: ['Cuadrillas y frentes', 'Subcontratos', 'Pedidos a bodega', 'Maquinaria y turnos']},
