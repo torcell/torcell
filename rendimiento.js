@@ -4,7 +4,7 @@
 // ===== estilos: se cargan solos junto con este archivo; rendimientoListo avisa cuando ya están puestos =====
 window.rendimientoListo = new Promise(ok => {
   if(document.getElementById('rendimientoCss')) return ok();
-  const l = document.createElement('link'); l.id = 'rendimientoCss'; l.rel = 'stylesheet'; l.href = 'rendimiento.css?v=5';
+  const l = document.createElement('link'); l.id = 'rendimientoCss'; l.rel = 'stylesheet'; l.href = 'rendimiento.css?v=6';
   l.onload = l.onerror = () => ok();
   const s0 = document.head.querySelector('style'); document.head.insertBefore(l, s0);   // antes de los estilos de la página, así ella puede ajustar lo suyo (cápsulas, temas)
 });
@@ -203,7 +203,11 @@ function renderRendimiento2(raiz, datos, esc){
     }
     h += '<div class="rd-tit">Rendimiento semanal · Cerámica</div>' + selPer
       + '<div class="r2-tb"' + (E.per !== 'sem' && E.altoTb ? ' style="min-height:' + E.altoTb + 'px"' : '') + '>' + (E.per === 'sem' ? tablaSem : tablaPer) + '</div>'   // @@rend-periodos: la tabla conserva el alto de la semanal para que la ventana no se mueva
-      + '<details class="rd-nota"><summary>Cómo se calcula</summary>Cada partida cuenta entera en la semana (lunes a domingo) en que se marcó terminada, aunque haya sido sábado o domingo. El ritmo es el promedio de m² por semana de las semanas completas elegidas; la semana en curso no entra. El término estimado sale de dividir lo que falta por ese ritmo, contando 5 días hábiles por semana (lunes a viernes), así que la fecha nunca cae en sábado ni domingo. La obra empieza a contar el 29/05/2026 y la fecha oficial es el 01/01/2027. No se usa la asistencia.</details>';
+      + '<details class="rd-nota"><summary>Cómo se calcula</summary>'
+      + '<p>Cada partida cuenta entera en la semana (lunes a domingo) en que se marcó terminada. Lo marcado como terminado en sábado o domingo no entra al cálculo.</p>'
+      + '<p>Los checks de Partidas y Pisos eligen qué m² se cuentan. El botón "Solo piso y muro baño" cuenta únicamente esas dos partidas en los pisos 2 al 22.</p>'
+      + '<p>El ritmo es el promedio de m² por semana de las semanas completas elegidas; la semana en curso (hasta el jueves) no entra. El término estimado sale de dividir lo que falta por ese ritmo, contando 5 días hábiles por semana (lunes a viernes), así que la fecha nunca cae en sábado ni domingo. La obra empieza a contar el 29/05/2026 y la fecha oficial es el 01/01/2027.</p>'
+      + '<p>En la tabla por períodos, Ceramistas son los distintos ceramistas que terminaron m² en el período, y Días trabajador son los días con asistencia de esos mismos ceramistas. Solo aparecen donde hay asistencia registrada. El ritmo y la proyección no usan la asistencia.</p></details>';
     pon(h);
     const tb = raiz.querySelector('.r2-tb'); if(tb && E.per === 'sem') E.altoTb = tb.offsetHeight;
     // en celular el gráfico es más ancho que la pantalla: se deja mirando el día de hoy y no el principio
