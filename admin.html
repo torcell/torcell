@@ -452,7 +452,7 @@ const BD = (function(){
   const g = () => { try{ return JSON.parse(ls('pruebaAdminHtml')); }catch(e){ return null; } };
   const estado = g() || {
     usuarios:[{fila:2,nombre:'Silvia Gonzalez',cargo:'Calidad',rol:5,bloqueo:null,base:['calidad'],extra:[],doble:true,dobleBase:true},
-      {fila:3,nombre:'Sandoval',cargo:'Jefe de Terreno',rol:4,bloqueo:null,base:['terreno','calidad','avance'],extra:[],doble:false},
+      {fila:3,nombre:'Alejandro Sandoval',cargo:'Jefe de Terreno',rol:4,bloqueo:null,base:['terreno','calidad','avance'],extra:[],doble:false},
       {fila:4,nombre:'Edwin Carroz',cargo:'Oficina Técnica',rol:6,bloqueo:null,base:['oficina','avance'],extra:[],doble:false},
       {fila:8,nombre:'Jefe de Bodega',cargo:'Jefe de Bodega',rol:7,bloqueo:null,base:['bodega'],extra:[],doble:false},
       {fila:5,nombre:'Rafael',cargo:'Trabajador',rol:3,bloqueo:{permanente:false,hasta:Date.now()+3*86400000,motivo:'Vacaciones'},base:['panel'],extra:[],doble:false},

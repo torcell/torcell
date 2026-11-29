@@ -713,13 +713,12 @@
   .obs-ico{display:none;}
   @keyframes pisoEntra{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
   
-  .piso-nav{display:none;gap:4px;margin:0 0 0 10px;align-self:center;}
+  .piso-nav{display:inline-flex;gap:4px;margin:0 0 0 10px;align-self:center;}   /* @@flecha-piso-celular: antes solo se veía en pantallas grandes */
   .tnuevo{margin-left:4px;border-radius:999px;background:#2f6f8f;color:#fff;font-size:9px;font-weight:700;font-style:normal;text-transform:uppercase;}
   .piso-flecha{font:inherit;font-size:12px;line-height:1;width:30px;height:30px;padding:0;background:var(--panel);color:var(--text);border:1px solid var(--border-strong);border-radius:0;cursor:pointer;transition:background .12s ease,border-color .12s ease,transform .08s ease;}
   .piso-flecha:hover:not(:disabled){border-color:var(--accent);background:var(--panel-soft);}
   .piso-flecha:active:not(:disabled){transform:scale(.92);}
   .piso-flecha:disabled{opacity:.35;cursor:default;}
-  @media (min-width:701px){.piso-nav{display:inline-flex;}}
   .cell-ventana .worker-name,.cell-ventana .estado-badge,.cell-ventana .price-block{cursor:inherit;}
   .cell-ventana{cursor:pointer;display:flex;flex-direction:column;gap:6px;position:relative;transition:box-shadow .12s ease,transform .12s ease;outline:none;}
   /* ===== efecto al pasar el puntero: regleta (se llena desde la barra) + chevron ===== */
@@ -2203,7 +2202,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.73.226';
+const APP_VERSION = '0.73.227';
 const BACKEND_REQUERIDO = 57;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -6700,7 +6699,7 @@ const seccionPropia = u => PROPIA_SECC[u.cargo] || (u.base && u.base[0]) || '';
 const SECC_INV = [['panel', 'Panel de Cerámica'], ['calidad', 'Calidad'], ['avance', 'Dashboard'], ['terreno', 'Jefe de Terreno'], ['oficina', 'Oficina Técnica'], ['bodega', 'Bodega']];
 const DEMO_USUARIOS = [
   {nombre: 'Silvia Gonzalez', cargo: 'Calidad', base: ['calidad'], extra: [], doble: true, dobleBase: true},
-  {nombre: 'Sandoval', cargo: 'Jefe de Terreno', base: ['terreno', 'calidad', 'avance'], extra: [], doble: false},
+  {nombre: 'Alejandro Sandoval', cargo: 'Jefe de Terreno', base: ['terreno', 'calidad', 'avance'], extra: [], doble: false},
   {nombre: 'Edwin Carroz', cargo: 'Oficina Técnica', base: ['oficina', 'avance'], extra: [], doble: false},
   {nombre: 'Jefe de Bodega', cargo: 'Jefe de Bodega', base: ['bodega'], extra: [], doble: false},
   {nombre: 'Rafael', cargo: 'Trabajador', base: ['panel'], extra: [], doble: false}
@@ -6770,7 +6769,7 @@ const ADM_SECC = [['panel', 'Panel de Cerámica y Frague'], ['calidad', 'Control
 const ADM_DEMO = {
   usuarios: [
     {fila: 2, nombre: 'Silvia Gonzalez', cargo: 'Calidad', rol: 5, bloqueo: null},
-    {fila: 3, nombre: 'Sandoval', cargo: 'Jefe de Terreno', rol: 4, bloqueo: null},
+    {fila: 3, nombre: 'Alejandro Sandoval', cargo: 'Jefe de Terreno', rol: 4, bloqueo: null},
     {fila: 4, nombre: 'Edwin Carroz', cargo: 'Oficina Técnica', rol: 6, bloqueo: null},
     {fila: 8, nombre: 'Jefe de Bodega', cargo: 'Jefe de Bodega', rol: 7, bloqueo: null},
     {fila: 5, nombre: 'Rafael', cargo: 'Trabajador', rol: 3, bloqueo: {permanente: false, hasta: Date.now() + 3 * 86400000, motivo: 'Vacaciones'}},
