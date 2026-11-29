@@ -117,13 +117,14 @@ header #salir{order:99;}
 .pf .cd small b{color:var(--text);}
 .lh{display:grid;grid-template-columns:70px minmax(0,1fr) minmax(0,1fr);gap:12px;padding:0 4px 6px;font-size:11.5px;color:var(--sub);text-transform:uppercase;letter-spacing:.03em;border-bottom:2px solid var(--line);}
 .msg{padding:18px 12px;color:var(--sub);}
-.tnuevo{font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;background:var(--acc);color:#fff;padding:1px 6px;margin-left:8px;}
 @media (max-width:620px){
   .pf,.lh{grid-template-columns:48px minmax(0,1fr) minmax(0,1fr);gap:8px;}
   .pf .cd{flex-direction:column;align-items:flex-start;gap:4px;}
   .an{width:52px;height:52px;}.an::before{inset:6px;}.an span{font-size:12px;}
 }
 </style>
+<link rel="stylesheet" href="capsulas.css?v=1"><!-- @@molde-capsulas -->
+<link rel="stylesheet" href="fondo-obra.css?v=1"><!-- @@fondo-obra -->
 </head>
 <body>
 <div id="cargaGlobal" role="status" aria-live="polite"><div class="cg3 cgabre" id="cgV3"><div class="cgbd cgt"></div><div class="cgbd cgbt"></div><div class="cgfondo"></div><div class="cgin" id="cgIn"><small>Obra Bellavista, La Florida</small><b id="cgTit">Cargando panel de Administrador de obra</b><div class="cgcarga"><div class="cgpista" role="progressbar" aria-label="Cargando" id="cgPista"><div class="cgrell" id="cgRell"></div></div><div class="cgest" id="cgEst">0%</div><div class="cgscan" id="cgScan" aria-hidden="true"></div></div><div class="cgmsg" id="cgMsg"></div><div class="cgerr" id="cgErr" aria-live="assertive"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3 22 20.5H2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter"/><path d="M12 9.5v5.2" stroke="currentColor" stroke-width="2.2"/><rect x="11" y="16.4" width="2" height="2" fill="currentColor"/></svg><span id="cgErrTxt"></span></div></div></div></div>
