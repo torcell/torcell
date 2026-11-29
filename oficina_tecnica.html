@@ -202,20 +202,30 @@ const CFG = {"secciones": [{"id": "flujo", "t": "Flujo de trabajo en obra", "ic"
 // ===== @@flujo-vinculos: cada labor del diagrama que ya tiene su cuadro lleva a él =====
 const FLUJO_VINC = {'Estados de pago': 'sec-pago', 'Hoja de ruta mensual': 'sec-pago', 'Programa y avance físico': 'sec-rend', 'Consultas al proyecto (RDI)': 'sec-rdi', 'Compras y pedidos': 'sec-ped'};
 // ===== @@datos-prueba: las secciones que aún están en 0 tienen un botón para ver cómo quedan con cifras de ejemplo; solo se ven en pantalla, no se guardan =====
+// ===== @@fuente-enlazable: cada sección con cifras tiene UNA fuente de datos con la misma forma {cifras: [[nombre, valor]], partidas: [[avance %, monto, retención, por pagar]]}. Hoy solo existe la de prueba; para enlazar a la base real se llama ofiPonerDatos(id, datos) con esa forma y la pantalla se redibuja sola =====
 const PRUEBA = {
-  pago: [['Monto del período', '$ 4.186.340'], ['Retenciones', '$ 209.317'], ['Por pagar', '$ 1.200.000'], ['Pagado', '$ 2.777.023'], ['Cierre del estado de pago', '30/11/2026'], ['Hoja de ruta mensual', 'firmada']],
-  rdi: [['Abiertas', '6'], ['Respondidas', '14'], ['Vencidas sin respuesta', '2'], ['Plazo de respuesta', '5 días hábiles']]
+  pago: {cifras: [['Monto del período', '$ 4.186.340'], ['Retenciones', '$ 209.317'], ['Por pagar', '$ 1.200.000'], ['Pagado', '$ 2.777.023'], ['Cierre del estado de pago', '30/11/2026'], ['Hoja de ruta mensual', 'firmada']], partidas: null},
+  rdi: {cifras: [['Abiertas', '6'], ['Respondidas', '14'], ['Vencidas sin respuesta', '2'], ['Plazo de respuesta', '5 días hábiles']], partidas: null}
 };
+const DATOS_REALES = {};   // lo que llegue de la base por sección; mientras no llegue nada se ven los ceros de la configuración
 // @@pago-partidas ===== el estado de pago se desglosa por partida; la lista es una sola y se puede cambiar aquí =====
 const PAGO_PARTIDAS = ['Cerámica', 'Frague', 'Tabiquería', 'Pintura', 'Cielos', 'Carpintería', 'Instalaciones'];
-const PAGO_PRUEBA = [[62, 1240000, 62000, 300000], [100, 380000, 19000, 0], [80, 960000, 48000, 250000], [55, 640000, 32000, 200000], [40, 420000, 21000, 150000], [30, 310000, 15500, 100000], [25, 236340, 11817, 200000]];   // [avance %, monto, retención, por pagar]: suman lo mismo que las cifras de prueba de arriba
-const pagoTabla = prueba => '<div class="pag-tab"><table><thead><tr><th>Partida</th><th class="num">Avance</th><th class="num">Monto</th><th class="num ret">Retención</th><th class="num">Por pagar</th></tr></thead><tbody>' + PAGO_PARTIDAS.map((n, i) => { const d = prueba ? PAGO_PRUEBA[i] : [0, 0, 0, 0]; return '<tr><td>' + esc(n) + '</td><td class="num">' + d[0] + ' %</td><td class="num">' + moneyReal(d[1]) + '</td><td class="num ret">' + moneyReal(d[2]) + '</td><td class="num">' + moneyReal(d[3]) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+PRUEBA.pago.partidas = [[62, 1240000, 62000, 300000], [100, 380000, 19000, 0], [80, 960000, 48000, 250000], [55, 640000, 32000, 200000], [40, 420000, 21000, 150000], [30, 310000, 15500, 100000], [25, 236340, 11817, 200000]];   // [avance %, monto, retención, por pagar]: suman lo mismo que las cifras de prueba de arriba
 const PRUEBA_ON = {};
 let LOTES_ULT = [], PED_ULT = null;   // lo último real que se dibujó: a eso se vuelve al apagar la prueba
 // lotes de ejemplo: la misma cantidad de filas que los reales (así el cuadro no cambia de alto)
 const lotesMuestra = n => Array.from({length: Math.max(n, 4)}, (_, i) => { const d = new Date(2026, 10, 29 - i * 6), t = ['quincena', 'finmes', 'finiquito'][i % 3]; return {lote: 'PG' + d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + '-' + t, fecha: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), tipo: t, trabajadores: 2 + (i * 3) % 5, pagado: 480000 + i * 317000, retenido: i % 2 ? 0 : 24000 * (i + 1)}; });
 const pedMuestra = () => { const o = {ok: true, resumen: {pendiente: 5, parcial: 3, entregado: 20, anulado: 1}, nAbiertos: 8, abiertos: []}; const c = [['Cerámica 60x60 × 12', 'Adhesivo × 4'], ['Fragüe gris × 6', 'Crucetas × 10'], ['Esponja × 3'], ['Cinta × 2', 'Guantes × 4'], ['Pegamento × 2'], ['Sierra'], ['Espátula × 2'], ['Cemento × 5']]; for(let i = 0; i < 8; i++) o.abiertos.push({id: 'pd' + (900 + i), ts: Date.UTC(2026, 10, 20 + i, 14, 10), tipo: ['depto', 'piso', 'pasillo', 'otro'][i % 4], dest: ['302', 'Piso 4', 'Piso 3', 'Bodega'][i % 4], estado: i % 3 ? 'pendiente' : 'parcial', solicito: ['Pedro S.', 'Rafael M.', 'Luis'][i % 3], cosas: c[i], mas: 0}); return o; };
-const cifrasHtml = (s, prueba) => '<div class="pg">' + (prueba ? PRUEBA[s.id] : s.campos).map(x => '<div class="pg-t"><span>' + esc(x[0]) + '</span><b>' + esc(x[1]) + '</b></div>').join('') + '</div>' + (s.id === 'pago' ? pagoTabla(prueba) : '') + '<p class="pg-n">' + esc(prueba ? 'Datos de prueba: no son reales y no se guardan.' : (s.pie || '')) + '</p>';   // @@cuadro-cifras
+const fuenteDe = (s, prueba) => prueba ? PRUEBA[s.id] : (DATOS_REALES[s.id] || {cifras: s.campos, partidas: null});   // @@fuente-enlazable: un solo lugar decide de dónde salen las cifras
+const pagoTabla = partidas => '<div class="pag-tab"><table><thead><tr><th>Partida</th><th class="num">Avance</th><th class="num">Monto</th><th class="num ret">Retención</th><th class="num">Por pagar</th></tr></thead><tbody>' + PAGO_PARTIDAS.map((n, i) => { const d = (partidas && partidas[i]) || [0, 0, 0, 0]; return '<tr><td>' + esc(n) + '</td><td class="num">' + d[0] + ' %</td><td class="num">' + moneyReal(d[1]) + '</td><td class="num ret">' + moneyReal(d[2]) + '</td><td class="num">' + moneyReal(d[3]) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+const cifrasHtml = (s, prueba) => { const f = fuenteDe(s, prueba); return '<div class="pg">' + f.cifras.map(x => '<div class="pg-t"><span>' + esc(x[0]) + '</span><b>' + esc(x[1]) + '</b></div>').join('') + '</div>' + (s.id === 'pago' ? pagoTabla(f.partidas) : '') + '<p class="pg-n">' + esc(prueba ? 'Datos de prueba: no son reales y no se guardan.' : (DATOS_REALES[s.id] ? '' : (s.pie || ''))) + '</p>'; };   // @@cuadro-cifras
+// @@fuente-enlazable: punto de entrada para enlazar con la base: ofiPonerDatos('pago', {cifras: [...], partidas: [...]})
+window.ofiPonerDatos = function(id, datos){
+  const s = CFG.secciones.find(x => x.id === id); if(!s || !datos || !Array.isArray(datos.cifras)) return false;
+  DATOS_REALES[id] = datos;
+  if(!PRUEBA_ON[id]){ const cu = document.querySelector('#sec-' + id + ' .cu'); if(cu) cu.innerHTML = cifrasHtml(s, false); }
+  return true;
+};
 // ===== @@rendimiento-comun: el dibujo viene de rendimiento.js, aquí solo se piden los datos =====
 let CER = null, CER_SIG = '', LOTES_SIG = '', PED_SIG = '', ULT_REV = Date.now(), REV_EN_CURSO = false;
 // ===== @@id-pagos: los pagos agrupados por lote (quincena, fin de mes o finiquito) salen de la base; cada lote lleva su ID y su fecha =====
@@ -351,4 +361,4 @@ if(window.CargaPagina) CargaPagina.fin();
   if(m) new MutationObserver(function(){ if(rafBl) return; rafBl = requestAnimationFrame(function(){ rafBl = 0; bloquear(); }); }).observe(m, {childList: true, subtree: true});
 })();
 </script>
-<!-- ==== VERSION: Oficina Técnica · v1.5.0 · 29-11-2026 ==== -->
+<!-- ==== VERSION: Oficina Técnica · v1.5.1 · 29-11-2026 ==== -->
