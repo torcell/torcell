@@ -212,6 +212,10 @@ const DATOS_REALES = {};   // lo que llegue de la base por sección; mientras no
 const PAGO_PARTIDAS = ['Cerámica', 'Frague', 'Tabiquería', 'Pintura', 'Cielos', 'Carpintería', 'Instalaciones'];
 PRUEBA.pago.partidas = [[62, 1240000, 62000, 300000], [100, 380000, 19000, 0], [80, 960000, 48000, 250000], [55, 640000, 32000, 200000], [40, 420000, 21000, 150000], [30, 310000, 15500, 100000], [25, 236340, 11817, 200000]];   // [avance %, monto, retención, por pagar]: suman lo mismo que las cifras de prueba de arriba
 const PRUEBA_ON = {};
+// @@fuente-enlazable: mientras una sección esté en false se ve en 0 y ni siquiera se piden los datos reales; al enlazarla se pone en true
+const ENLAZADO = {lotes: false, ped: false};
+const PED_CERO = {ok: true, resumen: {pendiente: 0, parcial: 0, entregado: 0, anulado: 0}, abiertos: [], nAbiertos: 0};
+const LOTES_CERO = 'Todavía no hay pagos registrados.';
 let LOTES_ULT = [], PED_ULT = null;   // lo último real que se dibujó: a eso se vuelve al apagar la prueba
 // lotes de ejemplo: la misma cantidad de filas que los reales (así el cuadro no cambia de alto)
 const lotesMuestra = n => Array.from({length: Math.max(n, 4)}, (_, i) => { const d = new Date(2026, 10, 29 - i * 6), t = ['quincena', 'finmes', 'finiquito'][i % 3]; return {lote: 'PG' + d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + '-' + t, fecha: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), tipo: t, trabajadores: 2 + (i * 3) % 5, pagado: 480000 + i * 317000, retenido: i % 2 ? 0 : 24000 * (i + 1)}; });
@@ -231,14 +235,14 @@ let CER = null, CER_SIG = '', LOTES_SIG = '', PED_SIG = '', ULT_REV = Date.now()
 // ===== @@id-pagos: los pagos agrupados por lote (quincena, fin de mes o finiquito) salen de la base; cada lote lleva su ID y su fecha =====
 const lotesHtml = ls => '<table><thead><tr><th>ID del lote</th><th>Fecha</th><th>Tipo</th><th>Trabajadores</th><th>Pagado</th><th>Retenido</th></tr></thead><tbody>' + ls.map(l => '<tr><td>' + esc(l.lote) + '</td><td>' + esc(fechaCL(l.fecha)) + '</td><td>' + esc(liqTipoEtiqueta(l.tipo)) + '</td><td>' + l.trabajadores + '</td><td>' + moneyReal(l.pagado) + '</td><td>' + moneyReal(l.retenido) + '</td></tr>').join('') + '</tbody></table>';
 async function pintarLotes(){
-  const raiz = document.getElementById('lotesRaiz'); if(!raiz) return;
+  const raiz = document.getElementById('lotesRaiz'); if(!raiz || !ENLAZADO.lotes) return;   // @@fuente-enlazable
   let j = null;
   try{ const r = await fetch(OFIC_API.url, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({action: 'oficinaPagos', token: OFIC_API.tok})}); j = await r.json(); }catch(e){}
   if(LOTES_SIG && (!j || !j.ok || !Array.isArray(j.lotes))) return;   // @@revisar-cambios: si falla al revisar se deja lo que ya se ve
   if(j && j.ok && JSON.stringify(j.lotes) === LOTES_SIG) return;   // sin cambios: no se vuelve a dibujar
   if(!j || !j.ok || !Array.isArray(j.lotes)){ raiz.textContent = 'No se pudieron cargar los pagos. Revisa la conexión y vuelve a abrir la página.'; return; }
   const primeraL = !LOTES_SIG; LOTES_SIG = JSON.stringify(j.lotes);
-  if(!j.lotes.length){ raiz.textContent = 'Todavía no hay pagos registrados.'; return; }
+  if(!j.lotes.length){ raiz.textContent = LOTES_CERO; return; }
   LOTES_ULT = j.lotes;
   if(PRUEBA_ON.lotes) return;   // @@datos-prueba: mientras se ven los de prueba no se pisan con los reales
   raiz.innerHTML = lotesHtml(j.lotes);
@@ -253,7 +257,7 @@ const pedHtml = j => pedTiles(j.resumen) + '<div class="ped-tab">'
       + (j.nAbiertos > j.abiertos.length ? '<p class="pg-n">Se muestran los ' + j.abiertos.length + ' más antiguos de ' + j.nAbiertos + ' abiertos.</p>' : '')
       : '<p class="pg-n">No hay pedidos abiertos.</p>') + '</div>';
 async function pintarPedidos(){
-  const raiz = document.getElementById('pedRaiz'); if(!raiz) return;
+  const raiz = document.getElementById('pedRaiz'); if(!raiz || !ENLAZADO.ped) return;   // @@fuente-enlazable
   let j = null;
   try{ const r = await fetch(OFIC_API.url, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({action: 'oficinaPedidos', token: OFIC_API.tok})}); j = await r.json(); }catch(e){}
   if(PED_SIG && (!j || !j.ok)) return;   // si falla al revisar se deja lo que ya se ve
@@ -276,12 +280,13 @@ async function pintarRend(){
   CER = nuevo; CER_SIG = sig;
   renderRendimiento2(raiz, CER, esc);
 }
-// ===== @@revisar-cambios: no hay revisión por tiempo; solo al volver a la pestaña. Si algo cambió en la base, se redibuja solo esa parte =====
+// ===== @@revisar-cambios: se revisa cada 30 s con la pestaña visible y al volver a ella. Si algo cambió en la base, se redibuja solo esa parte =====
 async function revisarCambios(){
   if(REV_EN_CURSO || document.hidden || Date.now() - ULT_REV < 5000) return;
   REV_EN_CURSO = true; ULT_REV = Date.now();
   try{ await Promise.all([pintarRend(), pintarLotes(), pintarPedidos()]); }finally{ REV_EN_CURSO = false; }
 }
+setInterval(revisarCambios, 30000);   // @@revisar-cambios: cada 30 s mientras la pestaña se ve; si no cambió nada no se dibuja nada
 document.addEventListener('visibilitychange', revisarCambios);
 window.addEventListener('focus', revisarCambios);
 window.addEventListener('pageshow', e => { if(e.persisted) revisarCambios(); });
@@ -299,21 +304,33 @@ document.addEventListener('click', e => {
     return;
   }
   const raiz = cu.firstElementChild;
-  if(s.tipo === 'lotes') raiz.innerHTML = LOTES_ULT.length || on ? lotesHtml(on ? lotesMuestra(LOTES_ULT.length) : LOTES_ULT) : 'Todavía no hay pagos registrados.';
-  else raiz.innerHTML = on ? pedHtml(pedMuestra()) : (PED_ULT ? pedHtml(PED_ULT) : pedTiles(null) + '<div class="ped-tab"></div>');
+  fijaAltoSec(s);
+  raiz.innerHTML = dibujaSec(s, on);
   entranDeAUno(raiz.querySelectorAll('tbody tr'));   // @@filas-entran
 });
+// @@datos-prueba: lo que se dibuja en lotes y pedidos (de prueba o lo de siempre) y el alto fijo para que el cuadro no se mueva al cambiar
+const dibujaSec = (s, prueba) => s.tipo === 'lotes'
+  ? (prueba ? lotesHtml(lotesMuestra(LOTES_ULT.length)) : (LOTES_ULT.length ? lotesHtml(LOTES_ULT) : LOTES_CERO))
+  : (prueba ? pedHtml(pedMuestra()) : pedHtml(PED_ULT || PED_CERO));
+function fijaAltoSec(s){
+  const cu = document.querySelector('#sec-' + s.id + ' .cu'), raiz = cu && cu.firstElementChild; if(!raiz) return;
+  const dentro = raiz.innerHTML; cu.style.minHeight = '';
+  raiz.innerHTML = dibujaSec(s, true); const h1 = cu.getBoundingClientRect().height;
+  raiz.innerHTML = dibujaSec(s, false); const h2 = cu.getBoundingClientRect().height;
+  cu.style.minHeight = Math.max(h1, h2) + 'px'; raiz.innerHTML = dentro;
+}
 function pintar(){
   document.getElementById('grid').innerHTML = CFG.secciones.map(s => {
     let c = '';
     if(s.tipo === 'rend') c = '<div id="rend2Raiz" class="rend2">Cargando…</div>';
     else if(s.tipo === 'cifras') c = cifrasHtml(s, false);
-    else if(s.tipo === 'lotes') c = '<div id="lotesRaiz" class="lotes">Cargando…</div>';   // @@id-pagos
-    else if(s.tipo === 'pedidos') c = '<div id="pedRaiz" class="lotes">' + pedTiles(null) + '<div class="ped-tab"><p class="pg-n">Cargando…</p></div></div>';   // @@oficina-pedidos
+    else if(s.tipo === 'lotes') c = '<div id="lotesRaiz" class="lotes">' + (ENLAZADO.lotes ? 'Cargando…' : LOTES_CERO) + '</div>';   // @@id-pagos
+    else if(s.tipo === 'pedidos') c = '<div id="pedRaiz" class="lotes">' + (ENLAZADO.ped ? pedTiles(null) + '<div class="ped-tab"><p class="pg-n">Cargando…</p></div>' : pedHtml(PED_CERO)) + '</div>';   // @@oficina-pedidos
     else if(s.tipo === 'flujo') c = '<div id="flujoRaiz"></div>';
     return `<section class="card ${s.ancho || 'm'}" id="sec-${s.id}"><h2>${s.ic ? icHtml(s.ic) : '<i class="ic ic-lista"></i>'} ${esc(s.t)}${s.nuevoHasta && Date.now() < new Date(s.nuevoHasta + 'T23:59:59').getTime() ? ' <i class="tnuevo">Nuevo</i>' : ''}${(PRUEBA[s.id] || s.tipo === 'lotes' || s.tipo === 'pedidos') ? '<button type="button" class="btn btn-prueba" data-prueba="' + s.id + '" aria-pressed="false"><i class="ic ic-cambio"></i><span>Datos de prueba</span></button>' : ''}</h2><div class="cu">${c}</div></section>`;
   }).join('');
   const fr = document.getElementById('flujoRaiz'); if(fr) dibujarFlujo(fr, FLUJO_VINC);
+  CFG.secciones.forEach(x => { if((x.tipo === 'lotes' && !ENLAZADO.lotes) || (x.tipo === 'pedidos' && !ENLAZADO.ped)) fijaAltoSec(x); });   // @@datos-prueba
   pintarRend(); pintarLotes(); pintarPedidos();
 }
 pintar();
@@ -361,4 +378,4 @@ if(window.CargaPagina) CargaPagina.fin();
   if(m) new MutationObserver(function(){ if(rafBl) return; rafBl = requestAnimationFrame(function(){ rafBl = 0; bloquear(); }); }).observe(m, {childList: true, subtree: true});
 })();
 </script>
-<!-- ==== VERSION: Oficina Técnica · v1.5.1 · 29-11-2026 ==== -->
+<!-- ==== VERSION: Oficina Técnica · v1.5.2 · 29-11-2026 ==== -->
