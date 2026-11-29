@@ -26,7 +26,7 @@ pinta();b.addEventListener('click',function(){var i=0;for(;i<L.length;i++)if(L[i
 :root{--bg:#f2f3f1;--panel:#fff;--text:#1d2327;--sub:#5d666c;--line:#c9cdcb;--head:#0b2b36;--acc:#0b6b86;--ok:#1d7a3e;--warn:#b26a00;--bad:#b3261e;--okb:#e2f3e7;--warnb:#fbefd9;--badb:#fbe3e1;}
 *{box-sizing:border-box}
 /* @@cuadro-cifras */
-.pg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;}
+.pg{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;}
 .pg-t{border:1px solid var(--line);background:var(--panel);padding:10px 12px;display:flex;flex-direction:column;gap:4px;}
 .pg-t span{font-size:12px;color:var(--sub);font-weight:600;}
 .pg-t b{font-size:19px;font-weight:600;}
@@ -92,6 +92,8 @@ button:has(>.ic.ib){position:relative;padding-left:34px;padding-right:34px;text-
 button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-align:baseline;}
 @media(max-width:520px){header h1 .enc{display:block;margin:2px 0 0 0;}}
 .lotes{overflow-x:auto;min-height:150px;}
+#pedRaiz{min-height:150px;}   /* @@oficina-pedidos */
+.ped-tab{height:260px;overflow:auto;margin-top:10px;}   /* caja de alto fijo: la sección no cambia de alto al cargar ni al llegar pedidos nuevos; si hay muchos, se baja dentro de la caja */
 .lotes table{min-width:520px;}
 </style>
 <style>
@@ -140,9 +142,9 @@ header h1 .enc{display:inline-block;white-space:nowrap;margin-left:12px;font-siz
 
 <script>try{if(sessionStorage.getItem('cargaEntrando')==='1')document.getElementById('cgV3').className='cg3 cgquieta';}catch(e){}</script>
 <script src="carga.js?v=11"></script>
-<script src="comun.js?v=2"></script><!-- @@comun -->
+<script src="comun.js?v=3"></script><!-- @@comun -->
 <script src="flujo.js?v=6"></script><!-- @@flujo-comun -->
-<script src="rendimiento.js?v=19"></script><!-- @@rendimiento-comun -->
+<script src="rendimiento.js?v=20"></script><!-- @@rendimiento-comun -->
 <script>if(!window.CargaPagina){var o=document.getElementById('cargaGlobal');if(o)o.style.display='none';window.CargaPagina={el:null,cortar:function(){},espera:function(){},hecho:function(){},mensaje:function(){},fin:function(){return Promise.resolve();},error:function(d){if(d)location.replace(d);return Promise.resolve();},salir:function(d){if(d)location.replace(d);return Promise.resolve();}};window.salirConError=function(d){if(d)location.replace(d);};}</script>
 <header>
   <img class="brand-logo lt" alt="Constructora Cerro Apoquindo" src="img/logo-claro.png?v=1"><img class="brand-logo dk" alt="Constructora Cerro Apoquindo" src="img/logo-oscuro.png?v=1"><div class="t"><h1><i class="ic ic-escuadra"></i> Oficina Técnica<span class="enc">Encargado: Edwin Carroz</span></h1><p>Obra Bellavista · La Florida</p><p class="hq">Conectado como: <b id="quien"></b></p></div>
@@ -180,11 +182,11 @@ document.getElementById('irMenuA').addEventListener('click', function(e){ e.prev
 })();
 const IC_MAP = {"\ud83c\udf19": "luna", "\u2600\ufe0f": "sol", "\u2606": "estrella", "\u2605": "estrella", "\u2726": "estrella", "\ud83d\udcca": "estadisticas", "\ud83c\udfa8": "paleta", "\ud83d\udcbe": "guardar", "\ud83e\ude7a": "diagnostico", "\ud83d\udce7": "correo", "\u2709": "correo", "\ud83d\uddd3": "calendario", "\ud83d\uddd3\ufe0f": "calendario", "\ud83d\udd58": "reloj", "\u23f1": "reloj", "\u23f3": "reloj", "\ud83d\udd13": "candadoa", "\ud83d\udea8": "al", "\ud83d\udcb0": "pago", "\ud83d\udcb5": "pago", "\ud83e\uddf1": "ladrillo", "\ud83d\udce6": "caja", "\ud83d\udc77": "trabajadores", "\ud83d\udce5": "bandeja", "\ud83d\udcc8": "tendencia", "\ud83d\udd14": "campana", "\ud83d\udd11": "llave", "\ud83d\udee0": "engranaje", "\u2699": "engranaje", "\u2715": "no", "\ud83d\udcc4": "informe", "\ud83d\uddc2\ufe0f": "carpeta", "\ud83d\udcc1": "carpeta", "\ud83d\udd12": "candado", "\ud83d\udcdc": "historial", "\ud83d\udcf7": "foto", "\ud83d\udda8\ufe0f": "impresora", "\u2b06": "subir", "\u2b07": "bajar", "\u23ea": "deshacer", "\ud83d\udcdd": "nota", "\u26d4": "prohibido", "\ud83d\udcf1": "celular", "\ud83d\udcbb": "compu", "\u270e": "lapiz", "\u270f": "lapiz", "\u2b05": "izq", "\ud83c\udfaf": "objetivo", "\u23f0": "alarma", "\u26a1": "rayo", "\ud83d\uddbc": "galeria", "\u279a": "flecha", "\ud83d\udcd0": "escuadra", "\ud83d\udcb3": "tarjeta", "\u2753": "ayuda", "\ud83d\uddd1": "papelera", "\ud83d\udccb": "lista", "\u2611\ufe0f": "casilla", "\u2795": "mas", "\ud83c\udfd7\ufe0f": "casco", "\ud83e\uddba": "casco", "\u2705": "ok", "\u25ef": "circulo"};
 const icHtml = e => IC_MAP[e] ? '<i class="ic ic-' + IC_MAP[e] + '"></i>' : esc(e || '');
-const CFG = {"secciones": [{"id": "flujo", "t": "Flujo de trabajo en obra", "ic": "", "ancho": "c12", "tipo": "flujo"}, {"id": "pago", "t": "Estado de pago", "ic": "\ud83d\udcb0", "ancho": "c12", "tipo": "cifras", "nuevoHasta": "2026-12-05", "pie": "Todo en 0 por ahora: se llena cuando se conecte a la base de datos.", "campos": [["Monto del per\u00edodo", "$ 0"], ["Retenciones", "$ 0"], ["Por pagar", "$ 0"], ["Pagado", "$ 0"], ["Cierre del estado de pago", "sin fecha"], ["Hoja de ruta mensual", "sin firmar"]]}, {"id": "lotes", "t": "Pagos por lote", "ic": "\ud83d\udcb0", "ancho": "c12", "tipo": "lotes", "nuevoHasta": "2026-12-06"}, {"id": "rdi", "t": "Consultas al proyecto (RDI)", "ic": "\ud83d\udcc4", "ancho": "c12", "tipo": "cifras", "nuevoHasta": "2026-12-05", "pie": "Todo en 0 por ahora: se llena cuando se conecte a la base de datos.", "campos": [["Abiertas", "0"], ["Respondidas", "0"], ["Vencidas sin respuesta", "0"], ["Plazo de respuesta", "sin definir"]]}, {"id": "rend", "t": "Rendimiento 2 \u00b7 cer\u00e1mica", "ic": "\ud83d\udcc8", "ancho": "c12", "tipo": "rend"}]};
+const CFG = {"secciones": [{"id": "flujo", "t": "Flujo de trabajo en obra", "ic": "", "ancho": "c12", "tipo": "flujo"}, {"id": "pago", "t": "Estado de pago", "ic": "\ud83d\udcb0", "ancho": "c12", "tipo": "cifras", "nuevoHasta": "2026-12-05", "pie": "Todo en 0 por ahora: se llena cuando se conecte a la base de datos.", "campos": [["Monto del per\u00edodo", "$ 0"], ["Retenciones", "$ 0"], ["Por pagar", "$ 0"], ["Pagado", "$ 0"], ["Cierre del estado de pago", "sin fecha"], ["Hoja de ruta mensual", "sin firmar"]]}, {"id": "lotes", "t": "Pagos por lote", "ic": "\ud83d\udcb0", "ancho": "c12", "tipo": "lotes", "nuevoHasta": "2026-12-06"}, {"id": "ped", "t": "Compras y pedidos", "ic": "\ud83d\udce6", "ancho": "c12", "tipo": "pedidos", "nuevoHasta": "2026-12-06"}, {"id": "rdi", "t": "Consultas al proyecto (RDI)", "ic": "\ud83d\udcc4", "ancho": "c12", "tipo": "cifras", "nuevoHasta": "2026-12-05", "pie": "Todo en 0 por ahora: se llena cuando se conecte a la base de datos.", "campos": [["Abiertas", "0"], ["Respondidas", "0"], ["Vencidas sin respuesta", "0"], ["Plazo de respuesta", "sin definir"]]}, {"id": "rend", "t": "Rendimiento 2 \u00b7 cer\u00e1mica", "ic": "\ud83d\udcc8", "ancho": "c12", "tipo": "rend"}]};
 // ===== @@flujo-vinculos: cada labor del diagrama que ya tiene su cuadro lleva a él =====
-const FLUJO_VINC = {'Estados de pago': 'sec-pago', 'Hoja de ruta mensual': 'sec-pago', 'Programa y avance físico': 'sec-rend', 'Consultas al proyecto (RDI)': 'sec-rdi'};
+const FLUJO_VINC = {'Estados de pago': 'sec-pago', 'Hoja de ruta mensual': 'sec-pago', 'Programa y avance físico': 'sec-rend', 'Consultas al proyecto (RDI)': 'sec-rdi', 'Compras y pedidos': 'sec-ped'};
 // ===== @@rendimiento-comun: el dibujo viene de rendimiento.js, aquí solo se piden los datos =====
-let CER = null, CER_SIG = '', LOTES_SIG = '', ULT_REV = Date.now(), REV_EN_CURSO = false;
+let CER = null, CER_SIG = '', LOTES_SIG = '', PED_SIG = '', ULT_REV = Date.now(), REV_EN_CURSO = false;
 // ===== @@id-pagos: los pagos agrupados por lote (quincena, fin de mes o finiquito) salen de la base; cada lote lleva su ID y su fecha =====
 async function pintarLotes(){
   const raiz = document.getElementById('lotesRaiz'); if(!raiz) return;
@@ -197,6 +199,23 @@ async function pintarLotes(){
   if(!j.lotes.length){ raiz.textContent = 'Todavía no hay pagos registrados.'; return; }
   raiz.innerHTML = '<table><thead><tr><th>ID del lote</th><th>Fecha</th><th>Tipo</th><th>Trabajadores</th><th>Pagado</th><th>Retenido</th></tr></thead><tbody>' +
     j.lotes.map(l => '<tr><td>' + esc(l.lote) + '</td><td>' + esc(fechaCL(l.fecha)) + '</td><td>' + esc(liqTipoEtiqueta(l.tipo)) + '</td><td>' + l.trabajadores + '</td><td>' + moneyReal(l.pagado) + '</td><td>' + moneyReal(l.retenido) + '</td></tr>').join('') + '</tbody></table>';
+}
+// ===== @@oficina-pedidos: los pedidos salen de Bodega (solo lectura); cada pedido lleva el ID que le puso Bodega =====
+const PED_PARA = {depto: 'Departamento', piso: 'Piso completo', pasillo: 'Pasillos', otro: 'Otro lugar'};
+const pedTiles = r => '<div class="pg">' + [['Pendientes', 'pendiente'], ['Parciales', 'parcial'], ['Entregados', 'entregado'], ['Anulados', 'anulado']].map(t => '<div class="pg-t"><span>' + t[0] + '</span><b>' + (r ? Number(r[t[1]] || 0) : '—') + '</b></div>').join('') + '</div>';   // las mismas tarjetas al cargar (con —) y con datos: el cuadro no salta
+async function pintarPedidos(){
+  const raiz = document.getElementById('pedRaiz'); if(!raiz) return;
+  let j = null;
+  try{ const r = await fetch(OFIC_API.url, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({action: 'oficinaPedidos', token: OFIC_API.tok})}); j = await r.json(); }catch(e){}
+  if(PED_SIG && (!j || !j.ok)) return;   // si falla al revisar se deja lo que ya se ve
+  if(!j || !j.ok || !j.resumen){ raiz.textContent = 'No se pudieron cargar los pedidos. Revisa la conexión y vuelve a abrir la página.'; return; }
+  const sig = JSON.stringify(j); if(sig === PED_SIG) return;
+  PED_SIG = sig;
+  raiz.innerHTML = pedTiles(j.resumen) + '<div class="ped-tab">'
+    + (j.abiertos.length ? '<table><thead><tr><th>ID</th><th>Fecha y hora</th><th>Para</th><th>Pidieron</th><th>Pidió</th><th>Estado</th></tr></thead><tbody>'
+      + j.abiertos.map(x => '<tr><td>' + esc(x.id) + '</td><td>' + esc(fechaHoraCL(x.ts)) + '</td><td>' + esc((PED_PARA[x.tipo] || '') + ' ' + x.dest) + '</td><td>' + esc(x.cosas.join(', ') + (x.mas ? ' y ' + x.mas + ' más' : '')) + '</td><td>' + esc(x.solicito) + '</td><td>' + (x.estado === 'parcial' ? 'Parcial' : 'Pendiente') + '</td></tr>').join('') + '</tbody></table>'
+      + (j.nAbiertos > j.abiertos.length ? '<p class="pg-n">Se muestran los ' + j.abiertos.length + ' más antiguos de ' + j.nAbiertos + ' abiertos.</p>' : '')
+      : '<p class="pg-n">No hay pedidos abiertos.</p>') + '</div>';
 }
 async function pintarRend(){
   if(!document.getElementById('rend2Raiz')) return;
@@ -213,7 +232,7 @@ async function pintarRend(){
 async function revisarCambios(){
   if(REV_EN_CURSO || document.hidden || Date.now() - ULT_REV < 5000) return;
   REV_EN_CURSO = true; ULT_REV = Date.now();
-  try{ await Promise.all([pintarRend(), pintarLotes()]); }finally{ REV_EN_CURSO = false; }
+  try{ await Promise.all([pintarRend(), pintarLotes(), pintarPedidos()]); }finally{ REV_EN_CURSO = false; }
 }
 document.addEventListener('visibilitychange', revisarCambios);
 window.addEventListener('focus', revisarCambios);
@@ -224,11 +243,12 @@ function pintar(){
     if(s.tipo === 'rend') c = '<div id="rend2Raiz" class="rend2">Cargando…</div>';
     else if(s.tipo === 'cifras') c = '<div class="pg">' + s.campos.map(x => '<div class="pg-t"><span>' + esc(x[0]) + '</span><b>' + esc(x[1]) + '</b></div>').join('') + '</div><p class="pg-n">' + esc(s.pie || '') + '</p>';   // @@cuadro-cifras
     else if(s.tipo === 'lotes') c = '<div id="lotesRaiz" class="lotes">Cargando…</div>';   // @@id-pagos
+    else if(s.tipo === 'pedidos') c = '<div id="pedRaiz" class="lotes">' + pedTiles(null) + '<div class="ped-tab"><p class="pg-n">Cargando…</p></div></div>';   // @@oficina-pedidos
     else if(s.tipo === 'flujo') c = '<div id="flujoRaiz"></div>';
     return `<section class="card ${s.ancho || 'm'}" id="sec-${s.id}"><h2>${s.ic ? icHtml(s.ic) : '<i class="ic ic-lista"></i>'} ${esc(s.t)}${s.nuevoHasta && Date.now() < new Date(s.nuevoHasta + 'T23:59:59').getTime() ? ' <i class="tnuevo">Nuevo</i>' : ''}</h2><div class="cu">${c}</div></section>`;
   }).join('');
   const fr = document.getElementById('flujoRaiz'); if(fr) dibujarFlujo(fr, FLUJO_VINC);
-  pintarRend(); pintarLotes();
+  pintarRend(); pintarLotes(); pintarPedidos();
 }
 pintar();
 if(window.CargaPagina) CargaPagina.fin();
@@ -275,4 +295,4 @@ if(window.CargaPagina) CargaPagina.fin();
   if(m) new MutationObserver(function(){ if(rafBl) return; rafBl = requestAnimationFrame(function(){ rafBl = 0; bloquear(); }); }).observe(m, {childList: true, subtree: true});
 })();
 </script>
-<!-- ==== VERSION: Oficina Técnica · v1.2.2 · 29-11-2026 ==== -->
+<!-- ==== VERSION: Oficina Técnica · v1.3.0 · 29-11-2026 ==== -->

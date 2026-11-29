@@ -65,17 +65,13 @@ function rdFilasTrab(p, A, quit, extra, mxd, avQ, avE, tipQ, tipE){
     + fila('Agregar trabajador', paso('data-' + p + 'x="-1"', 'data-' + p + 'x="1"', extra, extra <= 0, extra >= 12, 'Ceramistas que se suman', tipE) + rdMxdHtml('data-' + p + 'mxd', mxd, extra > 0) + '<span class="py-aviso">' + avE + '</span>');
 }
 const r2E = {off: rdOffInicio(), per: 'sem', ritmo: 0, solo: false, extra: 0, quit: 0, mxd: RD_MXD};   // ritmo 0 = toda la obra; extra = trabajadores que se suman o restan al equipo   // solo: piso y muro baño, pisos 2 al 22
-// ===== @@rend-periodos: suma los m² terminados por bloques de calendario de n meses (2 = ene-feb, mar-abr...; 4 = ene-abr, may-ago, sep-dic) =====
-const RD_MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-function rdPeriodos(dm, n, hoy){
-  const dias = Object.keys(dm).sort(); if(!dias.length) return [];
-  const blq = d => Math.floor((Number(d.substring(0, 4)) * 12 + Number(d.substring(5, 7)) - 1) / n);
-  const b0 = blq(dias[0]), bH = blq(hoy), out = [];
-  for(let b = b0; b <= bH; b++){
-    const i0 = b * n, i1 = i0 + n - 1, a0 = Math.floor(i0 / 12), a1 = Math.floor(i1 / 12);
-    out.push({m: 0, cur: b === bH, etq: RD_MESES[i0 % 12] + (a0 !== a1 ? ' ' + a0 : '') + ' – ' + RD_MESES[i1 % 12] + ' ' + a1});
+// ===== @@rend-periodos: suma los m² por bloques de n semanas (1 = por semana, 2 = cada 2 semanas, 4 = cada 4 semanas, 1 mes); se arma desde la semana más nueva hacia atrás =====
+function rdBloques(S, n){
+  const out = [];
+  for(let fin = S.length; fin > 0; fin -= n){
+    const g = S.slice(Math.max(0, fin - n), fin);
+    out.push({g0: g[0], g1: g[g.length - 1], sem: g.length, cur: g.some(w => w.cur), m: g.reduce((a, w) => a + w.m, 0)});
   }
-  dias.forEach(d => { out[blq(d) - b0].m += dm[d]; });
   return out;
 }
 function renderRendimiento2(raiz, datos, esc){
@@ -89,7 +85,7 @@ function renderRendimiento2(raiz, datos, esc){
   const box = raiz.closest('.ovDin > div') || raiz.parentElement;
   const f1 = x => x.toFixed(1);
   function pintar(){
-    const E = r2E, sem = {}, pt = {}, dm = {}, areas = [];
+    const E = r2E, sem = {}, pt = {}, areas = [];
     let K = 0, hecho = 0, sinF = 0;
     // ===== el avance sale de cada partida: m² y día en que se marcó terminada =====
     (datos.cer || []).forEach(c => {
@@ -99,7 +95,7 @@ function renderRendimiento2(raiz, datos, esc){
       K += m; if(!c.hecho) return; hecho += m;
       const d = c.dia || '';
       if(!/^\d{4}-\d{2}-\d{2}$/.test(d) || d > hoy){ sinF += m; return; }
-      const l = rdLunes(d); sem[l] = (sem[l] || 0) + m; dm[d] = (dm[d] || 0) + m;
+      const l = rdLunes(d); sem[l] = (sem[l] || 0) + m;
       if(c.w){ const o = pt[l] || (pt[l] = {}); o[c.w] = (o[c.w] || 0) + m; }
     });
     const orden = ['Piso', 'Muro Baños', 'Muro Cocina', 'Muro', 'Pasillos'];
@@ -174,13 +170,13 @@ function renderRendimiento2(raiz, datos, esc){
     const tablaSem = '<div class="py-sub" title="Parada: semana sin m². Freno: menos del 60 % de una semana normal.">' + (med ? 'Semana normal: ' + fmt(med) + ' m² · ' : '') + (frenos.length ? 'con freno o parada: <b>' + frenos.map(w => 'S' + w.n).join(', ') + '</b>' : 'sin frenos ni paradas') + '</div>'
       + '<div class="py-sems"><div class="py-sr r2-sr py-sh"><span class="py-s1">Semana</span><span class="py-s2">m²</span><span class="py-s3">Contra la anterior</span><span class="py-s4">' + (frenos.length ? 'Estado' : '') + '</span></div>' + filas.slice(0, 8).join('') + '</div>'
       + (filas.length > 8 ? '<details class="py-mas"><summary>Ver semanas anteriores (' + (filas.length - 8) + ')</summary><div class="py-sems">' + filas.slice(8).join('') + '</div></details>' : '');
-    const selPer = '<div class="py-tabs" role="group" aria-label="Agrupar los m² terminados">' + [['sem', 'Por semana'], ['2', 'Cada 2 meses'], ['4', 'Cada 4 meses']].map(t => '<button type="button" class="py-tab r2-tab' + (E.per === t[0] ? ' on' : '') + '" data-r2p="' + t[0] + '" aria-pressed="' + (E.per === t[0]) + '">' + t[1] + '</button>').join('') + '</div>';
+    const selPer = '<div class="py-tabs" role="group" aria-label="Agrupar los m² terminados">' + [['sem', 'Por semana'], ['2', 'Cada 2 semanas'], ['4', 'Cada 4 semanas · 1 mes']].map(t => '<button type="button" class="py-tab r2-tab' + (E.per === t[0] ? ' on' : '') + '" data-r2p="' + t[0] + '" aria-pressed="' + (E.per === t[0]) + '">' + t[1] + '</button>').join('') + '</div>';
     let tablaPer = '';
     if(E.per !== 'sem'){
-      const P = rdPeriodos(dm, Number(E.per), hoy).reverse(), tot = P.reduce((a, x) => a + x.m, 0);
-      tablaPer = '<div class="py-sub">Suma de los m² terminados en cada período, según el día en que se marcó terminada la partida.</div>'
-        + '<div class="py-sems"><div class="py-sr r2-sr py-sh"><span class="py-s1">Período</span><span class="py-s2">m²</span><span class="py-s3"></span><span class="py-s4"></span></div>'
-        + P.map(x => '<div class="py-sr r2-sr"><span class="py-s1">' + esc(x.etq) + '</span><b class="py-s2">' + fmt(x.m) + ' m²</b><span class="py-s3">' + (x.cur ? 'en curso' : '') + '</span><span class="py-s4"></span></div>').join('')
+      const P = rdBloques(S.filter((w, k) => k >= fi), Number(E.per)), tot = P.reduce((a, x) => a + x.m, 0);
+      tablaPer = '<div class="py-sub">Suma de los m² terminados en cada grupo de ' + E.per + ' semanas, de la más reciente hacia atrás.</div>'
+        + '<div class="py-sems"><div class="py-sr r2-sr py-sh"><span class="py-s1">Semanas</span><span class="py-s2">m²</span><span class="py-s3"></span><span class="py-s4"></span></div>'
+        + P.map(x => '<div class="py-sr r2-sr"><span class="py-s1">S' + x.g0.n + (x.sem > 1 ? ' – S' + x.g1.n : '') + ' · ' + esc(fF(x.g0.l).substring(0, 5) + ' – ' + fF(x.g1.fin).substring(0, 5)) + '</span><b class="py-s2">' + fmt(x.m) + ' m²</b><span class="py-s3">' + (x.cur ? 'en curso' : x.sem < Number(E.per) ? x.sem + (x.sem === 1 ? ' semana' : ' semanas') : '') + '</span><span class="py-s4"></span></div>').join('')
         + '<div class="py-sr r2-sr"><span class="py-s1"><b>Total</b></span><b class="py-s2">' + fmt(tot) + ' m²</b><span class="py-s3"></span><span class="py-s4"></span></div></div>';
     }
     h += '<div class="rd-tit">Rendimiento semanal · Cerámica</div>' + selPer

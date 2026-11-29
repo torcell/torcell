@@ -1,4 +1,4 @@
-/* ===== funciones comunes (panel, Oficina, Calidad, Administrador, Pre-Entrega): una sola copia · v2 ===== */
+/* ===== funciones comunes (panel, Oficina, Calidad, Administrador, Pre-Entrega): una sola copia · v3 ===== */
 // @@comun
 function moneyReal(n){ if(n===null||n===undefined) return '—'; const r = Math.round(n); return (r < 0 ? '-' : '') + '$' + Math.abs(r).toLocaleString('es-CL'); }
 // tipo de pago: con AFP = fin de mes y finiquito
@@ -14,4 +14,10 @@ window.limpiarNuevos = function(raiz){
     else fin = new Date(e.dataset.hasta + 'T23:59:59').getTime() + 1;
     if(!fin || Date.now() >= fin) e.remove();
   });
+};
+// ===== @@pedidos-fecha: fecha y hora de un momento guardado (ts), siempre con cero y en hora de Chile: 29/11/2026 14:05 =====
+window.fechaHoraCL = function(ts){
+  if(!ts) return '';
+  const o = {}; new Intl.DateTimeFormat('es-CL', {timeZone: 'America/Santiago', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).formatToParts(new Date(ts)).forEach(p => { o[p.type] = p.value; });
+  return o.day + '/' + o.month + '/' + o.year + ' ' + o.hour + ':' + o.minute;
 };
