@@ -46,6 +46,9 @@ const rdTagFreno = est => RD_TAG_FRENO[est] ? '<i class="py-e ' + est + '">' + R
 // @@proy-ultima-semana: en Rendimiento 2 el ritmo 1 = la última semana completa
 const R2_INICIO = '2026-05-29', R2_FIN = '2027-01-01';   // semana 1 y término oficial
 const R2_SOLO = ['Piso', 'Muro Baños'];
+// @@checks-pisos ===== los pisos se agrupan: bajo el 2 (subterráneos), 2 al 22 y sobre el 22; el filtro "solo piso y muro baño" usa solo el grupo del medio =====
+const r2Grupo = p => p < 2 ? 'b' : (p > 22 ? 'a' : 'm');
+const r2PisoTxt = l => l.length === 1 ? 'Piso ' + l[0] : 'Pisos ' + l[0] + (l.length === 2 ? ' y ' : ' al ') + l[l.length - 1];
 // @@proy-checks-inicio: al abrir solo van marcadas Piso y Muro Baño; las dos proyecciones parten de esta misma lista
 const rdOffInicio = () => ({'Muro': true, 'Muro Cocina': true, 'Pasillos': true});
 // @@m2-dia-extra ===== m² por día hábil que rinde cada trabajador que se agrega (lo pone el usuario; solo cuenta si se agrega alguno) =====
@@ -64,7 +67,7 @@ function rdFilasTrab(p, A, quit, extra, mxd, avQ, avE, tipQ, tipE){
   return fila('Ceramistas actuales', paso('data-' + p + 'q="1"', 'data-' + p + 'q="-1"', A - quit, A - quit <= 1, quit <= 0, 'Ceramistas que siguen', tipQ) + '<span class="py-aviso">' + avQ + '</span>')
     + fila('Agregar trabajador', paso('data-' + p + 'x="-1"', 'data-' + p + 'x="1"', extra, extra <= 0, extra >= 12, 'Ceramistas que se suman', tipE) + rdMxdHtml('data-' + p + 'mxd', mxd, extra > 0) + '<span class="py-aviso">' + avE + '</span>');
 }
-const r2E = {off: rdOffInicio(), per: 'sem', ritmo: 0, solo: false, extra: 0, quit: 0, mxd: RD_MXD};   // ritmo 0 = toda la obra; extra = trabajadores que se suman o restan al equipo   // solo: piso y muro baño, pisos 2 al 22
+const r2E = {off: rdOffInicio(), pOff: {}, per: 'sem', ritmo: 0, solo: false, extra: 0, quit: 0, mxd: RD_MXD};   // ritmo 0 = toda la obra; extra = trabajadores que se suman o restan al equipo   // solo: piso y muro baño, pisos 2 al 22
 // ===== @@rend-periodos: suma los m² por bloques de n semanas (1 = por semana, 2 = cada 2 semanas, 4 = cada 4 semanas, 1 mes); se arma desde la semana más nueva hacia atrás =====
 function rdBloques(S, n){
   const out = [];
@@ -91,19 +94,24 @@ function renderRendimiento2(raiz, datos, esc){
     (datos.cer || []).forEach(c => {
       const m = Number(c.m2); if(!(m > 0)) return;
       if(areas.indexOf(c.area) < 0) areas.push(c.area);
-      if(E.solo ? !(R2_SOLO.indexOf(c.area) >= 0 && c.piso >= 2 && c.piso <= 22) : E.off[c.area]) return;
+      if(E.solo ? !(R2_SOLO.indexOf(c.area) >= 0 && r2Grupo(c.piso) === 'm') : (E.off[c.area] || E.pOff[r2Grupo(c.piso)])) return;   // @@checks-pisos
       K += m; if(!c.hecho) return; hecho += m;
       const d = c.dia || '';
       if(!/^\d{4}-\d{2}-\d{2}$/.test(d) || d > hoy){ sinF += m; return; }
       const l = rdLunes(d); sem[l] = (sem[l] || 0) + m;
       if(c.w){ const o = pt[l] || (pt[l] = {}); o[c.w] = (o[c.w] || 0) + m; }
     });
+    const gp = {b: [], m: [], a: []};
+    (datos.cer || []).forEach(c => { if(Number(c.m2) > 0 && typeof c.piso === 'number'){ const l = gp[r2Grupo(c.piso)]; if(l.indexOf(c.piso) < 0) l.push(c.piso); } });
+    ['b', 'm', 'a'].forEach(g => gp[g].sort((x, y) => x - y));
+    const gpLab = g => g === 'm' ? 'Pisos 2 al 22' : r2PisoTxt(gp[g]).replace('−', '-');
     const orden = ['Piso', 'Muro Baños', 'Muro Cocina', 'Muro', 'Pasillos'];
     const ar = orden.filter(a => areas.indexOf(a) >= 0).concat(areas.filter(a => orden.indexOf(a) < 0));
     const lab = a => a === 'Muro' ? 'Piso -1' : (RD_AREA[a] || a);
     const fuera = E.solo ? [] : ar.filter(a => E.off[a]).map(lab);
     const cab = '<div class="rd-tit">Proyección · Cerámica por semana' + (E.solo ? ' · solo piso y muro baño, pisos 2 al 22' : '') + (fuera.length ? ' · sin ' + esc(fuera.join(', ')) : '') + nuevo + '</div>';
-    const ctl = '<div class="py-caja"><div class="py-fc"><span class="py-cap">Filtro</span><div class="py-tabs" role="group" aria-label="Filtro de partidas"><button type="button" class="py-tab r2-tab' + (E.solo ? ' on' : '') + '" data-r2s="1" aria-pressed="' + E.solo + '">Solo piso y muro baño · pisos 2 al 22</button></div></div><div class="py-fc"><span class="py-cap">Partidas</span><div class="py-cks">' + ar.map(a => '<label class="py-ck"><input type="checkbox" data-r2a="' + esc(a) + '"' + (E.solo ? ' disabled' : '') + (E.off[a] ? '' : ' checked') + '><span>' + esc(lab(a)) + '</span></label>').join('') + '</div></div>'
+    const ctl = '<div class="py-caja"><div class="py-fc"><span class="py-cap">Filtro</span><div class="py-tabs" role="group" aria-label="Filtro de partidas"><button type="button" class="py-tab r2-tab' + (E.solo ? ' on' : '') + '" data-r2s="1" aria-pressed="' + E.solo + '">Solo piso y muro baño · pisos 2 al 22</button></div></div><div class="py-fc"><span class="py-cap">Partidas</span><div class="py-cks">' + ar.map(a => '<label class="py-ck"><input type="checkbox" data-r2a="' + esc(a) + '"' + (E.solo ? ' disabled' : '') + ((E.solo ? R2_SOLO.indexOf(a) >= 0 : !E.off[a]) ? ' checked' : '') + '><span>' + esc(lab(a)) + '</span></label>').join('') + '</div></div>'
+      + '<div class="py-fc"><span class="py-cap">Pisos</span><div class="py-cks">' + ['b', 'm', 'a'].filter(g => gp[g].length).map(g => '<label class="py-ck"><input type="checkbox" data-r2pg="' + g + '"' + (E.solo ? ' disabled' : '') + ((E.solo ? g === 'm' : !E.pOff[g]) ? ' checked' : '') + '><span>' + esc(gpLab(g)) + '</span></label>').join('') + '</div></div>'
       + '<div class="py-fc"><span class="py-cap">Ritmo</span><div class="py-tabs" role="group" aria-label="Semanas para calcular el ritmo">' + [[1, 'Última semana <small>(si sigue como la última semana)</small>'], [4, '4 semanas'], [8, '8 semanas'], [0, 'Toda la obra']].map(t => '<button type="button" class="py-tab r2-tab' + (E.ritmo === t[0] ? ' on' : '') + '" data-r2r="' + t[0] + '" aria-pressed="' + (E.ritmo === t[0]) + '">' + t[1] + '</button>').join('') + '</div></div>%TRAB%</div>';
     const pon = h => { const t0 = box ? box.scrollTop : 0; raiz.innerHTML = h; if(box) box.scrollTop = t0; };
     const claves = Object.keys(sem).sort();
@@ -187,7 +195,7 @@ function renderRendimiento2(raiz, datos, esc){
     // en celular el gráfico es más ancho que la pantalla: se deja mirando el día de hoy y no el principio
     const gw = raiz.querySelector('.py-gw'); if(gw) gw.scrollLeft = Math.max(0, X(xHoy) / Wd * gw.scrollWidth - gw.clientWidth * 0.7);
   }
-  raiz.onchange = e => { const m = e.target.closest('input[data-r2mxd]'); if(m){ r2E.mxd = rdMxdLeer(m, r2E.mxd); pintar(); return; } const a = e.target.closest('input[data-r2a]'); if(a){ r2E.off[a.getAttribute('data-r2a')] = !a.checked; pintar(); } };
+  raiz.onchange = e => { const m = e.target.closest('input[data-r2mxd]'); if(m){ r2E.mxd = rdMxdLeer(m, r2E.mxd); pintar(); return; } const a = e.target.closest('input[data-r2a]'); if(a){ r2E.off[a.getAttribute('data-r2a')] = !a.checked; pintar(); return; } const g = e.target.closest('input[data-r2pg]'); if(g){ r2E.pOff[g.getAttribute('data-r2pg')] = !g.checked; pintar(); } };
   raiz.onclick = e => { const bp = e.target.closest('.py-b'); if(bp){ if(bp.hasAttribute('data-r2q')) r2E.quit = Math.max(0, r2E.quit + Number(bp.getAttribute('data-r2q'))); else r2E.extra = Math.max(0, Math.min(12, r2E.extra + Number(bp.getAttribute('data-r2x')))); pintar(); return; } const t = e.target.closest('.r2-tab'); if(!t) return; if(t.hasAttribute('data-r2s')) r2E.solo = !r2E.solo; else if(t.hasAttribute('data-r2p')) r2E.per = t.getAttribute('data-r2p'); else r2E.ritmo = Number(t.getAttribute('data-r2r')); pintar(); };
   pintar();
 }

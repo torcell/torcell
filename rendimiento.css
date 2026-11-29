@@ -33,8 +33,11 @@
 .py-cu{display:inline-block;width:10px;height:10px;}
 .py-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:12px 0 8px;}
 .py-ctl .py-tabs{margin:0;}
-.py-cks{display:flex;flex-wrap:wrap;gap:8px 16px;}
-.py-ck{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer;min-height:32px;}
+/* @@checks-pisos: los checks ocupan todo el ancho de su fila y se separan con rayitas */
+.py-cks{display:flex;flex-wrap:wrap;gap:0;flex:1 1 0;min-width:0;}
+.py-ck{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;cursor:pointer;min-height:32px;flex:1 1 130px;padding:0 10px;border-left:1px dashed color-mix(in srgb,var(--sub) 55%,transparent);}
+.py-ck:first-child{border-left:0;}
+@media (max-width:640px){.py-ck{flex:1 1 100%;border-left:0;border-top:1px dashed color-mix(in srgb,var(--sub) 55%,transparent);}.py-ck:first-child{border-top:0;}}
 .py-ck input{width:16px;height:16px;margin:0;accent-color:var(--accent);}
 .py-k{cursor:help;}
 .py-svg{touch-action:pan-y;cursor:crosshair;}
