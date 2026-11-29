@@ -32,6 +32,10 @@ const FLUJO_CSS = `
 .fl-enl{display:flex;align-items:center;gap:8px;color:var(--sub);font-size:12px;}
 .fl-enl svg{flex:none;width:14px;height:62px;}
 .fl-sep{height:0;}
+.fl-dest{animation:flDest 1.2s ease-out;}
+@keyframes flDest{0%{box-shadow:0 0 0 3px var(--acc,var(--accent,#0b6b86));}100%{box-shadow:0 0 0 3px transparent;}}
+.fl-cu li.fl-vin{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;}
+.fl-cu li.fl-vin:hover,.fl-cu li.fl-vin:focus-visible{color:var(--acc,var(--accent,#0b6b86));outline:none;}
 @media (max-width:720px){
   .fl-fila{grid-template-columns:minmax(0,1fr);gap:30px;}
   .fl-caja:not(:last-child)::after{top:auto;bottom:-24px;right:auto;left:50%;width:2px;height:18px;margin-left:-1px;}
@@ -42,10 +46,13 @@ function flechaVert(baja){
   const y1 = baja ? 2 : 60, y2 = baja ? 60 : 2, p = baja ? '3,52 7,60 11,52' : '3,10 7,2 11,10';
   return '<svg viewBox="0 0 14 62" aria-hidden="true"><line x1="7" y1="' + y1 + '" x2="7" y2="' + y2 + '" stroke="#8a9399" stroke-width="2"/><polyline points="' + p + '" fill="none" stroke="#8a9399" stroke-width="2"/></svg>';
 }
-function dibujarFlujo(raiz){
+// ===== @@flujo-vinculos: la página dice qué labor del diagrama lleva a qué cuadro ({'Estados de pago': 'sec-pago'}); las demás quedan como texto =====
+function dibujarFlujo(raiz, vinculos){
+  vinculos = vinculos || {};
   if(!document.getElementById('flujoCss')){ const s = document.createElement('style'); s.id = 'flujoCss'; s.textContent = FLUJO_CSS; document.head.appendChild(s); }
   const fila = f => '<div class="fl-sec"><p class="fl-rol">' + esc(f.rol) + '</p><div class="fl-fila">' + f.pasos.map(p =>
-    '<div class="fl-caja"><div class="fl-ce" style="background:' + f.color + '">' + esc(p.t) + '</div><ul class="fl-cu">' + p.l.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>').join('') + '</div></div>';
+    '<div class="fl-caja"><div class="fl-ce" style="background:' + f.color + '">' + esc(p.t) + '</div><ul class="fl-cu">' + p.l.map(x => vinculos[x] ? '<li class="fl-vin" tabindex="0" role="link" data-ir="' + esc(vinculos[x]) + '">' + esc(x) + '</li>' : '<li>' + esc(x) + '</li>').join('') + '</ul></div>').join('') + '</div></div>';
   const medio = '<div class="fl-medio">' + [0, 1, 2, 3].map(c => { const e = FLUJO_ENLACES.find(x => x.col === c); return e ? '<div class="fl-enl">' + flechaVert(e.baja) + '<span>' + esc(e.txt) + '</span></div>' : '<div></div>'; }).join('') + '</div>';
+  if(!raiz.dataset.vin){ raiz.dataset.vin = '1'; const ir = e => { const li = e.target.closest('[data-ir]'); if(!li || (e.type === 'keydown' && e.key !== 'Enter')) return; const t = document.getElementById(li.dataset.ir); if(!t) return; t.scrollIntoView({block: 'start'}); t.classList.remove('fl-dest'); void t.offsetWidth; t.classList.add('fl-dest'); }; raiz.addEventListener('click', ir); raiz.addEventListener('keydown', ir); }
   raiz.innerHTML = '<div class="fl">' + fila(FLUJO[0]) + medio + fila(FLUJO[1]) + '</div>';
 }
