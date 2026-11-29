@@ -256,13 +256,16 @@ const CFG = {"secciones": [{"id": "flujo", "t": "Flujo de trabajo en obra", "ic"
 // ===== @@flujo-vinculos: cada labor del diagrama que ya tiene su cuadro lleva a él =====
 const FLUJO_VINC = {'Estados de pago': 'sec-pago', 'Hoja de ruta mensual': 'sec-pago', 'Programa y avance físico': 'sec-rend', 'Consultas al proyecto (RDI)': 'sec-rdi'};
 // ===== @@rendimiento-comun: el dibujo viene de rendimiento.js, aquí solo se piden los datos =====
-let CER = null;
+let CER = null, CER_SIG = '', LOTES_SIG = '', ULT_REV = Date.now(), REV_EN_CURSO = false;
 // ===== @@id-pagos: los pagos agrupados por lote (quincena, fin de mes o finiquito) salen de la base; cada lote lleva su ID y su fecha =====
 async function pintarLotes(){
   const raiz = document.getElementById('lotesRaiz'); if(!raiz) return;
   let j = null;
   try{ const r = await fetch(OFIC_API.url, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({action: 'oficinaPagos', token: OFIC_API.tok})}); j = await r.json(); }catch(e){}
+  if(LOTES_SIG && (!j || !j.ok || !Array.isArray(j.lotes))) return;   // @@revisar-cambios: si falla al revisar se deja lo que ya se ve
+  if(j && j.ok && JSON.stringify(j.lotes) === LOTES_SIG) return;   // sin cambios: no se vuelve a dibujar
   if(!j || !j.ok || !Array.isArray(j.lotes)){ raiz.textContent = 'No se pudieron cargar los pagos. Revisa la conexión y vuelve a abrir la página.'; return; }
+  LOTES_SIG = JSON.stringify(j.lotes);
   if(!j.lotes.length){ raiz.textContent = 'Todavía no hay pagos registrados.'; return; }
   raiz.innerHTML = '<table><thead><tr><th>ID del lote</th><th>Fecha</th><th>Tipo</th><th>Trabajadores</th><th>Pagado</th><th>Retenido</th></tr></thead><tbody>' +
     j.lotes.map(l => '<tr><td>' + esc(l.lote) + '</td><td>' + esc(fechaCL(l.fecha)) + '</td><td>' + esc(liqTipoEtiqueta(l.tipo)) + '</td><td>' + l.trabajadores + '</td><td>' + moneyReal(l.pagado) + '</td><td>' + moneyReal(l.retenido) + '</td></tr>').join('') + '</tbody></table>';
@@ -270,13 +273,23 @@ async function pintarLotes(){
 async function pintarRend(){
   if(!document.getElementById('rend2Raiz')) return;
   await window.rendimientoListo;
-  if(!CER){
-    try{ const r = await fetch(OFIC_API.url, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({action: 'ceramicaDatos', token: OFIC_API.tok})}); CER = await r.json(); }catch(e){ CER = null; }
-  }
+  let nuevo = null;
+  try{ const r = await fetch(OFIC_API.url, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({action: 'ceramicaDatos', token: OFIC_API.tok})}); nuevo = await r.json(); }catch(e){}
   const raiz = document.getElementById('rend2Raiz'); if(!raiz) return;
-  if(!CER || !CER.ok){ CER = null; raiz.textContent = 'No se pudo cargar el rendimiento. Revisa la conexión y vuelve a abrir la página.'; return; }
+  if(!nuevo || !nuevo.ok){ if(CER) return; raiz.textContent = 'No se pudo cargar el rendimiento. Revisa la conexión y vuelve a abrir la página.'; return; }   // @@revisar-cambios
+  const sig = JSON.stringify(nuevo); if(CER && sig === CER_SIG) return;
+  CER = nuevo; CER_SIG = sig;
   renderRendimiento2(raiz, CER, esc);
 }
+// ===== @@revisar-cambios: no hay revisión por tiempo; solo al volver a la pestaña. Si algo cambió en la base, se redibuja solo esa parte =====
+async function revisarCambios(){
+  if(REV_EN_CURSO || document.hidden || Date.now() - ULT_REV < 5000) return;
+  REV_EN_CURSO = true; ULT_REV = Date.now();
+  try{ await Promise.all([pintarRend(), pintarLotes()]); }finally{ REV_EN_CURSO = false; }
+}
+document.addEventListener('visibilitychange', revisarCambios);
+window.addEventListener('focus', revisarCambios);
+window.addEventListener('pageshow', e => { if(e.persisted) revisarCambios(); });
 function pintar(){
   document.getElementById('grid').innerHTML = CFG.secciones.map(s => {
     let c = '';
@@ -334,4 +347,4 @@ if(window.CargaPagina) CargaPagina.fin();
   if(m) new MutationObserver(function(){ if(rafBl) return; rafBl = requestAnimationFrame(function(){ rafBl = 0; bloquear(); }); }).observe(m, {childList: true, subtree: true});
 })();
 </script>
-<!-- ==== VERSION: Oficina Técnica · v1.1.0 · 29-11-2026 ==== -->
+<!-- ==== VERSION: Oficina Técnica · v1.2.0 · 29-11-2026 ==== -->
