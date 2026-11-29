@@ -311,20 +311,17 @@ document.getElementById('irMenuA').addEventListener('click', function(e){ e.prev
 const IC_MAP = {"\ud83c\udf19": "luna", "\u2600\ufe0f": "sol", "\u2606": "estrella", "\u2605": "estrella", "\u2726": "estrella", "\ud83d\udcca": "estadisticas", "\ud83c\udfa8": "paleta", "\ud83d\udcbe": "guardar", "\ud83e\ude7a": "diagnostico", "\ud83d\udce7": "correo", "\u2709": "correo", "\ud83d\uddd3": "calendario", "\ud83d\uddd3\ufe0f": "calendario", "\ud83d\udd58": "reloj", "\u23f1": "reloj", "\u23f3": "reloj", "\ud83d\udd13": "candadoa", "\ud83d\udea8": "al", "\ud83d\udcb0": "pago", "\ud83d\udcb5": "pago", "\ud83e\uddf1": "ladrillo", "\ud83d\udce6": "caja", "\ud83d\udc77": "trabajadores", "\ud83d\udce5": "bandeja", "\ud83d\udcc8": "tendencia", "\ud83d\udd14": "campana", "\ud83d\udd11": "llave", "\ud83d\udee0": "engranaje", "\u2699": "engranaje", "\u2715": "no", "\ud83d\udcc4": "informe", "\ud83d\uddc2\ufe0f": "carpeta", "\ud83d\udcc1": "carpeta", "\ud83d\udd12": "candado", "\ud83d\udcdc": "historial", "\ud83d\udcf7": "foto", "\ud83d\udda8\ufe0f": "impresora", "\u2b06": "subir", "\u2b07": "bajar", "\u23ea": "deshacer", "\ud83d\udcdd": "nota", "\u26d4": "prohibido", "\ud83d\udcf1": "celular", "\ud83d\udcbb": "compu", "\u270e": "lapiz", "\u270f": "lapiz", "\u2b05": "izq", "\ud83c\udfaf": "objetivo", "\u23f0": "alarma", "\u26a1": "rayo", "\ud83d\uddbc": "galeria", "\u279a": "flecha", "\ud83d\udcd0": "escuadra", "\ud83d\udcb3": "tarjeta", "\u2753": "ayuda", "\ud83d\uddd1": "papelera", "\ud83d\udccb": "lista", "\u2611\ufe0f": "casilla", "\u2795": "mas", "\ud83c\udfd7\ufe0f": "casco", "\ud83e\uddba": "casco", "\u2705": "ok", "\u25ef": "circulo"};
 const icHtml = e => IC_MAP[e] ? '<i class="ic ic-' + IC_MAP[e] + '"></i>' : esc(e || '');
 const CFG = {"id": "oficina", "v": 5, "kpis": [], "secciones": [{"id": "flujo", "t": "Flujo de trabajo en obra", "ic": "", "ancho": "c12", "tipo": "flujo"}, {"id": "pago", "t": "Estado de pago", "ic": "\ud83d\udcb0", "ancho": "c12", "tipo": "cifras", "nuevoHasta": "2026-12-05", "pie": "Todo en 0 por ahora: se llena cuando se conecte a la base de datos.", "campos": [["Monto del per\u00edodo", "$ 0"], ["Retenciones", "$ 0"], ["Por pagar", "$ 0"], ["Pagado", "$ 0"], ["Cierre del estado de pago", "sin fecha"], ["Hoja de ruta mensual", "sin firmar"]]}, {"id": "rdi", "t": "Consultas al proyecto (RDI)", "ic": "\ud83d\udcc4", "ancho": "c12", "tipo": "cifras", "nuevoHasta": "2026-12-05", "pie": "Todo en 0 por ahora: se llena cuando se conecte a la base de datos.", "campos": [["Abiertas", "0"], ["Respondidas", "0"], ["Vencidas sin respuesta", "0"], ["Plazo de respuesta", "sin definir"]]}, {"id": "rend", "t": "Rendimiento 2 \u00b7 cer\u00e1mica", "ic": "\ud83d\udcc8", "ancho": "c12", "tipo": "rend"}], "datos": {"kpis": [], "sec": {}}, "editor": false};
-const KEY = 'of_' + CFG.id;
 let D;
 const copia = o => JSON.parse(JSON.stringify(o));
 function cargar(){
-  let g = null;
-  try{ g = JSON.parse(localStorage.getItem(KEY)); }catch(e){}
-  if(!g || g.v !== CFG.v) g = copia(CFG.datos);
+  let g = copia(CFG.datos);   // @@sin-copia-local: nada de Oficina se guarda en el navegador; lo vivo viene de la base (rendimiento) y el resto parte en 0
   if(!g.defs) g.defs = copia(CFG.secciones);
   if(!g.defs.some(s => s.id === 'flujo')) g.defs.unshift(copia(CFG.secciones.find(x => x.id === 'flujo')));   // @@flujo-comun
   g.defs = g.defs.map(s => s.id === 'curva' ? copia(CFG.secciones.find(x => x.id === 'rend')) : s);   // la curva S se cambió por Rendimiento 2
   return g;
 }
 let sucio = false;
-function confirmar(){ D.v = CFG.v; try{ localStorage.setItem(KEY, JSON.stringify(D)); }catch(e){} sucio = false; pintarBoton(); }
+function confirmar(){ sucio = false; pintarBoton(); }
 function guardar(){ if(CFG.editor){ sucio = true; pintarBoton(); } else confirmar(); }
 function pintarBoton(txt){
   const b = document.getElementById('guardarBtn'); if(!b) return;
