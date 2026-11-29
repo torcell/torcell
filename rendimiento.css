@@ -89,3 +89,10 @@
 .py-tab.r2-eq{cursor:default;min-width:72px;text-align:center;color:var(--text);font-variant-numeric:tabular-nums;}
 .py-tab[data-r2x]{min-width:42px;font-size:16px;line-height:1;}
 .py-tab small{font-weight:400;opacity:.85;font-size:inherit;}   /* @@proy-ultima-semana */
+
+/* @@periodo-equipo: la tabla por períodos suma dos columnas: ceramistas y días trabajador */
+.r2-pd{display:contents;}
+.py-s5,.py-s6{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.py-sh .py-s5,.py-sh .py-s6{white-space:normal;line-height:1.2;}
+@media (min-width:641px){.r2-pr{grid-template-columns:minmax(120px,1.3fr) 90px 90px 120px 96px;}}
+@media (max-width:640px){.r2-pr{grid-template-columns:minmax(0,1fr) auto;}.r2-pr .py-s5:empty,.r2-pr .py-s6:empty{display:none;}.r2-pr .r2-pd{display:flex;gap:4px 14px;grid-column:1;grid-row:2;}.r2-pr .py-s5:not(:empty)::after,.r2-pr .py-s6:not(:empty)::after{content:attr(data-u);color:var(--sub);font-size:11px;}.r2-pr .py-s3{grid-column:2;grid-row:2;text-align:right;}.r2-pr .py-s2{grid-column:2;grid-row:1;}}

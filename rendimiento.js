@@ -4,7 +4,7 @@
 // ===== estilos: se cargan solos junto con este archivo; rendimientoListo avisa cuando ya están puestos =====
 window.rendimientoListo = new Promise(ok => {
   if(document.getElementById('rendimientoCss')) return ok();
-  const l = document.createElement('link'); l.id = 'rendimientoCss'; l.rel = 'stylesheet'; l.href = 'rendimiento.css?v=3';
+  const l = document.createElement('link'); l.id = 'rendimientoCss'; l.rel = 'stylesheet'; l.href = 'rendimiento.css?v=5';
   l.onload = l.onerror = () => ok();
   const s0 = document.head.querySelector('style'); document.head.insertBefore(l, s0);   // antes de los estilos de la página, así ella puede ajustar lo suyo (cápsulas, temas)
 });
@@ -69,11 +69,17 @@ function rdFilasTrab(p, A, quit, extra, mxd, avQ, avE, tipQ, tipE){
 }
 const r2E = {off: rdOffInicio(), pOff: {}, per: 'sem', ritmo: 0, solo: false, extra: 0, quit: 0, mxd: RD_MXD};   // ritmo 0 = toda la obra; extra = trabajadores que se suman o restan al equipo   // solo: piso y muro baño, pisos 2 al 22
 // ===== @@rend-periodos: suma los m² por bloques de n semanas (1 = por semana, 2 = cada 2 semanas, 4 = cada 4 semanas, 1 mes); se arma desde la semana más nueva hacia atrás =====
+// @@periodo-equipo ===== una jornada: presente vale 1; con salida vale la fracción trabajada; ausente no suma. Es la misma regla de stat() =====
+const rdJornada = x => x.e === 'P' ? 1 : x.e === 'S' ? x.fr : 0;
+function rdJornadas(t, desde, hasta){
+  if(t.inicio && t.inicio > desde) desde = t.inicio; if(t.fin && t.fin < hasta) hasta = t.fin;
+  return (t.asistencia || []).reduce((a, x) => a + (x.d >= desde && x.d <= hasta ? rdJornada(x) : 0), 0);
+}
 function rdBloques(S, n){
   const out = [];
   for(let fin = S.length; fin > 0; fin -= n){
     const g = S.slice(Math.max(0, fin - n), fin);
-    out.push({g0: g[0], g1: g[g.length - 1], sem: g.length, cur: g.some(w => w.cur), m: g.reduce((a, w) => a + w.m, 0)});
+    out.push({g, g0: g[0], g1: g[g.length - 1], sem: g.length, cur: g.some(w => w.cur), m: g.reduce((a, w) => a + w.m, 0)});
   }
   return out;
 }
@@ -182,10 +188,18 @@ function renderRendimiento2(raiz, datos, esc){
     let tablaPer = '';
     if(E.per !== 'sem'){
       const P = rdBloques(S.filter((w, k) => k >= fi), Number(E.per)), tot = P.reduce((a, x) => a + x.m, 0);
+      // @@periodo-equipo: ceramistas = quienes terminaron m² en el período; días trabajador = jornadas con asistencia de esos mismos; solo se muestra donde hay dato
+      P.forEach(x => {
+        const nom = {}; x.g.forEach(w => Object.keys(pt[w.l] || {}).forEach(n => { nom[n] = 1; }));
+        x.nc = Object.keys(nom).length;
+        x.dt = datos.trabajadores.reduce((a, t) => a + (nom[t.nombre] ? rdJornadas(t, x.g0.l, x.g1.fin) : 0), 0);
+      });
+      const hayDt = P.some(x => x.dt > 0), dtTot = P.reduce((a, x) => a + x.dt, 0);
+      const celdas = (nc, dt) => '<span class="r2-pd"><span class="py-s5" data-u="' + (nc === 1 ? ' ceramista' : ' ceramistas') + '">' + (nc > 0 ? nc : '') + '</span><span class="py-s6" data-u=" días trabajador">' + (dt > 0 ? fmt(dt) : '') + '</span></span>';
       tablaPer = '<div class="py-sub">Suma de los m² terminados en cada grupo de ' + E.per + ' semanas, de la más reciente hacia atrás.</div>'
-        + '<div class="py-sems"><div class="py-sr r2-sr py-sh"><span class="py-s1">Semanas</span><span class="py-s2">m²</span><span class="py-s3"></span><span class="py-s4"></span></div>'
-        + P.map(x => '<div class="py-sr r2-sr"><span class="py-s1">S' + x.g0.n + (x.sem > 1 ? ' – S' + x.g1.n : '') + ' · ' + esc(fF(x.g0.l).substring(0, 5) + ' – ' + fF(x.g1.fin).substring(0, 5)) + '</span><b class="py-s2">' + fmt(x.m) + ' m²</b><span class="py-s3">' + (x.cur ? 'en curso' : x.sem < Number(E.per) ? x.sem + (x.sem === 1 ? ' semana' : ' semanas') : '') + '</span><span class="py-s4"></span></div>').join('')
-        + '<div class="py-sr r2-sr"><span class="py-s1"><b>Total</b></span><b class="py-s2">' + fmt(tot) + ' m²</b><span class="py-s3"></span><span class="py-s4"></span></div></div>';
+        + '<div class="py-sems"><div class="py-sr r2-sr r2-pr py-sh"><span class="py-s1">Semanas</span><span class="py-s2">m²</span><span class="r2-pd"><span class="py-s5">Ceramistas</span><span class="py-s6">' + (hayDt ? 'Días trabajador' : '') + '</span></span><span class="py-s3"></span></div>'
+        + P.map(x => '<div class="py-sr r2-sr r2-pr"><span class="py-s1">S' + x.g0.n + (x.sem > 1 ? ' – S' + x.g1.n : '') + ' · ' + esc(fF(x.g0.l).substring(0, 5) + ' – ' + fF(x.g1.fin).substring(0, 5)) + '</span><b class="py-s2">' + fmt(x.m) + ' m²</b>' + celdas(x.nc, x.dt) + '<span class="py-s3">' + (x.cur ? 'en curso' : x.sem < Number(E.per) ? x.sem + (x.sem === 1 ? ' semana' : ' semanas') : '') + '</span></div>').join('')
+        + '<div class="py-sr r2-sr r2-pr"><span class="py-s1"><b>Total</b></span><b class="py-s2">' + fmt(tot) + ' m²</b>' + celdas(0, dtTot) + '<span class="py-s3"></span></div></div>';
     }
     h += '<div class="rd-tit">Rendimiento semanal · Cerámica</div>' + selPer
       + '<div class="r2-tb"' + (E.per !== 'sem' && E.altoTb ? ' style="min-height:' + E.altoTb + 'px"' : '') + '>' + (E.per === 'sem' ? tablaSem : tablaPer) + '</div>'   // @@rend-periodos: la tabla conserva el alto de la semanal para que la ventana no se mueva
@@ -282,8 +296,8 @@ function renderRendimiento(raiz, datos, esc, opc){
       if(x.d < desde || x.d > hasta) return;
       r.reg++; if(rdFecha(x.d).getUTCDay() === 6) r.sab++;
       if(x.e === 'F'){ r.F++; r.disp += 1; }
-      else if(x.e === 'P'){ r.P++; r.trab += 1; r.disp += 1; }
-      else if(x.e === 'S'){ r.S++; r.trab += x.fr; r.disp += asMotObra(x.m) ? x.fr : 1; (asMotObra(x.m) ? r.sc : r.otros).push(x); }
+      else if(x.e === 'P'){ r.P++; r.trab += rdJornada(x); r.disp += 1; }
+      else if(x.e === 'S'){ r.S++; r.trab += rdJornada(x); r.disp += asMotObra(x.m) ? x.fr : 1; (asMotObra(x.m) ? r.sc : r.otros).push(x); }
     });
     r.conAsist = r.reg > 0;
     r.dias = r.trab;   // solo jornadas con asistencia registrada
