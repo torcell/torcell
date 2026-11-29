@@ -215,6 +215,8 @@ td input[type=date]{min-width:130px}
 button:has(>.ic.ib){position:relative;padding-left:34px;padding-right:34px;text-align:center;}
 button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-align:baseline;}
 @media(max-width:520px){header h1 .enc{display:block;margin:2px 0 0 0;}}
+.lotes{overflow-x:auto;}
+.lotes table{min-width:520px;}
 </style>
 <style>
 /* ==== invitado: solo mira ==== */
@@ -310,7 +312,7 @@ document.getElementById('irMenuA').addEventListener('click', function(e){ e.prev
 })();
 const IC_MAP = {"\ud83c\udf19": "luna", "\u2600\ufe0f": "sol", "\u2606": "estrella", "\u2605": "estrella", "\u2726": "estrella", "\ud83d\udcca": "estadisticas", "\ud83c\udfa8": "paleta", "\ud83d\udcbe": "guardar", "\ud83e\ude7a": "diagnostico", "\ud83d\udce7": "correo", "\u2709": "correo", "\ud83d\uddd3": "calendario", "\ud83d\uddd3\ufe0f": "calendario", "\ud83d\udd58": "reloj", "\u23f1": "reloj", "\u23f3": "reloj", "\ud83d\udd13": "candadoa", "\ud83d\udea8": "al", "\ud83d\udcb0": "pago", "\ud83d\udcb5": "pago", "\ud83e\uddf1": "ladrillo", "\ud83d\udce6": "caja", "\ud83d\udc77": "trabajadores", "\ud83d\udce5": "bandeja", "\ud83d\udcc8": "tendencia", "\ud83d\udd14": "campana", "\ud83d\udd11": "llave", "\ud83d\udee0": "engranaje", "\u2699": "engranaje", "\u2715": "no", "\ud83d\udcc4": "informe", "\ud83d\uddc2\ufe0f": "carpeta", "\ud83d\udcc1": "carpeta", "\ud83d\udd12": "candado", "\ud83d\udcdc": "historial", "\ud83d\udcf7": "foto", "\ud83d\udda8\ufe0f": "impresora", "\u2b06": "subir", "\u2b07": "bajar", "\u23ea": "deshacer", "\ud83d\udcdd": "nota", "\u26d4": "prohibido", "\ud83d\udcf1": "celular", "\ud83d\udcbb": "compu", "\u270e": "lapiz", "\u270f": "lapiz", "\u2b05": "izq", "\ud83c\udfaf": "objetivo", "\u23f0": "alarma", "\u26a1": "rayo", "\ud83d\uddbc": "galeria", "\u279a": "flecha", "\ud83d\udcd0": "escuadra", "\ud83d\udcb3": "tarjeta", "\u2753": "ayuda", "\ud83d\uddd1": "papelera", "\ud83d\udccb": "lista", "\u2611\ufe0f": "casilla", "\u2795": "mas", "\ud83c\udfd7\ufe0f": "casco", "\ud83e\uddba": "casco", "\u2705": "ok", "\u25ef": "circulo"};
 const icHtml = e => IC_MAP[e] ? '<i class="ic ic-' + IC_MAP[e] + '"></i>' : esc(e || '');
-const CFG = {"id": "oficina", "v": 5, "kpis": [], "secciones": [{"id": "flujo", "t": "Flujo de trabajo en obra", "ic": "", "ancho": "c12", "tipo": "flujo"}, {"id": "pago", "t": "Estado de pago", "ic": "\ud83d\udcb0", "ancho": "c12", "tipo": "cifras", "nuevoHasta": "2026-12-05", "pie": "Todo en 0 por ahora: se llena cuando se conecte a la base de datos.", "campos": [["Monto del per\u00edodo", "$ 0"], ["Retenciones", "$ 0"], ["Por pagar", "$ 0"], ["Pagado", "$ 0"], ["Cierre del estado de pago", "sin fecha"], ["Hoja de ruta mensual", "sin firmar"]]}, {"id": "rdi", "t": "Consultas al proyecto (RDI)", "ic": "\ud83d\udcc4", "ancho": "c12", "tipo": "cifras", "nuevoHasta": "2026-12-05", "pie": "Todo en 0 por ahora: se llena cuando se conecte a la base de datos.", "campos": [["Abiertas", "0"], ["Respondidas", "0"], ["Vencidas sin respuesta", "0"], ["Plazo de respuesta", "sin definir"]]}, {"id": "rend", "t": "Rendimiento 2 \u00b7 cer\u00e1mica", "ic": "\ud83d\udcc8", "ancho": "c12", "tipo": "rend"}], "datos": {"kpis": [], "sec": {}}, "editor": false};
+const CFG = {"id": "oficina", "v": 5, "kpis": [], "secciones": [{"id": "flujo", "t": "Flujo de trabajo en obra", "ic": "", "ancho": "c12", "tipo": "flujo"}, {"id": "pago", "t": "Estado de pago", "ic": "\ud83d\udcb0", "ancho": "c12", "tipo": "cifras", "nuevoHasta": "2026-12-05", "pie": "Todo en 0 por ahora: se llena cuando se conecte a la base de datos.", "campos": [["Monto del per\u00edodo", "$ 0"], ["Retenciones", "$ 0"], ["Por pagar", "$ 0"], ["Pagado", "$ 0"], ["Cierre del estado de pago", "sin fecha"], ["Hoja de ruta mensual", "sin firmar"]]}, {"id": "lotes", "t": "Pagos por lote", "ic": "\ud83d\udcb0", "ancho": "c12", "tipo": "lotes", "nuevoHasta": "2026-12-06"}, {"id": "rdi", "t": "Consultas al proyecto (RDI)", "ic": "\ud83d\udcc4", "ancho": "c12", "tipo": "cifras", "nuevoHasta": "2026-12-05", "pie": "Todo en 0 por ahora: se llena cuando se conecte a la base de datos.", "campos": [["Abiertas", "0"], ["Respondidas", "0"], ["Vencidas sin respuesta", "0"], ["Plazo de respuesta", "sin definir"]]}, {"id": "rend", "t": "Rendimiento 2 \u00b7 cer\u00e1mica", "ic": "\ud83d\udcc8", "ancho": "c12", "tipo": "rend"}], "datos": {"kpis": [], "sec": {}}, "editor": false};
 let D;
 const copia = o => JSON.parse(JSON.stringify(o));
 function cargar(){
@@ -340,6 +342,19 @@ const numC = v => { const n = parseFloat(String(v == null ? '' : v).replace(',',
 function valorNuevo(x){ return x.k === 'est' ? 'warn' : x.k === 'sel' ? x.op[0] : x.k === 'pct' ? '0' : x.k === 'chk' ? false : ''; }
 // ===== @@rendimiento-comun: el dibujo viene de rendimiento.js, aquí solo se piden los datos =====
 let CER = null;
+// ===== @@id-pagos: los pagos agrupados por lote (quincena, fin de mes o finiquito) salen de la base; cada lote lleva su ID y su fecha =====
+const $pesos = n => '$ ' + Number(n || 0).toLocaleString('es-CL');
+const fechaCL = s => String(s || '').split('-').reverse().join('/');
+async function pintarLotes(){
+  const raiz = document.getElementById('lotesRaiz'); if(!raiz) return;
+  let j = null;
+  try{ const r = await fetch(OFIC_API.url, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({action: 'oficinaPagos', token: OFIC_API.tok})}); j = await r.json(); }catch(e){}
+  if(!j || !j.ok){ raiz.textContent = 'No se pudieron cargar los pagos. Revisa la conexión y vuelve a abrir la página.'; return; }
+  if(!j.lotes.length){ raiz.textContent = 'Todavía no hay pagos registrados.'; return; }
+  const tipo = t => ({quincena: 'Quincena', finmes: 'Fin de mes', finiquito: 'Finiquito'})[t] || t;
+  raiz.innerHTML = '<table><thead><tr><th>ID del lote</th><th>Fecha</th><th>Tipo</th><th>Trabajadores</th><th>Pagado</th><th>Retenido</th></tr></thead><tbody>' +
+    j.lotes.map(l => '<tr><td>' + esc(l.lote) + '</td><td>' + esc(fechaCL(l.fecha)) + '</td><td>' + esc(tipo(l.tipo)) + '</td><td>' + l.trabajadores + '</td><td>' + $pesos(l.pagado) + '</td><td>' + $pesos(l.retenido) + '</td></tr>').join('') + '</tbody></table>';
+}
 async function pintarRend(){
   if(!document.getElementById('rend2Raiz')) return;
   await window.rendimientoListo;
@@ -359,6 +374,8 @@ function pintar(){
       c = '<div id="rend2Raiz" class="rend2">Cargando…</div>';
     } else if(s.tipo === 'cifras'){   // @@cuadro-cifras
       c = '<div class="pg">' + s.campos.map(x => '<div class="pg-t"><span>' + esc(x[0]) + '</span><b>' + esc(x[1]) + '</b></div>').join('') + '</div><p class="pg-n">' + esc(s.pie || '') + '</p>';
+    } else if(s.tipo === 'lotes'){   // @@id-pagos
+      c = '<div id="lotesRaiz" class="lotes">Cargando…</div>';
     } else if(s.tipo === 'flujo'){
       c = '<div id="flujoRaiz"></div>';
     } else if(s.tipo === 'tabla'){
@@ -375,7 +392,7 @@ function pintar(){
     return `<section class="card ${s.ancho || 'm'}" id="sec-${s.id}"><h2>${s.ic ? icHtml(s.ic) : '<i class="ic ic-lista"></i>'} ${titulo}${s.nuevoHasta && Date.now() < new Date(s.nuevoHasta + 'T23:59:59').getTime() ? ' <i class="tnuevo">Nuevo</i>' : ''}<span class="n">${esc(n)}</span>${borrar}</h2><div class="cu">${c}</div></section>`;
   }).join('');
   const fr = document.getElementById('flujoRaiz'); if(fr) dibujarFlujo(fr, FLUJO_VINC);
-  pintarRend();
+  pintarRend(); pintarLotes();
 }
 function celda(s, x, v, r, j){
   const id = `${s.id}:${r}:${j}`;
