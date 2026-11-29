@@ -4,7 +4,7 @@
 // ===== estilos: se cargan solos junto con este archivo; rendimientoListo avisa cuando ya están puestos =====
 window.rendimientoListo = new Promise(ok => {
   if(document.getElementById('rendimientoCss')) return ok();
-  const l = document.createElement('link'); l.id = 'rendimientoCss'; l.rel = 'stylesheet'; l.href = 'rendimiento.css?v=2';
+  const l = document.createElement('link'); l.id = 'rendimientoCss'; l.rel = 'stylesheet'; l.href = 'rendimiento.css?v=3';
   l.onload = l.onerror = () => ok();
   const s0 = document.head.querySelector('style'); document.head.insertBefore(l, s0);   // antes de los estilos de la página, así ella puede ajustar lo suyo (cápsulas, temas)
 });
@@ -45,7 +45,11 @@ const R2_INICIO = '2026-05-29', R2_FIN = '2027-01-01';   // semana 1 y término 
 const R2_SOLO = ['Piso', 'Muro Baños'];
 // @@proy-checks-inicio: al abrir solo van marcadas Piso y Muro Baño; las dos proyecciones parten de esta misma lista
 const rdOffInicio = () => ({'Muro': true, 'Muro Cocina': true, 'Pasillos': true});
-const r2E = {off: rdOffInicio(), ritmo: 0, solo: false, extra: 0};   // ritmo 0 = toda la obra; extra = trabajadores que se suman o restan al equipo   // solo: piso y muro baño, pisos 2 al 22
+// @@m2-dia-extra ===== m² por día hábil que rinde cada trabajador que se agrega (lo pone el usuario; solo cuenta si se agrega alguno) =====
+const RD_MXD = 15;
+const rdMxdLeer = (el, ant) => { const v = Number(String(el.value).replace(',', '.')); return isFinite(v) && v >= 0 ? Math.min(60, v) : ant; };
+const rdMxdHtml = (attr, v, activo) => '<label class="py-mxd"><span>m² por día</span><input type="number" inputmode="decimal" min="0" max="60" step="0.5" value="' + v + '" ' + attr + '="1"' + (activo ? '' : ' disabled') + ' aria-label="m² por día de cada trabajador que se agrega"></label>';
+const r2E = {off: rdOffInicio(), ritmo: 0, solo: false, extra: 0, mxd: RD_MXD};   // ritmo 0 = toda la obra; extra = trabajadores que se suman o restan al equipo   // solo: piso y muro baño, pisos 2 al 22
 function renderRendimiento2(raiz, datos, esc){
   datos = rdSoloHabiles(datos);   // @@ritmo-lunes-viernes
   const fmt = n => (Math.round(n * 10) / 10).toLocaleString('es-CL');
@@ -76,7 +80,7 @@ function renderRendimiento2(raiz, datos, esc){
     const fuera = E.solo ? [] : ar.filter(a => E.off[a]).map(lab);
     const cab = '<div class="rd-tit">Proyección · Cerámica por semana' + (E.solo ? ' · solo piso y muro baño, pisos 2 al 22' : '') + (fuera.length ? ' · sin ' + esc(fuera.join(', ')) : '') + nuevo + '</div>';
     const ctl = '<div class="py-caja"><div class="py-fc"><span class="py-cap">Filtro</span><div class="py-tabs" role="group" aria-label="Filtro de partidas"><button type="button" class="py-tab r2-tab' + (E.solo ? ' on' : '') + '" data-r2s="1" aria-pressed="' + E.solo + '">Solo piso y muro baño · pisos 2 al 22</button></div></div><div class="py-fc"><span class="py-cap">Partidas</span><div class="py-cks">' + ar.map(a => '<label class="py-ck"><input type="checkbox" data-r2a="' + esc(a) + '"' + (E.solo ? ' disabled' : '') + (E.off[a] ? '' : ' checked') + '><span>' + esc(lab(a)) + '</span></label>').join('') + '</div></div>'
-      + '<div class="py-fc"><span class="py-cap">Ritmo</span><div class="py-tabs" role="group" aria-label="Semanas para calcular el ritmo">' + [[1, 'Última semana <small>(si sigue como la última semana)</small>'], [4, '4 semanas'], [8, '8 semanas'], [0, 'Toda la obra']].map(t => '<button type="button" class="py-tab r2-tab' + (E.ritmo === t[0] ? ' on' : '') + '" data-r2r="' + t[0] + '" aria-pressed="' + (E.ritmo === t[0]) + '">' + t[1] + '</button>').join('') + '</div></div><div class="py-fc"><span class="py-cap">Trabajadores</span><div class="py-tabs" role="group" aria-label="Sumar o restar trabajadores al equipo"><button type="button" class="py-tab r2-tab" data-r2x="-1" aria-label="Restar un trabajador">−</button><span class="py-tab r2-eq" title="Trabajadores del equipo: el promedio de las semanas elegidas, más o menos los que sumes">%EQ%</span><button type="button" class="py-tab r2-tab" data-r2x="1" aria-label="Sumar un trabajador">+</button></div></div></div>';
+      + '<div class="py-fc"><span class="py-cap">Ritmo</span><div class="py-tabs" role="group" aria-label="Semanas para calcular el ritmo">' + [[1, 'Última semana <small>(si sigue como la última semana)</small>'], [4, '4 semanas'], [8, '8 semanas'], [0, 'Toda la obra']].map(t => '<button type="button" class="py-tab r2-tab' + (E.ritmo === t[0] ? ' on' : '') + '" data-r2r="' + t[0] + '" aria-pressed="' + (E.ritmo === t[0]) + '">' + t[1] + '</button>').join('') + '</div></div><div class="py-fc"><span class="py-cap">Trabajadores</span><div class="py-tabs" role="group" aria-label="Sumar o restar trabajadores al equipo"><button type="button" class="py-tab r2-tab" data-r2x="-1" aria-label="Restar un trabajador">−</button><span class="py-tab r2-eq" title="Trabajadores del equipo: el promedio de las semanas elegidas, más o menos los que sumes">%EQ%</span><button type="button" class="py-tab r2-tab" data-r2x="1" aria-label="Sumar un trabajador">+</button></div>' + rdMxdHtml('data-r2m', E.mxd, E.extra > 0) + '</div></div>';
     const pon = h => { const t0 = box ? box.scrollTop : 0; raiz.innerHTML = h; if(box) box.scrollTop = t0; };
     const claves = Object.keys(sem).sort();
     if(!ar.length){ pon(cab + '<div class="rd-vacio">No hay partidas de cerámica con m² cargados.</div>'); return; }
@@ -95,7 +99,7 @@ function renderRendimiento2(raiz, datos, esc){
     // ===== @@rend2-equipo: cuántos trabajadores rindieron en esas semanas; cada uno que se suma o resta aporta el promedio de uno =====
     const nT = usa.length ? Math.max(1, usa.reduce((s, w) => s + Object.keys(pt[w.l] || {}).length, 0) / usa.length) : 1;
     E.extra = Math.max(E.extra, 1 - Math.round(nT));
-    const rit = ritBase != null ? ritBase * (nT + E.extra) / nT : null;
+    const rit = ritBase != null ? ritBase * (nT + Math.min(E.extra, 0)) / nT + Math.max(E.extra, 0) * E.mxd * 5 : null;   // @@m2-dia-extra: quien se resta baja el promedio; quien se suma aporta lo que se escribió
     const med = (() => { const v = hechas.filter(w => w.m > 0).map(w => w.m).sort((a, b) => a - b), q = v.length; return q ? (q % 2 ? v[(q - 1) / 2] : (v[q / 2 - 1] + v[q / 2]) / 2) : 0; })();
     S.forEach((w, k) => { w.est = w.cur ? 'curso' : w.l < claves[0] ? 'normal' : !(w.m > 0) ? 'parada' : (med && w.m < med * 0.6) ? 'freno' : 'normal'; w.ant = k ? S[k - 1] : null; });
     // ===== término estimado y lo necesario por semana para la fecha oficial =====
@@ -147,7 +151,7 @@ function renderRendimiento2(raiz, datos, esc){
     // en celular el gráfico es más ancho que la pantalla: se deja mirando el día de hoy y no el principio
     const gw = raiz.querySelector('.py-gw'); if(gw) gw.scrollLeft = Math.max(0, X(xHoy) / Wd * gw.scrollWidth - gw.clientWidth * 0.7);
   }
-  raiz.onchange = e => { const a = e.target.closest('input[data-r2a]'); if(a){ r2E.off[a.getAttribute('data-r2a')] = !a.checked; pintar(); } };
+  raiz.onchange = e => { const m = e.target.closest('input[data-r2m]'); if(m){ r2E.mxd = rdMxdLeer(m, r2E.mxd); pintar(); return; } const a = e.target.closest('input[data-r2a]'); if(a){ r2E.off[a.getAttribute('data-r2a')] = !a.checked; pintar(); } };
   raiz.onclick = e => { const t = e.target.closest('.r2-tab'); if(!t) return; if(t.hasAttribute('data-r2s')) r2E.solo = !r2E.solo; else if(t.hasAttribute('data-r2x')) r2E.extra += Number(t.getAttribute('data-r2x')); else r2E.ritmo = Number(t.getAttribute('data-r2r')); pintar(); };
   pintar();
 }
@@ -284,7 +288,7 @@ function renderRendimiento(raiz, datos, esc, opc){
   const color = pct => pct >= 100 ? 'var(--ok,#43a047)' : pct >= 70 ? 'var(--warn,#d99a00)' : 'var(--bad,#c0392b)';
   const spark = serie => { const m = Math.max(1, ...serie), p = serie.map((v, i) => (serie.length > 1 ? i / (serie.length - 1) * 78 : 39).toFixed(1) + ',' + (22 - v / m * 20).toFixed(1)).join(' '); return '<svg viewBox="0 0 80 24" width="80" height="24" aria-hidden="true"><polyline points="' + p + '" fill="none" stroke="var(--accent)" stroke-width="1.6"/></svg>'; };
   // ===== Proyección de cerámica: recta según el ritmo real, con detalle al pasar el cursor =====
-  const pyEstado = {extra: 0, off: rdOffInicio(), vista: 'simple', proy: true, plan: true, freno: true, barras: false, ritmo: 0};
+  const pyEstado = {extra: 0, mxd: RD_MXD, off: rdOffInicio(), vista: 'simple', proy: true, plan: true, freno: true, barras: false, ritmo: 0};
   const PY_MS = 864e5, PY_DC = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
   let pyM = null;
   // @@proy-ultima-semana: los ritmos salen de esta sola lista (días hábiles hacia atrás; 0 = toda la obra); el último va entre paréntesis
@@ -356,10 +360,7 @@ function renderRendimiento(raiz, datos, esc, opc){
     const hasta = P.n - 1, lleva = P.cum[hasta], falta = P.K - lleva;
     const a0 = E.ritmo ? Math.max(0, hasta - E.ritmo) : 0, v0 = (lleva - P.cum[a0]) / Math.max(1, hasta - a0);
     const Q = pySemanas(P);
-    // ===== rendimiento promedio de un ceramista: m² de los que tienen nombre ÷ semanas-trabajador del mismo período =====
-    let pm = 0, pn = 0; { const l0 = rdLunes(P.dia(a0));
-      Q.S.forEach(w => { if(w.cur || w.l < l0) return; Object.keys(P.porTrab).forEach(nm => { if(sepul(nm)) return; let m = 0; for(let k = 0; k < 7; k++) m += P.porTrab[nm][rdSuma(w.l, k)] || 0; if(m > 0){ pm += m; pn++; } }); }); }
-    const pw = pn ? pm / pn : 0, add = E.extra * pw / 5, v = v0 + add;
+    const add = E.extra * E.mxd, v = v0 + add;   // @@m2-dia-extra: cada trabajador que se agrega aporta los m² por día que se escribieron
     const finI = P.idx(FIN_OFICIAL), fI = r => r > 0 ? Math.min(hasta + 720, hasta + Math.ceil(falta / r)) : null, estI = fI(v), estD = estI != null ? P.dia(estI) : null, est0 = fI(v0), dc = (a, b) => Math.round((rdFecha(b) - rdFecha(a)) / PY_MS);   // @@ritmo-lunes-viernes: el índice cuenta solo días hábiles
     const tips = [], tip = h => ' data-pt="' + (tips.push(h) - 1) + '"';
     const ritTxt = (PY_RITMOS.find(t => t[0] === E.ritmo) || PY_RITMOS[3])[2];
@@ -373,7 +374,7 @@ function renderRendimiento(raiz, datos, esc, opc){
     const ck = (k, t) => '<label class="py-ck"><input type="checkbox" data-pyk="' + k + '"' + (E[k] ? ' checked' : '') + '><span>' + t + '</span></label>';
     h += '<div class="py-caja">' + ckA
       + filaCtl('Ritmo', '<div class="py-tabs" role="group" aria-label="Ritmo para proyectar">' + PY_RITMOS.map(t => '<button type="button" class="py-tab' + (E.ritmo === t[0] ? ' on' : '') + '" data-pyr="' + t[0] + '" aria-pressed="' + (E.ritmo === t[0]) + '">' + t[1] + '</button>').join('') + '</div>')
-      + filaCtl('Agregar trabajador', '<div class="py-mm" role="group" aria-label="Ceramistas que se suman desde hoy"><button type="button" class="py-b" data-pyx="-1" aria-label="Quitar un ceramista"' + (E.extra <= 0 ? ' disabled' : '') + '>−</button><output class="py-n"' + tip('<b>Ceramistas que se suman desde hoy</b>Cada uno rinde en promedio ~' + fmt(pw) + ' m² por semana (' + fmt(pw / 5) + ' por día hábil), según lo que hicieron los ceramistas con nombre en ' + ritTxt + '. No cuenta el trabajo de No Asignado.') + '>' + E.extra + '</output><button type="button" class="py-b" data-pyx="1" aria-label="Sumar un ceramista"' + (!pw || E.extra >= 12 ? ' disabled' : '') + '>+</button></div><span class="py-aviso">' + (pw ? 'cada uno rinde ~' + fmt(pw) + ' m² por semana' + (E.extra ? ' · +' + fmt(add * 7) + ' m² por semana en total' : '') : 'sin datos para calcular el promedio') + '</span>')
+      + filaCtl('Agregar trabajador', '<div class="py-mm" role="group" aria-label="Ceramistas que se suman desde hoy"><button type="button" class="py-b" data-pyx="-1" aria-label="Quitar un ceramista"' + (E.extra <= 0 ? ' disabled' : '') + '>−</button><output class="py-n"' + tip('<b>Ceramistas que se suman desde hoy</b>Cada uno rinde los m² por día hábil que escribas al lado. Solo se usa cuando agregas alguno.') + '>' + E.extra + '</output><button type="button" class="py-b" data-pyx="1" aria-label="Sumar un ceramista"' + (E.extra >= 12 ? ' disabled' : '') + '>+</button></div>' + rdMxdHtml('data-pymxd', E.mxd, E.extra > 0) + '<span class="py-aviso">' + (E.extra ? '+' + fmt(add * 5) + ' m² por semana en total' : 'sin trabajadores nuevos') + '</span>')
       + filaCtl('Mostrar', E.vista === 'simple' ? ck('proy', 'Proyección') + ck('plan', 'Plan oficial') + ck('freno', 'Semanas con freno') + ck('barras', 'm² por semana') : '<span class="py-aviso">Estos checks se usan en la vista Simple.</span>') + '</div>';
     h += '<div class="py-tabs py-vis" role="tablist">' + [['simple', 'Simple'], ['burnup', 'Burn-up'], ['s', 'Curva S'], ['abanico', 'Abanico'], ['vel', 'Velocidad']].map(t => '<button type="button" role="tab" class="py-tab' + (E.vista === t[0] ? ' on' : '') + '" data-pyv="' + t[0] + '" aria-selected="' + (E.vista === t[0]) + '">' + t[1] + '</button>').join('') + '</div>';
     let g = null, proyF = null, planF = null, fan = null;
@@ -580,7 +581,7 @@ function renderRendimiento(raiz, datos, esc, opc){
       + '<details class="rd-nota"><summary>Cómo se calcula el % (oculto en las barras; sale al pasar el cursor)</summary><b>Cómo leer el porcentaje.</b> <b>100%</b> = rindió igual que el promedio del equipo en m² por día trabajado. <b>130%</b> = 30% más que el promedio; <b>70%</b> = 30% menos. Se calcula por día trabajado, así quien faltó no sale perjudicado. Un día que se fueron por falta de cancha no cuenta como falta ni baja el porcentaje (solo se cuenta la parte del día que trabajaron). La <b>asistencia</b> es días trabajados ÷ días que correspondía trabajar. La semana va de lunes a viernes y el sábado solo si alguien fue. Si no hay asistencia registrada, se usan los días con actividad en el panel' + (sinAs ? ' (' + sinAs + ' trabajadores sin asistencia en este período)' : '') + '.</details>';
   }
   raiz.addEventListener('click', e => { const t = e.target.closest('.py-tab'); const x = e.target.closest('.py-b'); if(x){ pyEstado.extra = Math.max(0, Math.min(12, pyEstado.extra + Number(x.getAttribute('data-pyx')))); pyOcultar(); pyQuieto(pintar); return; } if(t){ if(t.hasAttribute('data-pyv')) pyEstado.vista = t.getAttribute('data-pyv'); else pyEstado.ritmo = Number(t.getAttribute('data-pyr')); pyOcultar(); pyQuieto(pintar); } });
-  raiz.addEventListener('change', e => { const c = e.target.closest('input[data-pyk]'); if(c){ pyEstado[c.getAttribute('data-pyk')] = c.checked; pyQuieto(pintar); return; } const a = e.target.closest('input[data-pya]'); if(a){ pyEstado.off[a.getAttribute('data-pya')] = !a.checked; pyOcultar(); pyQuieto(pintar); } });
+  raiz.addEventListener('change', e => { const m = e.target.closest('input[data-pymxd]'); if(m){ pyEstado.mxd = rdMxdLeer(m, pyEstado.mxd); pyOcultar(); pyQuieto(pintar); return; } const c = e.target.closest('input[data-pyk]'); if(c){ pyEstado[c.getAttribute('data-pyk')] = c.checked; pyQuieto(pintar); return; } const a = e.target.closest('input[data-pya]'); if(a){ pyEstado.off[a.getAttribute('data-pya')] = !a.checked; pyOcultar(); pyQuieto(pintar); } });
   raiz.addEventListener('pointermove', e => { const g = e.target.closest('.py-svg'); if(g && !g.classList.contains('py-vel')) pyCursor(e, g); });
   raiz.addEventListener('pointerover', e => { const t = e.target.closest('[data-pt]'); if(t && pyM) pyTip(pyM.tips[Number(t.getAttribute('data-pt'))], e.clientX, e.clientY); });
   raiz.addEventListener('pointerout', e => { const a = e.target.closest('[data-pt],.py-svg'), b = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest('[data-pt],.py-svg') : null; if(a && a !== b) pyOcultar(); });

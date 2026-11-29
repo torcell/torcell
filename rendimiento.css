@@ -24,6 +24,9 @@
 .py-b:hover:not(:disabled){background:var(--accent);color:#fff;}
 .py-b:disabled{opacity:.35;cursor:default;}
 .py-n{min-width:44px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;border-left:1px solid var(--border-strong,var(--border));border-right:1px solid var(--border-strong,var(--border));cursor:help;}
+.py-mxd{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--sub);}   /* @@m2-dia-extra */
+.py-mxd input{width:64px;height:32px;box-sizing:border-box;border:1px solid var(--border-strong,var(--border));background:var(--panel);color:var(--text);font:inherit;font-weight:700;text-align:center;border-radius:0;}
+.py-mxd input:disabled{opacity:.45;}
 .py-aviso{font-size:12px;color:var(--sub);min-height:32px;display:inline-flex;align-items:center;}
 .py-cap{flex:0 0 66px;font-size:11px;letter-spacing:.4px;text-transform:uppercase;color:var(--sub);}
 .py-fc .py-tabs{margin:0;width:auto;}
