@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Generador de QR · Bodega</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<style>
+/* @@corredera-reservada: lugar de la barra siempre reservado e invisible si no hace falta */
+html{overflow-y:scroll;scrollbar-gutter:stable}
+html::-webkit-scrollbar{width:10px}html::-webkit-scrollbar-track{background:transparent}html::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--texto) 34%,transparent)}
+/* ===== Generador de QR de Bodega · v1.0.0 · 29-11-2026 ===== */
+:root{--fondo:#f2f3f1;--caja:#fff;--campo:#f7f8f7;--linea:#c9cdcb;--texto:#1d2327;--suave:#5d666c;--ac:#0b6b86;--err:#b3261e;--ok:#1d7a3e;}
+@media (prefers-color-scheme:dark){:root{--fondo:#0b2b36;--caja:#10384a;--campo:#0d3242;--linea:#3d6d7e;--texto:#eef4f6;--suave:#a3bcc6;--ac:#6ec6e8;--err:#ff9a92;--ok:#7bd69a;}}
+*{box-sizing:border-box;border-radius:0}
+body{margin:0;background:var(--fondo);color:var(--texto);font:14px/1.45 'Inter','Segoe UI',system-ui,sans-serif;padding:20px max(16px,env(safe-area-inset-right)) 28px max(16px,env(safe-area-inset-left))}
+.app{max-width:980px;margin:0 auto}
+h1{font-size:18px;margin:0 0 4px}.sub{color:var(--suave);margin:0 0 18px;font-size:13px}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.caja{background:var(--caja);border:1px solid var(--linea);padding:14px 16px}
+.caja h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ac);margin:0 0 10px}
+.tabs{display:flex;margin-bottom:12px}
+.tab{flex:1;font:inherit;font-weight:700;font-size:13px;padding:8px 10px;cursor:pointer;background:transparent;color:var(--suave);border:1px solid var(--linea);margin-left:-1px}
+.tab:first-child{margin-left:0}.tab.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+label{display:block;font-size:12px;color:var(--suave);margin-bottom:4px}
+input{font:inherit;color:var(--texto);background:var(--campo);border:1px solid var(--linea);padding:7px 8px;width:100%}
+input:focus-visible,button:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.fila{display:grid;grid-template-columns:minmax(0,1fr) 92px 34px;gap:8px;margin-bottom:8px;align-items:end}
+.fila .x{height:34px}
+.btn{font:inherit;font-weight:700;font-size:13px;padding:8px 12px;cursor:pointer;background:transparent;color:var(--texto);border:1px solid var(--ac);min-height:34px}
+.btn:hover{background:color-mix(in srgb,var(--ac) 14%,transparent)}.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--ac);color:#fff}
+.acciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.nota{font-size:12px;color:var(--suave);margin:8px 0 0}
+.err{color:var(--err);font-size:12.5px;min-height:18px;margin-top:6px}
+.qrcaja{display:flex;flex-direction:column;align-items:center;gap:10px}
+.qrmarco{background:#fff;padding:10px;border:1px solid var(--linea);width:100%;max-width:340px;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center}
+#qrCv{width:100%;height:auto;image-rendering:pixelated;display:block}
+.meta{width:100%;font-size:12px;color:var(--suave)}
+.meta b{color:var(--texto)}
+.txt{width:100%;font:12px/1.35 ui-monospace,Consolas,monospace;word-break:break-all;background:var(--campo);border:1px solid var(--linea);padding:8px;color:var(--texto);min-height:56px}
+.pasos{margin:0;padding-left:18px;font-size:13px}.pasos li{margin:4px 0}
+.ok{color:var(--ok)}
+</style></head><body>
+<div class="app">
+<h1>Generador de QR · Bodega</h1>
+<p class="sub">Para probar la lectura de QR de Bodega sin imprimir nada: arma la lista, muestra el QR en esta pantalla y léelo con «Leer QR» en Bodega.</p>
+<div class="cols">
+ <div>
+  <div class="caja">
+   <div class="tabs" role="group" aria-label="Tipo de QR"><button type="button" class="tab on" id="tLista" aria-pressed="true">Lista de materiales</button><button type="button" class="tab" id="tUno" aria-pressed="false">Un material</button></div>
+   <div id="vLista">
+    <h2>Materiales de la lista</h2>
+    <div id="filas"></div>
+    <div class="acciones"><button type="button" class="btn" id="agregar">Agregar material</button><button type="button" class="btn" id="ejCorto">Ejemplo corto</button><button type="button" class="btn" id="ejLargo">Ejemplo largo</button><button type="button" class="btn" id="traer">Traer materiales de Bodega</button></div>
+    <p class="nota" id="notaCat">Escribe el código del material (o su ID). Sin conexión a Bodega se usan los códigos de ejemplo.</p>
+   </div>
+   <div id="vUno" hidden>
+    <h2>Un solo material</h2>
+    <div class="fila" style="grid-template-columns:minmax(0,1fr) 92px"><div><label for="unoCod">Código</label><input id="unoCod" list="cods" maxlength="40" autocomplete="off" spellcheck="false" value="BOD-ADH25"></div><div><label for="unoEnv">Envases</label><input id="unoEnv" type="number" min="1" max="9999" step="1" value="1"></div></div>
+    <p class="nota">Los códigos que empiezan con BOD- usan el formato corto BOD|código|envases; los demás salen como lista de un solo material.</p>
+   </div>
+   <div class="err" id="err" role="alert"></div>
+  </div>
+ </div>
+ <div>
+  <div class="caja qrcaja">
+   <div class="qrmarco"><canvas id="qrCv" width="1" height="1" aria-label="Código QR"></canvas></div>
+   <div class="meta" id="meta"></div>
+   <div class="txt" id="txt" aria-label="Texto que lleva el QR"></div>
+   <div class="acciones" style="justify-content:center;margin-top:0"><button type="button" class="btn pri" id="nuevo">Nuevo QR (otro ID)</button><button type="button" class="btn" id="bajar">Descargar PNG</button><button type="button" class="btn" id="copiar">Copiar texto</button></div>
+  </div>
+  <div class="caja" style="margin-top:16px">
+   <h2>Cómo probar</h2>
+   <ol class="pasos"><li>En Bodega pulsa «Leer QR» y permite la cámara.</li><li>Apunta al QR de esta pantalla (con el brillo alto).</li><li>Los materiales deben aparecer en la lista; si el código no existe queda como «Sin catalogar».</li><li>Cobra la lista y vuelve a leer el mismo QR: debe decir que ya se cobró. «Nuevo QR» cambia el ID.</li></ol>
+  </div>
+ </div>
+</div>
+</div>
+<datalist id="cods"></datalist>
+<script>
+// ===== @@qr-propio: codificador de QR (modelo 2, modo bytes) hecho aquí, sin librerías ni internet. Las tablas son las del estándar ISO 18004, versiones 1 a 25 =====
+const QR_T = {"rs":[[[1,26,19],[1,26,16],[1,26,13],[1,26,9]],[[1,44,34],[1,44,28],[1,44,22],[1,44,16]],[[1,70,55],[1,70,44],[2,35,17],[2,35,13]],[[1,100,80],[2,50,32],[2,50,24],[4,25,9]],[[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12]],[[2,86,68],[4,43,27],[4,43,19],[4,43,15]],[[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14]],[[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15]],[[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13]],[[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16]],[[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13]],[[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15]],[[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12]],[[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13]],[[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12]],[[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16]],[[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15]],[[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15]],[[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14]],[[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16]],[[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17]],[[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13]],[[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16]],[[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17]],[[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16]]],"al":[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110]]};
+const QR_EXP = [], QR_LOG = [];
+(function(){ let x = 1; for(let i = 0; i < 255; i++){ QR_EXP[i] = x; QR_LOG[x] = i; x <<= 1; if(x & 256) x ^= 0x11d; } })();
+const gfMul = (a, b) => a && b ? QR_EXP[(QR_LOG[a] + QR_LOG[b]) % 255] : 0;
+function qrEcc(datos, n){
+  let g = [1];
+  for(let i = 0; i < n; i++){ const s = new Array(g.length + 1).fill(0); g.forEach((c, j) => { s[j] ^= c; s[j + 1] ^= gfMul(c, QR_EXP[i]); }); g = s; }
+  const r = datos.concat(new Array(n).fill(0));
+  for(let i = 0; i < datos.length; i++){ const f = r[i]; if(f) for(let j = 0; j < g.length; j++) r[i + j] ^= gfMul(g[j], f); }
+  return r.slice(datos.length);
+}
+const qrBch = (v, gen, bits) => { const top = n => { let k = 0; while(n >> k) k++; return k; }; const t = top(gen); let d = v << (top(gen) - 1); while(top(d) >= t) d ^= gen << (top(d) - t); return (v << (t - 1)) | d; };
+// nivel: 0 L, 1 M, 2 Q, 3 H. Devuelve {n: lado, m: matriz de true/false, v: versión} o null si no cabe
+function qrCrear(texto, nivel){
+  const by = Array.from(new TextEncoder().encode(texto)), ECB = [1, 0, 3, 2][nivel];
+  let v = 1, bl;
+  for(; v <= 25; v++){
+    const f = QR_T.rs[v - 1][nivel]; bl = [];
+    for(let i = 0; i < f.length; i += 3) for(let k = 0; k < f[i]; k++) bl.push({t: f[i + 1], d: f[i + 2]});
+    if(4 + (v < 10 ? 8 : 16) + 8 * by.length <= 8 * bl.reduce((a, b) => a + b.d, 0)) break;
+  }
+  if(v > 25) return null;
+  const cap = bl.reduce((a, b) => a + b.d, 0);
+  const bits = []; const poner = (x, n) => { for(let i = n - 1; i >= 0; i--) bits.push((x >> i) & 1); };
+  poner(4, 4); poner(by.length, v < 10 ? 8 : 16); by.forEach(b => poner(b, 8));
+  for(let i = 0; i < 4 && bits.length < cap * 8; i++) bits.push(0);
+  while(bits.length % 8) bits.push(0);
+  const cw = []; for(let i = 0; i < bits.length; i += 8) cw.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+  for(let p = 0; cw.length < cap; p ^= 1) cw.push(p ? 0x11 : 0xec);
+  // bloques con su corrección de errores, intercalados
+  let ini = 0; const D = [], E = [];
+  bl.forEach(b => { const d = cw.slice(ini, ini + b.d); ini += b.d; D.push(d); E.push(qrEcc(d, b.t - b.d)); });
+  const fin = []; const mx = Math.max(...bl.map(b => b.d));
+  for(let i = 0; i < mx; i++) D.forEach(d => { if(i < d.length) fin.push(d[i]); });
+  for(let i = 0; i < E[0].length; i++) E.forEach(e => fin.push(e[i]));
+  const n = 17 + 4 * v;
+  const base = Array.from({length: n}, () => new Array(n).fill(null));
+  const poner2 = (r, c, x) => { if(r >= 0 && c >= 0 && r < n && c < n) base[r][c] = x; };
+  const buscador = (r0, c0) => { for(let r = -1; r <= 7; r++) for(let c = -1; c <= 7; c++){ const d = (r >= 0 && r <= 6 && (c === 0 || c === 6)) || (c >= 0 && c <= 6 && (r === 0 || r === 6)) || (r >= 2 && r <= 4 && c >= 2 && c <= 4); poner2(r0 + r, c0 + c, d); } };
+  buscador(0, 0); buscador(n - 7, 0); buscador(0, n - 7);
+  const al = QR_T.al[v - 1];
+  al.forEach(r => al.forEach(c => { if(base[r][c] !== null) return; for(let i = -2; i <= 2; i++) for(let j = -2; j <= 2; j++) poner2(r + i, c + j, Math.max(Math.abs(i), Math.abs(j)) !== 1); }));
+  for(let i = 8; i < n - 8; i++){ if(base[i][6] === null) base[i][6] = i % 2 === 0; if(base[6][i] === null) base[6][i] = i % 2 === 0; }
+  const mascara = [(i, j) => (i + j) % 2 === 0, (i) => i % 2 === 0, (i, j) => j % 3 === 0, (i, j) => (i + j) % 3 === 0, (i, j) => (Math.floor(i / 2) + Math.floor(j / 3)) % 2 === 0, (i, j) => (i * j) % 2 + (i * j) % 3 === 0, (i, j) => ((i * j) % 2 + (i * j) % 3) % 2 === 0, (i, j) => ((i * j) % 3 + (i + j) % 2) % 2 === 0];
+  function armar(mk){
+    const m = base.map(f => f.map(x => x === null ? null : x));
+    const fb = qrBch((ECB << 3) | mk, 0x537, 15) ^ 0x5412;
+    for(let i = 0; i < 15; i++){ const b = ((fb >> i) & 1) === 1;
+      m[i < 6 ? i : i < 8 ? i + 1 : n - 15 + i][8] = b;
+      m[8][i < 8 ? n - i - 1 : i < 9 ? 15 - i : 15 - i - 1] = b; }
+    m[n - 8][8] = true;
+    if(v >= 7){ const vb = qrBch(v, 0x1f25, 18); for(let i = 0; i < 18; i++){ const b = ((vb >> i) & 1) === 1; m[Math.floor(i / 3)][i % 3 + n - 11] = b; m[i % 3 + n - 11][Math.floor(i / 3)] = b; } }
+    let inc = -1, row = n - 1, bit = 7, by2 = 0;
+    for(let col = n - 1; col > 0; col -= 2){
+      if(col === 6) col--;
+      for(;;){
+        for(let c = 0; c < 2; c++) if(m[row][col - c] === null){ let d = false; if(by2 < fin.length) d = ((fin[by2] >>> bit) & 1) === 1; if(mascara[mk](row, col - c)) d = !d; m[row][col - c] = d; if(--bit === -1){ by2++; bit = 7; } }
+        row += inc; if(row < 0 || row >= n){ row -= inc; inc = -inc; break; }
+      }
+    }
+    return m;
+  }
+  function castigo(m){
+    let p = 0;
+    for(let t = 0; t < 2; t++) for(let i = 0; i < n; i++){ let run = 1; for(let j = 1; j < n; j++){ const a = t ? m[j][i] : m[i][j], b = t ? m[j - 1][i] : m[i][j - 1]; if(a === b){ run++; if(run === 5) p += 3; else if(run > 5) p++; } else run = 1; } }
+    for(let i = 0; i < n - 1; i++) for(let j = 0; j < n - 1; j++){ const s = m[i][j] + m[i][j + 1] + m[i + 1][j] + m[i + 1][j + 1]; if(s === 0 || s === 4) p += 3; }
+    const pat = [1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0], inv = pat.slice().reverse();
+    for(let t = 0; t < 2; t++) for(let i = 0; i < n; i++) for(let j = 0; j <= n - 11; j++){ let a = true, b = true; for(let k = 0; k < 11; k++){ const x = (t ? m[j + k][i] : m[i][j + k]) ? 1 : 0; if(x !== pat[k]) a = false; if(x !== inv[k]) b = false; } if(a || b) p += 40; }
+    let oscuros = 0; m.forEach(f => f.forEach(x => { if(x) oscuros++; })); p += 10 * Math.floor(Math.abs(oscuros * 100 / (n * n) - 50) / 5);
+    return p;
+  }
+  let mejor = null, mp = 1e9;
+  for(let mk = 0; mk < 8; mk++){ const m = armar(mk), p = castigo(m); if(p < mp){ mp = p; mejor = m; } }
+  return {n, m: mejor, v};
+}
+// ===== @@qr-bodega: el texto sigue el formato que lee Bodega: BODL|idQR|AAAAMMDDHHMM|material:envases|... =====
+const $ = id => document.getElementById(id);
+const z2 = n => String(n).padStart(2, '0');
+const limpiaCod = t => String(t || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);   // el mismo juego de caracteres que acepta Bodega
+const nuevoId = () => { const a = 'abcdefghjkmnpqrstuvwxyz23456789'; let s = ''; for(let i = 0; i < 6; i++) s += a[Math.floor(Math.random() * a.length)]; return s; };
+const ahora = () => { const d = new Date(); return '' + d.getFullYear() + z2(d.getMonth() + 1) + z2(d.getDate()) + z2(d.getHours()) + z2(d.getMinutes()); };
+let ID = nuevoId(), FECHA = ahora(), modo = 'lista', ultimoQR = null;
+let CATALOGO = [{c: '7809876500013', n: 'Adhesivo cerámico C2 25 kg'}, {c: '7809876500020', n: 'Fragüe gris 5 kg'}, {c: '7809876500037', n: 'Fragüe blanco 5 kg'}, {c: '7809876500044', n: 'Mortero de nivelación 25 kg'}, {c: '7809876500051', n: 'Cemento 25 kg'}, {c: '7809876500068', n: 'Yeso cartón 25 kg'}, {c: '7802220000011', n: 'Arena gruesa (saco 25 kg)'}, {c: '7808880000014', n: 'Pintura látex blanca 20 L'}, {c: '7808880000038', n: 'Sellador muro 20 L'}, {c: '7801212000046', n: 'Espátula 10 cm'}];   // solo si no hay conexión con Bodega
+function pintarCat(){ $('cods').innerHTML = CATALOGO.map(x => '<option value="' + x.c + '">' + x.n.replace(/[<>&"]/g, '') + '</option>').join(''); }
+function fila(cod, env){
+  const d = document.createElement('div'); d.className = 'fila';
+  d.innerHTML = '<div><label>Código o ID</label><input class="fc" list="cods" maxlength="40" autocomplete="off" spellcheck="false"></div><div><label>Envases</label><input class="fe" type="number" min="1" max="9999" step="1"></div><button type="button" class="btn x" aria-label="Quitar material">×</button>';
+  d.querySelector('.fc').value = cod || ''; d.querySelector('.fe').value = env || 1;
+  d.querySelector('.x').addEventListener('click', () => { d.remove(); if(!$('filas').children.length) $('filas').appendChild(fila('', 1)); dibujar(); });
+  return d;
+}
+function cargarFilas(lista){ $('filas').innerHTML = ''; lista.forEach(x => $('filas').appendChild(fila(x[0], x[1]))); dibujar(); }
+const textoQR = () => {
+  if(modo === 'uno'){ const c = limpiaCod($('unoCod').value), e = Math.max(1, Math.min(9999, Math.round(Number($('unoEnv').value)) || 1)); if(!c) return ''; return /^BOD-/i.test(c) ? 'BOD|' + c.slice(4) + '|' + e : 'BODL|' + ID + '|' + FECHA + '|' + c + ':' + e; }   // Bodega le antepone «BOD-» al formato corto, así que solo los códigos BOD-… van así
+  const it = [...$('filas').children].map(f => [limpiaCod(f.querySelector('.fc').value), Math.max(1, Math.min(9999, Math.round(Number(f.querySelector('.fe').value)) || 1))]).filter(x => x[0]);
+  return it.length ? 'BODL|' + ID + '|' + FECHA + '|' + it.map(x => x[0] + ':' + x[1]).join('|') : '';
+};
+function dibujar(){
+  const t = textoQR(), cv = $('qrCv'); $('err').textContent = '';
+  if(!t){ cv.width = cv.height = 1; $('txt').textContent = ''; $('meta').textContent = 'Escribe al menos un código.'; ultimoQR = null; return; }
+  if(t.length > 600){ $('err').textContent = 'La lista es muy larga: Bodega lee hasta 600 caracteres. Quita materiales.'; return; }
+  const q = qrCrear(t, 1); if(!q){ $('err').textContent = 'No cabe en un QR. Quita materiales.'; return; }
+  ultimoQR = t; const esc = 8, mg = 4, lado = (q.n + mg * 2) * esc;
+  cv.width = cv.height = lado; const c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, lado, lado); c.fillStyle = '#000';
+  q.m.forEach((f, i) => f.forEach((x, j) => { if(x) c.fillRect((j + mg) * esc, (i + mg) * esc, esc, esc); }));
+  $('txt').textContent = t;
+  $('meta').innerHTML = /^BODL/.test(t) ? 'ID del QR: <b>' + ID + '</b> · creado <b>' + FECHA.slice(6, 8) + '/' + FECHA.slice(4, 6) + '/' + FECHA.slice(0, 4) + ' ' + FECHA.slice(8, 10) + ':' + FECHA.slice(10) + '</b> · ' + t.length + ' caracteres · versión ' + q.v : t.length + ' caracteres · versión ' + q.v;
+}
+function ponerModo(m){ modo = m; $('tLista').classList.toggle('on', m === 'lista'); $('tUno').classList.toggle('on', m === 'uno'); $('tLista').setAttribute('aria-pressed', m === 'lista'); $('tUno').setAttribute('aria-pressed', m === 'uno'); $('vLista').hidden = m !== 'lista'; $('vUno').hidden = m !== 'uno';  dibujar(); }
+$('tLista').addEventListener('click', () => ponerModo('lista')); $('tUno').addEventListener('click', () => ponerModo('uno'));
+$('agregar').addEventListener('click', () => { $('filas').appendChild(fila('', 1)); dibujar(); });
+$('ejCorto').addEventListener('click', () => cargarFilas([[CATALOGO[0].c, 4], [CATALOGO[1].c, 2], [CATALOGO[4].c, 10]]));
+$('ejLargo').addEventListener('click', () => cargarFilas(CATALOGO.map((x, i) => [x.c, i + 1])));
+$('nuevo').addEventListener('click', () => { ID = nuevoId(); FECHA = ahora(); dibujar(); });
+document.addEventListener('input', dibujar);
+$('bajar').addEventListener('click', () => { if(!ultimoQR) return; $('qrCv').toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'qr-bodega-' + (modo === 'lista' ? ID : 'material') + '.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }); });
+$('copiar').addEventListener('click', () => { if(!ultimoQR) return; const ok = () => { $('copiar').textContent = 'Copiado'; setTimeout(() => { $('copiar').textContent = 'Copiar texto'; }, 1500); }; try{ navigator.clipboard.writeText(ultimoQR).then(ok, () => {}); }catch(e){} });
+// ===== @@qr-catalogo-real: si hay sesión de Bodega en este aparato se traen los materiales reales; si no, quedan los de ejemplo =====
+$('traer').addEventListener('click', async () => {
+  let tk = ''; try{ const h = JSON.parse(sessionStorage.getItem('hubSesion') || localStorage.getItem('hubSesion') || 'null'); tk = (h && h.token) || localStorage.getItem('bodegaToken') || ''; }catch(e){}
+  if(!tk){ $('notaCat').textContent = 'No hay sesión abierta en este aparato: entra a Bodega una vez y vuelve. Mientras tanto se usan los códigos de ejemplo.'; return; }
+  $('notaCat').textContent = 'Trayendo materiales…';
+  try{
+    const r = await fetch('https://script.google.com/macros/s/AKfycbyYlsRuk-ptv1FPIQFy4bMoffTfoa39ujpH6CF9isJAdh_Y6zfwfBNyJmTMxcmcJ1LX/exec', {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({action: 'bodegaCargar', token: tk})});
+    const j = await r.json(), lista = [];
+    (j.materiales || []).forEach(m => { const c = (m.codigos || []).map(limpiaCod).find(Boolean); if(c) lista.push({c, n: String(m.nombre || '')}); });
+    if(!lista.length) throw 0;
+    CATALOGO = lista; pintarCat(); $('notaCat').textContent = lista.length + ' materiales de Bodega listos: escribe para buscarlos por código.';
+  }catch(e){ $('notaCat').textContent = 'No se pudieron traer los materiales. Se siguen usando los códigos de ejemplo.'; }
+});
+pintarCat(); cargarFilas([[CATALOGO[0].c, 4], [CATALOGO[1].c, 2], [CATALOGO[4].c, 10]]); ponerModo('lista');
+</script>
+<!-- ==== VERSION: Generador de QR · v1.0.0 · 29-11-2026 ==== -->
+</body></html>
