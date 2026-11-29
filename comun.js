@@ -21,3 +21,20 @@ window.fechaHoraCL = function(ts){
   const o = {}; new Intl.DateTimeFormat('es-CL', {timeZone: 'America/Santiago', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).formatToParts(new Date(ts)).forEach(p => { o[p.type] = p.value; });
   return o.day + '/' + o.month + '/' + o.year + ' ' + o.hour + ':' + o.minute;
 };
+// ===== @@filas-entran: las filas (o cuadros) aparecen de a una, con un efecto chico (sube 6px y se muestra); parte cuando la sección se ve y la pantalla de carga ya se quitó =====
+window.entranDeAUno = function(lista){
+  lista = Array.prototype.slice.call(lista || []); if(!lista.length) return;
+  if(!document.getElementById('entStyle')){
+    const st = document.createElement('style'); st.id = 'entStyle';
+    st.textContent = '.ent{opacity:0}.ent.ent-go{animation:entSube .4s ease forwards;animation-delay:calc(var(--i,0)*90ms)}@keyframes entSube{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.ent{opacity:1}.ent.ent-go{animation:none}}';
+    document.head.appendChild(st);
+  }
+  lista.forEach((e, i) => { e.style.setProperty('--i', Math.min(i, 24)); e.classList.add('ent'); });
+  let listo = false;
+  const ir = () => { if(listo) return; listo = true; lista.forEach(e => e.classList.add('ent-go')); };
+  const sinCarga = () => { const c = document.getElementById('cargaGlobal'); return !(c && c.isConnected && getComputedStyle(c).display !== 'none'); };
+  const probar = () => { if(listo) return; if(sinCarga() && vista) ir(); else setTimeout(probar, 150); };
+  let vista = false;
+  if('IntersectionObserver' in window){ const o = new IntersectionObserver(r => { if(r.some(x => x.isIntersecting)){ vista = true; o.disconnect(); } }); o.observe(lista[0]); } else vista = true;
+  probar(); setTimeout(ir, 12000);   // por si algo falla, a los 12 s se muestran igual
+};
