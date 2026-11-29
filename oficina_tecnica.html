@@ -95,9 +95,16 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 #pedRaiz{min-height:150px;}   /* @@oficina-pedidos */
 .ped-tab{height:260px;overflow:auto;margin-top:10px;}   /* caja de alto fijo: la sección no cambia de alto al cargar ni al llegar pedidos nuevos; si hay muchos, se baja dentro de la caja */
 .lotes table{min-width:520px;}
+/* @@corredera-reservada: las cajas con corredera la tienen reservada siempre (scrollbar-gutter) y sin color; el pulgar solo se ve cuando hay algo que recorrer. Las que no bajan nunca, sin corredera vertical */
+.cu,.lotes{overflow-y:hidden;}
+.ped-tab{scrollbar-gutter:stable;}
+.cu::-webkit-scrollbar-track,.lotes::-webkit-scrollbar-track,.ped-tab::-webkit-scrollbar-track,.cu::-webkit-scrollbar-corner,.lotes::-webkit-scrollbar-corner,.ped-tab::-webkit-scrollbar-corner{background:transparent;}
 .btn-prueba{margin-left:auto;font-size:12px;padding:5px 10px;gap:7px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;min-width:138px;}   /* @@datos-prueba */
 .btn-prueba .ic{width:15px;height:15px;flex:none;}
-.btn-prueba.on{background:rgba(127,127,127,.22);}
+/* @@boton-neon-suave: borde fino de 1px con luz suave del color del tema (nombre del diseño: "neón suave") */
+.btn-prueba{border:1px solid var(--acc);color:var(--text);box-shadow:0 0 6px color-mix(in srgb,var(--acc) 55%,transparent),inset 0 0 5px color-mix(in srgb,var(--acc) 22%,transparent);transition:box-shadow .2s ease,background .2s ease;}
+.btn-prueba:hover{box-shadow:0 0 9px color-mix(in srgb,var(--acc) 70%,transparent),inset 0 0 6px color-mix(in srgb,var(--acc) 30%,transparent);}
+.btn-prueba.on{background:color-mix(in srgb,var(--acc) 16%,transparent);}
 .pg-n{min-height:18px;}
 </style>
 <style>
@@ -146,7 +153,7 @@ header h1 .enc{display:inline-block;white-space:nowrap;margin-left:12px;font-siz
 
 <script>try{if(sessionStorage.getItem('cargaEntrando')==='1')document.getElementById('cgV3').className='cg3 cgquieta';}catch(e){}</script>
 <script src="carga.js?v=11"></script>
-<script src="comun.js?v=4"></script><!-- @@comun -->
+<script src="comun.js?v=5"></script><!-- @@comun -->
 <script src="flujo.js?v=6"></script><!-- @@flujo-comun -->
 <script src="rendimiento.js?v=23"></script><!-- @@rendimiento-comun -->
 <script>if(!window.CargaPagina){var o=document.getElementById('cargaGlobal');if(o)o.style.display='none';window.CargaPagina={el:null,cortar:function(){},espera:function(){},hecho:function(){},mensaje:function(){},fin:function(){return Promise.resolve();},error:function(d){if(d)location.replace(d);return Promise.resolve();},salir:function(d){if(d)location.replace(d);return Promise.resolve();}};window.salirConError=function(d){if(d)location.replace(d);};}</script>
@@ -335,4 +342,4 @@ if(window.CargaPagina) CargaPagina.fin();
   if(m) new MutationObserver(function(){ if(rafBl) return; rafBl = requestAnimationFrame(function(){ rafBl = 0; bloquear(); }); }).observe(m, {childList: true, subtree: true});
 })();
 </script>
-<!-- ==== VERSION: Oficina Técnica · v1.4.1 · 29-11-2026 ==== -->
+<!-- ==== VERSION: Oficina Técnica · v1.4.3 · 29-11-2026 ==== -->
