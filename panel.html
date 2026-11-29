@@ -206,7 +206,7 @@
   /* @@tag-conteo-boton: todo conteo dentro de un botón (avisos, aparatos, jefes) va dentro, pegado a la esquina derecha y centrado en vertical */
   .btn:has(>.avisos-badge,>.disp-dot,>.jf-tag){position:relative;}
   .btn>.avisos-badge,.btn>.disp-dot,.btn>.jf-tag{position:absolute;right:8px;top:50%;transform:translateY(-50%);margin:0;}
-  .btn:has(>.jf-tag)>.disp-dot{right:34px;}
+  .btn:has(>.jf-tag)>.disp-dot{top:-9px;right:auto;left:-9px;transform:none;border:2px solid var(--bg);box-sizing:content-box;}   /* con el círculo de jefes, la alerta de aparatos va de bandera en la esquina para no tapar el texto */
   .cambio-item{border:1px solid var(--border);background:var(--panel-soft);padding:8px 10px;margin-bottom:6px;font-size:12.5px;}
   .cambio-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--sub);font-size:11.5px;margin-bottom:3px;}
   .cambio-cuenta{font-weight:700;color:var(--text);}
@@ -1711,7 +1711,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
       <div class="tb-btns">
         <button class="btn admin-only" id="toggleWorkerPanel">Gestionar trabajadores</button>
         <button class="btn admin-only" id="ratesBtn">Precios y metrajes</button>
-        <button class="btn admin-only" id="pagosHubBtn" type="button" style="position:relative;"><i class="ic ib ic-pago"></i>Pagos y liquidaciones<span id="pagosHubDot" style="position:absolute;top:-7px;right:-7px;background:var(--rojo-tag);color:#fff;border-radius:50%;width:18px;height:18px;font-size:11px;display:none;align-items:center;justify-content:center;font-weight:700;border:2px solid var(--bg);">!</span></button>
+        <button class="btn admin-only" id="pagosHubBtn" type="button" style="position:relative;"><i class="ic ib ic-pago"></i>Pagos y liquidaciones<span id="pagosHubDot" class="avisos-badge" style="display:none;"></span></button>
         <button class="btn admin-only" id="materialesBtn"><i class="ic ib ic-ladrillo"></i>Materiales</button>
         <button class="btn" id="pedirBodegaBtn" type="button"><i class="ic ib ic-caja"></i>Pedir material a Bodega</button>
         <button class="btn" id="trabBaseBtn" type="button"><i class="ic ib ic-trabajadores"></i>BD de Trabajadores</button>
@@ -1782,7 +1782,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
     <div class="hub-tit">Fuera de la liquidación</div>
     <div class="hub-btns">
       <button class="btn admin-only" data-abrir-aj type="button"><i class="ic ib ic-pago"></i>Ajustes de pago</button>
-      <button class="btn admin-only" id="retencionesBtn" type="button" style="position:relative;"><i class="ic ib ic-candado"></i>Pagos y Retenciones<span id="retencionesBadgeDot" style="position:absolute;top:-7px;right:-7px;background:var(--rojo-tag);color:#fff;border-radius:50%;width:18px;height:18px;font-size:11px;display:none;align-items:center;justify-content:center;font-weight:700;border:2px solid var(--bg);"></span></button>   <!-- @@retenciones-una -->
+      <button class="btn admin-only" id="retencionesBtn" type="button" style="position:relative;"><i class="ic ib ic-candado"></i>Pagos y Retenciones<span id="retencionesBadgeDot" class="avisos-badge" style="display:none;"></span></button>   <!-- @@retenciones-una -->
     </div>
     <div class="hub-tit">Cierre</div>
     <div class="hub-btns">
@@ -2207,7 +2207,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.73.230';
+const APP_VERSION = '0.73.231';
 const BACKEND_REQUERIDO = 57;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -4871,10 +4871,10 @@ function checksHtml(cell, st){
   }
 
   const frg = esFrague(cell);
-  const motFrg = frg && !st.terminado ? motivoBloqueoPartida(cell) : null;
+  const motFrg = frg && !st.terminado ? motivoBloqueoPartida(cell, !!trabDefecto(cell.id)) : null;
   const terminadoDisabled = !puede('estados') || (frg ? !!motFrg : (!turboMode && !st.partida));
   const pagadoDisabled = !isAdmin || !pagadoLibre || (!turboMode && !st.terminado);
-  const motBloq = !st.partida ? motivoBloqueoPartida(cell) : null;
+  const motBloq = !st.partida ? motivoBloqueoPartida(cell, !!trabDefecto(cell.id)) : null;
   const fragueBloq = !!motBloq;
   const partidaDisabled = !puede('estados') || (!turboMode && st.terminado) || fragueBloq;
   const pillPartida = frg ? '' : `
@@ -4945,7 +4945,7 @@ function filasEstadoAdminHtml(cell, st, destino){
   const fechas = [st.partidaTs, st.terminadoTs, st.pagadoTs];
   const hoy = Date.now();
   const frg = esFrague(cell);
-  const motivoPart = actual === 0 ? motivoBloqueoPartida(cell) : null;
+  const motivoPart = actual === 0 ? motivoBloqueoPartida(cell, !!trabDefecto(cell.id)) : null;
   const bloqueoFrague = !!motivoPart;
   return (bloqueoFrague ? '<p class="est-aviso">' + avisoCortoBloqueo(motivoPart, cell) + '</p>' : '') + [1, 2, 3].filter(n => !(frg && n === 1)).map(n => {
     const activo = destino >= n, cambio = activo !== (actual >= n);
@@ -4977,7 +4977,7 @@ function pintarReversoAdmin(id){
   flip.querySelector('.est-confirmar').disabled = destino === estadoNumero(st);
 }
 function confirmarEstadoAdmin(id, destino){
-  if(destino > 0 && estadoNumero(getState(id)) === 0){ const mot = motivoBloqueoPartida(cellById[id]); if(mot){ avisoToast(textoBloqueoPartida(mot, cellById[id]), 'error'); return; } }
+  if(destino > 0 && estadoNumero(getState(id)) === 0){ const mot = motivoBloqueoPartida(cellById[id], !!trabDefecto(id)); if(mot){ avisoToast(textoBloqueoPartida(mot, cellById[id]), 'error'); return; } }
   aplicarEstadoDestino(id, destino);
   markCellDirty(id);
   scheduleSave(); refrescarCelda(id);
@@ -5008,6 +5008,11 @@ function asignarUnicoDelArea(id){
   if(!state[id] || state[id].trabajador) return;
   const w = unicoDelArea(cellById[id].categoria);
   if(w) state[id].trabajador = w;   // solo se pone el nombre
+}
+// ===== @@asignar-unico-defecto: si el área tiene un solo trabajador, la ventana ya lo muestra puesto; se guarda con Guardar / Guardar y cerrar / Confirmar =====
+function trabDefecto(id){
+  const st = state[id]; if(!st || st.trabajador || st.pagado || !(puede('asignar') || puede('estados'))) return '';
+  return unicoDelArea(cellById[id].categoria) || '';
 }
 // ===== @@asignar-unico: botón en los filtros para asignarlo a todos los departamentos listos que no tienen trabajador =====
 const celdasListasSinTrabajador = cat => ALL_CELLS.filter(c => c.categoria === cat && c.dpto !== 'Pasillo' && !state[c.id].trabajador && resolveEstado(state[c.id]) === 'pendiente' && !motivoBloqueoPartida(c, true));
@@ -5079,7 +5084,7 @@ function pasosVentanaHtml(cell, st, destino){
   const clases = ['partida', 'terminado', 'pagado'];
   const fechas = [st.partidaTs, st.terminadoTs, st.pagadoTs];
   const frg = esFrague(cell);
-  const bloqueado = !puede('estados') || (st.pagado && !isAdmin) || (actual === 0 && !!motivoBloqueoPartida(cell));
+  const bloqueado = !puede('estados') || (st.pagado && !isAdmin) || (actual === 0 && !!motivoBloqueoPartida(cell, !!trabDefecto(cell.id)));
   return [1, 2, 3].filter(n => !(frg && n === 1)).map(n => {
     const activo = destino >= n, cambio = activo !== (actual >= n);
     const habilitado = !bloqueado && pagadoLibre_ok(n, actual) && (isAdmin || n < 3) && (destino >= n || turboMode || destino === n - 1 || (frg && n === 2 && destino < 2));
@@ -5239,7 +5244,7 @@ function pintarVentana(){
   const st = getState(id), actual = estadoNumero(st);
   if(ventanaDestino === actual) ventanaDestino = null;
   const destino = ventanaDestino === null ? actual : ventanaDestino;
-  const estado = resolveEstado(st), hasWorker = !!st.trabajador;
+  const estado = resolveEstado(st), wDef = trabDefecto(id), hasWorker = !!st.trabajador || !!wDef;   // @@asignar-unico-defecto
   const titulo = cell.dpto === 'Pasillo' ? 'Pasillo · ' + cell.piso : 'Departamento ' + cell.dpto;
   const pisoCell = puede('asignar') ? celdaPisoDe(cell) : null;
   const pw = pisoCell ? (getState(pisoCell.id).trabajador || '') : '';
@@ -5252,7 +5257,7 @@ function pintarVentana(){
   const precio = m2 ? `${m2} m²<small><span class="price-money">${money(m2 * rate1ForDisplay(cell.categoria, st.trabajador))}</span></small>` : 'Sin m² registrados';
   const hayCambio = destino !== actual;
   // @@ventana-fija: el aviso de "primero asigna un trabajador" deja su lugar reservado (invisible) cuando desaparece, así la ventana no cambia de alto ni se mueve al asignar o confirmar
-  const motAviso = estadoNumero(st) === 0 ? motivoBloqueoPartida(cell) : null;
+  const motAviso = estadoNumero(st) === 0 ? motivoBloqueoPartida(cell, !!wDef) : null;
   const estiloAviso = 'text-align:left;margin:0;padding:8px 14px 0;font-size:12px;color:#c0546f;font-weight:600;';
   if(motAviso){ const t = avisoCortoBloqueo(motAviso, cell); if(t.length > ventanaAvisoReserva.length) ventanaAvisoReserva = t; }
   const avisoEstadoHtml = motAviso ? '<p class="est-aviso" style="' + estiloAviso + '">' + avisoCortoBloqueo(motAviso, cell) + '</p>'
@@ -5264,7 +5269,7 @@ function pintarVentana(){
     </div>
     <div class="vt-body">
       <div class="vt-sec"><div class="vt-sec-title">Trabajador</div>
-        <div class="vt-sec-body"><div class="vt-valor${hasWorker ? '' : ' vacio'}"${hasWorker ? ' data-nomfull="' + esc(nomVis(st.trabajador)) + '"' : ''}>${hasWorker ? esc(nomVis(st.trabajador)) : 'Sin asignar'}</div>${botonesTrab}</div></div>
+        <div class="vt-sec-body"><div class="vt-valor${hasWorker ? '' : ' vacio'}"${hasWorker ? ' data-nomfull="' + esc(nomVis(st.trabajador || wDef)) + '"' : ''}>${hasWorker ? esc(nomVis(st.trabajador || wDef)) : 'Sin asignar'}</div>${botonesTrab}</div></div>
       <div class="vt-sec"><div class="vt-sec-title">Estado</div>
         ${avisoEstadoHtml}
         <div class="vt-pasos">${pasosVentanaHtml(cell, st, destino)}</div>
@@ -5298,6 +5303,7 @@ document.getElementById('ventanaOverlay').addEventListener('click', (e) => {
   if(accion === 'cerrar'){ cerrarVentana(); return; }
   if(accion === 'guardarcerrar' || accion === 'guardar'){
     // ===== confirma el cambio pendiente (si hay), guarda y cierra =====
+    if(trabDefecto(id)){ asignarUnicoDelArea(id); markCellDirty(id); refrescarCelda(id); }   // @@asignar-unico-defecto: queda con el único trabajador
     if(ventanaDestino !== null){
       const destino = ventanaDestino, antes = estadoNumero(getState(id));
       ventanaDestino = null;
@@ -7958,7 +7964,7 @@ function alCambioContenido(e){
   const willBeOn = cb.checked;
   cb.checked = !willBeOn;
   if(!pagadoLibre && (flag === 'pagado' || (!willBeOn && state[id].pagado && (flag === 'partida' || flag === 'terminado')))){ avisoToast('Pagado solo se marca o se quita desde las liquidaciones.', 'error'); return; }
-  { const mot = (willBeOn && !state[id].partida) ? motivoBloqueoPartida(cell) : null; if(mot){ avisoToast(textoBloqueoPartida(mot, cell), 'error'); return; } }
+  { const mot = (willBeOn && !state[id].partida) ? motivoBloqueoPartida(cell, !!trabDefecto(id)) : null; if(mot){ avisoToast(textoBloqueoPartida(mot, cell), 'error'); return; } }
   let cascadeNote = '';
   if(flag === 'partida' && !willBeOn && (state[id].terminado || state[id].pagado)) cascadeNote = ' Esto también quitará el estado Terminado y Pagado.';
   if(flag === 'terminado' && !willBeOn && state[id].pagado) cascadeNote = ' Esto también quitará Pagado.';
@@ -9283,9 +9289,9 @@ function refrescarRetenciones(){ renderRetencionesList(); pintarPagosRetenidos()
 function updateRetencionesIndicator(){
   const pending = getPendingRetentions();
   const dotB = document.getElementById('retencionesBadgeDot');
-  if(dotB){ dotB.style.display = pending.length ? 'flex' : 'none'; dotB.textContent = pending.length > 9 ? '9+' : String(pending.length); }
+  if(dotB){ dotB.style.display = pending.length ? '' : 'none'; dotB.textContent = pending.length > 9 ? '9+' : String(pending.length); }
   const dot = document.getElementById('pagosHubDot');
-  if(dot){ dot.style.display = (isAdmin && pending.length) ? 'flex' : 'none'; dot.textContent = pending.length > 9 ? '9+' : String(pending.length); }
+  if(dot){ dot.style.display = (isAdmin && pending.length) ? '' : 'none'; dot.textContent = pending.length > 9 ? '9+' : String(pending.length); }
 }
 // ===== detalle de lo retenido de un trabajador: sale de lo guardado en cada liquidación pendiente (partidas, ajustes y total) =====
 function retDetalleHtml(w){
