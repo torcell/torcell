@@ -197,6 +197,8 @@
   .dt-sec-r small{display:block;color:var(--sub);font-size:11px;}
   .dt-sec-r.ok{color:var(--text);}
   .dt-sec-r.no{color:var(--sub);margin-top:4px;}
+  .dt-res{font-size:12px;padding:0 0 4px;}
+  .dt-dia-r{display:flex;justify-content:space-between;gap:12px;}
   .dt-roja{border:1px solid rgba(192,57,43,.7);border-left:4px solid #c0392b;background:rgba(192,57,43,.14);color:#c0392b;padding:8px 12px;margin-bottom:8px;font-size:12.5px;font-weight:700;}
   .dt-roja .btn{margin:6px 0 0;}
   .disp-dot{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:999px;background:var(--rojo-tag);color:#fff;font-size:11px;font-weight:800;}
@@ -2201,7 +2203,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.73.225';
+const APP_VERSION = '0.73.226';
 const BACKEND_REQUERIDO = 57;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -3047,16 +3049,29 @@ function actualizarAlertaDispositivos(lista, avisar){
 }
 const NOMBRE_SECC = {ceramica:'Panel · Cerámica', frague:'Panel · Frague', pasillos:'Panel · Pasillos', avance:'Avance de obra', calidad:'Calidad', terreno:'Jefe de Terreno', oficina:'Oficina Técnica', bodega:'Bodega'};
 let seccAparatos = {mapa:{}, filas:0, ms:0, grande:false};
-function htmlSeccionesAparato(cuenta, x){
+// @@entradas-limpias ===== Día relativo (HOY / AYER / fecha) y entradas por aparato =====
+function etiquetaDia(ts){
+  const d = new Date(ts), h = new Date();
+  const ini = f => new Date(f.getFullYear(), f.getMonth(), f.getDate()).getTime();
+  const dif = Math.round((ini(h) - ini(d)) / 864e5);
+  if(dif === 0) return 'HOY';
+  if(dif === 1) return 'AYER';
+  return d.toLocaleDateString('es-CL', {day:'2-digit', month:'2-digit', year:'numeric'});
+}
+function etiquetaDiaHora(ts){ return etiquetaDia(ts) + ' ' + new Date(ts).toLocaleTimeString('es-CL', {hour:'2-digit', minute:'2-digit'}); }
+function entradasAparato(cuenta, x){
   const lista = (seccAparatos.mapa || {})[cuenta + '|' + x.id] || [];
-  const por = {}; lista.forEach(e => { por[e.s] = e; });
-  const entro = Object.keys(NOMBRE_SECC).filter(k => por[k]);
-  const no = Object.keys(NOMBRE_SECC).filter(k => !por[k]);
-  let h = `<div class="dt-sec-r"><b>Primera vez:</b> ${fechaHoraCambio(x.p)}</div><div class="dt-sec-r"><b>Último uso:</b> ${fechaHoraCambio(x.t)}</div>`;
-  h += entro.length
-    ? entro.map(k => `<div class="dt-sec-r ok"><i class="ic ic-ok"></i> ${NOMBRE_SECC[k]}<small>primera vez ${fechaHoraCambio(por[k].p)} · último uso ${fechaHoraCambio(por[k].t)} · ${por[k].n} ${por[k].n === 1 ? 'entrada' : 'entradas'}</small></div>`).join('')
-    : '<div class="dt-sec-r no">Todavía no hay entradas a secciones registradas para este aparato.</div>';
-  if(entro.length && no.length) h += `<div class="dt-sec-r no">No ha entrado a: ${no.map(k => NOMBRE_SECC[k]).join(', ')}</div>`;
+  return lista.filter(e => NOMBRE_SECC[e.s]).sort((a, b) => b.t - a.t);
+}
+function htmlResumenAparato(cuenta, x){
+  const l = entradasAparato(cuenta, x);
+  if(!l.length) return '<div class="dt-res"><div class="dt-sec-r no">Sin entradas a secciones registradas.</div></div>';
+  return '<div class="dt-res">' + l.map(e => `<div class="dt-sec-r dt-dia-r"><span>${NOMBRE_SECC[e.s]}</span><b>${etiquetaDia(e.t)}</b></div>`).join('') + '</div>';
+}
+function htmlSeccionesAparato(cuenta, x){
+  const l = entradasAparato(cuenta, x);
+  let h = `<div class="dt-sec-r"><b>Primera vez que entró:</b> ${fechaHoraCambio(x.p)}</div>`;
+  h += l.map(e => `<div class="dt-sec-r ok">${NOMBRE_SECC[e.s]}<small>primera vez ${fechaHoraCambio(e.p)} · ${etiquetaDia(e.t) === 'HOY' ? etiquetaDiaHora(e.t).replace('HOY ', 'HOY a las ') : 'última vez ' + etiquetaDiaHora(e.t)} · ${e.n} ${e.n === 1 ? 'entrada' : 'entradas'}</small></div>`).join('');
   return h;
 }
 function htmlAvisoSecciones(){
@@ -3066,12 +3081,14 @@ function htmlAvisoSecciones(){
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-disp-sec]'); if(!b) return;
-  const fila = b.closest('.dt-fila'), panelSec = fila && fila.nextElementSibling;
+  const fila = b.closest('.dt-fila');
+  let panelSec = fila && fila.nextElementSibling;
+  if(panelSec && panelSec.classList.contains('dt-res')) panelSec = panelSec.nextElementSibling;
   if(!panelSec || !panelSec.classList.contains('dt-sec')) return;
   const abre = !panelSec.classList.contains('abierto');
   panelSec.classList.toggle('abierto', abre);
   b.setAttribute('aria-expanded', abre ? 'true' : 'false');
-  b.textContent = abre ? 'Ocultar entradas' : 'Ver entradas';
+  b.textContent = abre ? 'Ocultar detalles' : 'Ver detalles';
 });
 document.addEventListener('click', (e) => {
   const b = e.target.closest('#seccExportarBtn'); if(!b) return;
@@ -3099,7 +3116,7 @@ function pintarDispositivosTodos(cuentas, todos){
   const slot = (cuenta, tipo, lista) => {
     const tit = tipo === 'cel' ? '<i class="ic ic-celular"></i> Celular' : '<i class="ic ic-compu"></i> Computador';
     if(!lista.length) return `<div class="dt-fila"><div class="dt-info"><span class="lbl">${tit}</span><small class="dt-libre">Libre · nadie lo ha usado</small></div></div>`;
-    return lista.map(x => `<div class="dt-fila"><div class="dt-info"><span class="lbl">${tit} · ${esc(x.e || 'Aparato')}</span><small>primera vez ${fechaHoraCambio(x.p)} · último uso ${fechaHoraCambio(x.t)}</small></div><div class="dt-btns"><button type="button" class="btn small" data-disp-sec="1" aria-expanded="false">Ver entradas</button><button type="button" class="btn small" data-disp-lib="${esc(x.id)}" data-cuenta="${esc(cuenta)}" data-nombre="${esc((NOMBRE_TIPO_DISP[x.k] || 'aparato') + ' ' + (x.e || ''))}">Liberar</button></div></div><div class="dt-sec">${htmlSeccionesAparato(cuenta, x)}</div>`).join('');
+    return lista.map(x => `<div class="dt-fila"><div class="dt-info"><span class="lbl">${tit} · ${esc(x.e || 'Aparato')}</span></div><div class="dt-btns"><button type="button" class="btn small" data-disp-sec="1" aria-expanded="false">Ver detalles</button><button type="button" class="btn small" data-disp-lib="${esc(x.id)}" data-cuenta="${esc(cuenta)}" data-nombre="${esc((NOMBRE_TIPO_DISP[x.k] || 'aparato') + ' ' + (x.e || ''))}">Liberar</button></div></div>${htmlResumenAparato(cuenta, x)}<div class="dt-sec">${htmlSeccionesAparato(cuenta, x)}</div>`).join('');
   };
   box.innerHTML = htmlAvisoSecciones() + '<div class="dt-tit">Aparatos por cuenta</div>' + nombres.map(c => {
     const l = por[c] || [];
