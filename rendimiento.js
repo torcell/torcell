@@ -64,7 +64,20 @@ function rdFilasTrab(p, A, quit, extra, mxd, avQ, avE, tipQ, tipE){
   return fila('Ceramistas actuales', paso('data-' + p + 'q="1"', 'data-' + p + 'q="-1"', A - quit, A - quit <= 1, quit <= 0, 'Ceramistas que siguen', tipQ) + '<span class="py-aviso">' + avQ + '</span>')
     + fila('Agregar trabajador', paso('data-' + p + 'x="-1"', 'data-' + p + 'x="1"', extra, extra <= 0, extra >= 12, 'Ceramistas que se suman', tipE) + rdMxdHtml('data-' + p + 'mxd', mxd, extra > 0) + '<span class="py-aviso">' + avE + '</span>');
 }
-const r2E = {off: rdOffInicio(), ritmo: 0, solo: false, extra: 0, quit: 0, mxd: RD_MXD};   // ritmo 0 = toda la obra; extra = trabajadores que se suman o restan al equipo   // solo: piso y muro baño, pisos 2 al 22
+const r2E = {off: rdOffInicio(), per: 'sem', ritmo: 0, solo: false, extra: 0, quit: 0, mxd: RD_MXD};   // ritmo 0 = toda la obra; extra = trabajadores que se suman o restan al equipo   // solo: piso y muro baño, pisos 2 al 22
+// ===== @@rend-periodos: suma los m² terminados por bloques de calendario de n meses (2 = ene-feb, mar-abr...; 4 = ene-abr, may-ago, sep-dic) =====
+const RD_MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+function rdPeriodos(dm, n, hoy){
+  const dias = Object.keys(dm).sort(); if(!dias.length) return [];
+  const blq = d => Math.floor((Number(d.substring(0, 4)) * 12 + Number(d.substring(5, 7)) - 1) / n);
+  const b0 = blq(dias[0]), bH = blq(hoy), out = [];
+  for(let b = b0; b <= bH; b++){
+    const i0 = b * n, i1 = i0 + n - 1, a0 = Math.floor(i0 / 12), a1 = Math.floor(i1 / 12);
+    out.push({m: 0, cur: b === bH, etq: RD_MESES[i0 % 12] + (a0 !== a1 ? ' ' + a0 : '') + ' – ' + RD_MESES[i1 % 12] + ' ' + a1});
+  }
+  dias.forEach(d => { out[blq(d) - b0].m += dm[d]; });
+  return out;
+}
 function renderRendimiento2(raiz, datos, esc){
   datos = rdSoloHabiles(datos);   // @@ritmo-lunes-viernes
   const fmt = n => (Math.round(n * 10) / 10).toLocaleString('es-CL');
@@ -76,7 +89,7 @@ function renderRendimiento2(raiz, datos, esc){
   const box = raiz.closest('.ovDin > div') || raiz.parentElement;
   const f1 = x => x.toFixed(1);
   function pintar(){
-    const E = r2E, sem = {}, pt = {}, areas = [];
+    const E = r2E, sem = {}, pt = {}, dm = {}, areas = [];
     let K = 0, hecho = 0, sinF = 0;
     // ===== el avance sale de cada partida: m² y día en que se marcó terminada =====
     (datos.cer || []).forEach(c => {
@@ -86,7 +99,7 @@ function renderRendimiento2(raiz, datos, esc){
       K += m; if(!c.hecho) return; hecho += m;
       const d = c.dia || '';
       if(!/^\d{4}-\d{2}-\d{2}$/.test(d) || d > hoy){ sinF += m; return; }
-      const l = rdLunes(d); sem[l] = (sem[l] || 0) + m;
+      const l = rdLunes(d); sem[l] = (sem[l] || 0) + m; dm[d] = (dm[d] || 0) + m;
       if(c.w){ const o = pt[l] || (pt[l] = {}); o[c.w] = (o[c.w] || 0) + m; }
     });
     const orden = ['Piso', 'Muro Baños', 'Muro Cocina', 'Muro', 'Pasillos'];
@@ -158,16 +171,26 @@ function renderRendimiento2(raiz, datos, esc){
       return '<div class="py-sr r2-sr ' + w.est + '" title="' + esc(t).replace(/\n/g, '&#10;') + '"><span class="py-s1">S' + w.n + ' · ' + esc(fF(w.l).substring(0, 5) + ' – ' + fF(w.fin).substring(0, 5)) + '</span><b class="py-s2">' + fmt(w.m) + ' m²</b><span class="py-s3 ' + d.c + '">' + d.t + '</span><span class="py-s4">' + rdTagFreno(w.est) + '</span></div>';
     };
     const filas = S.filter((w, k) => k >= fi).slice().reverse().map(fila), frenos = S.filter(w => w.est === 'freno' || w.est === 'parada');
-    h += '<div class="rd-tit">Rendimiento semanal · Cerámica</div><div class="py-sub" title="Parada: semana sin m². Freno: menos del 60 % de una semana normal.">' + (med ? 'Semana normal: ' + fmt(med) + ' m² · ' : '') + (frenos.length ? 'con freno o parada: <b>' + frenos.map(w => 'S' + w.n).join(', ') + '</b>' : 'sin frenos ni paradas') + '</div>'
+    const tablaSem = '<div class="py-sub" title="Parada: semana sin m². Freno: menos del 60 % de una semana normal.">' + (med ? 'Semana normal: ' + fmt(med) + ' m² · ' : '') + (frenos.length ? 'con freno o parada: <b>' + frenos.map(w => 'S' + w.n).join(', ') + '</b>' : 'sin frenos ni paradas') + '</div>'
       + '<div class="py-sems"><div class="py-sr r2-sr py-sh"><span class="py-s1">Semana</span><span class="py-s2">m²</span><span class="py-s3">Contra la anterior</span><span class="py-s4">' + (frenos.length ? 'Estado' : '') + '</span></div>' + filas.slice(0, 8).join('') + '</div>'
-      + (filas.length > 8 ? '<details class="py-mas"><summary>Ver semanas anteriores (' + (filas.length - 8) + ')</summary><div class="py-sems">' + filas.slice(8).join('') + '</div></details>' : '')
+      + (filas.length > 8 ? '<details class="py-mas"><summary>Ver semanas anteriores (' + (filas.length - 8) + ')</summary><div class="py-sems">' + filas.slice(8).join('') + '</div></details>' : '');
+    const selPer = '<div class="py-tabs" role="group" aria-label="Agrupar los m² terminados">' + [['sem', 'Por semana'], ['2', 'Cada 2 meses'], ['4', 'Cada 4 meses']].map(t => '<button type="button" class="py-tab r2-tab' + (E.per === t[0] ? ' on' : '') + '" data-r2p="' + t[0] + '" aria-pressed="' + (E.per === t[0]) + '">' + t[1] + '</button>').join('') + '</div>';
+    let tablaPer = '';
+    if(E.per !== 'sem'){
+      const P = rdPeriodos(dm, Number(E.per), hoy).reverse(), tot = P.reduce((a, x) => a + x.m, 0);
+      tablaPer = '<div class="py-sub">Suma de los m² terminados en cada período, según el día en que se marcó terminada la partida.</div>'
+        + '<div class="py-sems"><div class="py-sr r2-sr py-sh"><span class="py-s1">Período</span><span class="py-s2">m²</span><span class="py-s3"></span><span class="py-s4"></span></div>'
+        + P.map(x => '<div class="py-sr r2-sr"><span class="py-s1">' + esc(x.etq) + '</span><b class="py-s2">' + fmt(x.m) + ' m²</b><span class="py-s3">' + (x.cur ? 'en curso' : '') + '</span><span class="py-s4"></span></div>').join('')
+        + '<div class="py-sr r2-sr"><span class="py-s1"><b>Total</b></span><b class="py-s2">' + fmt(tot) + ' m²</b><span class="py-s3"></span><span class="py-s4"></span></div></div>';
+    }
+    h += '<div class="rd-tit">Rendimiento semanal · Cerámica</div>' + selPer + (E.per === 'sem' ? tablaSem : tablaPer)
       + '<details class="rd-nota"><summary>Cómo se calcula</summary>Cada partida cuenta entera en la semana (lunes a domingo) en que se marcó terminada, aunque haya sido sábado o domingo. El ritmo es el promedio de m² por semana de las semanas completas elegidas; la semana en curso no entra. El término estimado sale de dividir lo que falta por ese ritmo, contando 5 días hábiles por semana (lunes a viernes), así que la fecha nunca cae en sábado ni domingo. La obra empieza a contar el 29/05/2026 y la fecha oficial es el 01/01/2027. No se usa la asistencia.</details>';
     pon(h);
     // en celular el gráfico es más ancho que la pantalla: se deja mirando el día de hoy y no el principio
     const gw = raiz.querySelector('.py-gw'); if(gw) gw.scrollLeft = Math.max(0, X(xHoy) / Wd * gw.scrollWidth - gw.clientWidth * 0.7);
   }
   raiz.onchange = e => { const m = e.target.closest('input[data-r2mxd]'); if(m){ r2E.mxd = rdMxdLeer(m, r2E.mxd); pintar(); return; } const a = e.target.closest('input[data-r2a]'); if(a){ r2E.off[a.getAttribute('data-r2a')] = !a.checked; pintar(); } };
-  raiz.onclick = e => { const bp = e.target.closest('.py-b'); if(bp){ if(bp.hasAttribute('data-r2q')) r2E.quit = Math.max(0, r2E.quit + Number(bp.getAttribute('data-r2q'))); else r2E.extra = Math.max(0, Math.min(12, r2E.extra + Number(bp.getAttribute('data-r2x')))); pintar(); return; } const t = e.target.closest('.r2-tab'); if(!t) return; if(t.hasAttribute('data-r2s')) r2E.solo = !r2E.solo; else r2E.ritmo = Number(t.getAttribute('data-r2r')); pintar(); };
+  raiz.onclick = e => { const bp = e.target.closest('.py-b'); if(bp){ if(bp.hasAttribute('data-r2q')) r2E.quit = Math.max(0, r2E.quit + Number(bp.getAttribute('data-r2q'))); else r2E.extra = Math.max(0, Math.min(12, r2E.extra + Number(bp.getAttribute('data-r2x')))); pintar(); return; } const t = e.target.closest('.r2-tab'); if(!t) return; if(t.hasAttribute('data-r2s')) r2E.solo = !r2E.solo; else if(t.hasAttribute('data-r2p')) r2E.per = t.getAttribute('data-r2p'); else r2E.ritmo = Number(t.getAttribute('data-r2r')); pintar(); };
   pintar();
 }
 // ===== datos de ejemplo para las pruebas sin servidor =====
