@@ -130,6 +130,7 @@ header #salir{order:99;}
 
 <script>try{if(sessionStorage.getItem('cargaEntrando')==='1')document.getElementById('cgV3').className='cg3 cgquieta';}catch(e){}</script>
 <script src="carga.js?v=11"></script>
+<script src="comun.js?v=2"></script><!-- @@comun -->
 <script src="torre.js?v=1"></script><!-- @@torre-comun -->
 <script src="flujo.js?v=6"></script><!-- @@flujo-comun -->
 <script>if(!window.CargaPagina){var o=document.getElementById('cargaGlobal');if(o)o.style.display='none';window.CargaPagina={el:null,cortar:function(){},espera:function(){},hecho:function(){},mensaje:function(){},fin:function(){return Promise.resolve();},error:function(d){if(d)location.replace(d);return Promise.resolve();},salir:function(d){if(d)location.replace(d);return Promise.resolve();}};window.salirConError=function(d){if(d)location.replace(d);};}</script>
@@ -172,11 +173,7 @@ document.getElementById('irMenuA').addEventListener('click', function(e){ e.prev
     else trabajo.then(() => location.replace('index.html?s=1'));
   });
 
-  // ===== etiqueta "Nuevo": dura 7 días desde la fecha (data-desde) =====
-  document.querySelectorAll('.tnuevo[data-desde]').forEach(e => {
-    const f = String(e.dataset.desde).split('-').map(Number);
-    if(!f[0] || Date.now() >= new Date(f[0], (f[1] || 1) - 1, (f[2] || 1) + 7).getTime()) e.remove();
-  });
+  limpiarNuevos();   // @@nuevo-etiqueta (comun.js)
 
   // ===== anillos y filas =====
   const pct = (h, t) => t ? Math.round(h * 100 / t) : 0;
