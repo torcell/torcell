@@ -237,13 +237,20 @@ header .brand-logo{border-right:1px solid rgba(255,255,255,.35);}
 header .brand-logo.lt{display:none;}
 :root[data-tema="claro"] header .brand-logo.lt{display:block;}
 :root[data-tema="claro"] header .brand-logo.dk{display:none;}
-header::after{content:"";order:5;flex-basis:100%;height:0;}
-header #temaComun,header #guardarBtn{order:10;}
-header #irMenuA{order:98;margin-left:auto !important;}
+/* @@encabezado-oficina: los botones van en la misma fila del logo, a la derecha */
+header #guardarBtn{order:10;}
+header #temaComun{order:97;margin-left:auto !important;}
+header #irMenuA{order:98;}
 header #salir{order:99;}
+header .hq b{font-weight:700;}
 :root[data-tema="claro"] header .btn,:root[data-tema="oscuro"] header .btn,:root[data-tema="obra"] header .btn{background:var(--panel);color:var(--text);border:1px solid var(--c-strong);font-weight:600;}
 :root[data-tema="claro"] header .btn:hover,:root[data-tema="oscuro"] header .btn:hover,:root[data-tema="obra"] header .btn:hover{background:var(--c-soft);border-color:var(--c-accent);}
 :root[data-tema="claro"] header p,:root[data-tema="oscuro"] header p,:root[data-tema="obra"] header p{color:var(--sub);opacity:1;}
+@media (max-width:900px){   /* sin espacio para todo en la fila del logo: los botones bajan a su propia fila */
+  header::after{content:"";order:5;flex-basis:100%;height:0;}
+  header #temaComun{margin-left:0 !important;}
+  header #irMenuA{margin-left:auto !important;}
+}
 @media (max-width:520px){header #irMenuA{margin-left:0 !important;}}
 </style>
 </head>
@@ -256,7 +263,7 @@ header #salir{order:99;}
 <script src="rendimiento.js?v=15"></script><!-- @@rendimiento-comun -->
 <script>if(!window.CargaPagina){var o=document.getElementById('cargaGlobal');if(o)o.style.display='none';window.CargaPagina={el:null,cortar:function(){},espera:function(){},hecho:function(){},mensaje:function(){},fin:function(){return Promise.resolve();},error:function(d){if(d)location.replace(d);return Promise.resolve();},salir:function(d){if(d)location.replace(d);return Promise.resolve();}};window.salirConError=function(d){if(d)location.replace(d);};}</script>
 <header>
-  <img class="brand-logo lt" alt="Constructora Cerro Apoquindo" src="img/logo-claro.png?v=1"><img class="brand-logo dk" alt="Constructora Cerro Apoquindo" src="img/logo-oscuro.png?v=1"><div class="t"><h1><i class="ic ic-escuadra"></i> Oficina Técnica</h1><p>Obra Bellavista · La Florida · <span id="quien">Edwin Carroz · Encargado de Oficina Técnica</span></p></div>
+  <img class="brand-logo lt" alt="Constructora Cerro Apoquindo" src="img/logo-claro.png?v=1"><img class="brand-logo dk" alt="Constructora Cerro Apoquindo" src="img/logo-oscuro.png?v=1"><div class="t"><h1><i class="ic ic-escuadra"></i> Oficina Técnica</h1><p>Obra Bellavista · La Florida</p><p class="hq">Conectado como: <b id="quien"></b> · Encargado de sección: <b>Edwin Carroz</b></p></div>
   
   <button class="cs-btn" id="irMenuA" type="button"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg><span>Cambiar de sección</span></button>
   <button class="btn" id="temaComun" type="button">Tema</button>
@@ -289,7 +296,7 @@ document.getElementById('irMenuA').addEventListener('click', function(e){ e.prev
     if(j && j.error === 'sin_sesion'){ try{ localStorage.removeItem(K); localStorage.removeItem(N); sessionStorage.setItem('progresoObraAvisoGate', 'Tu sesión venció. Ingresa tu PIN de nuevo.'); }catch(e){} salirConError('index.html?s=1','caduco'); }
     else if(j && j.ok && j.secciones && j.secciones.indexOf('oficina') === -1){ try{ sessionStorage.setItem('progresoObraAvisoGate', 'No tienes acceso a esa sección. Elige una de las disponibles.'); }catch(e){} salirConError('index.html?menu=1','permiso'); }
   }).catch(() => {}); }catch(e){}
-  if(nom) document.getElementById('quien').textContent = nom + ' · ' + "Oficina Técnica";
+  document.getElementById('quien').textContent = nom || 'sin nombre';
   document.getElementById('salir').addEventListener('click', () => {
     let trabajo = Promise.resolve();
     try{ trabajo = Promise.race([fetch(URL_DB, {method:'POST', keepalive:true, headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({action:'logout', token: tok})}).catch(() => {}), new Promise(r => setTimeout(r, 2500))]); }catch(e){}
