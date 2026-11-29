@@ -38,6 +38,9 @@ function rdSoloHabiles(d){
   });
 }
 function rdHoy(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+// ===== @@tag-solo-freno: el tag del estado de la semana solo sale si hubo freno o parada; normal y en curso van sin tag =====
+const RD_TAG_FRENO = {parada: 'Parada', freno: 'Freno'};
+const rdTagFreno = est => RD_TAG_FRENO[est] ? '<i class="py-e ' + est + '">' + RD_TAG_FRENO[est] + '</i>' : '';
 /* ===== Rendimiento 2 · proyección de cerámica por semana y rendimiento semanal (sin asistencia) ===== */
 // @@rend2-semanal
 // @@proy-ultima-semana: en Rendimiento 2 el ritmo 1 = la última semana completa
@@ -147,17 +150,16 @@ function renderRendimiento2(raiz, datos, esc){
     s += '<line x1="' + f1(X(xHoy)) + '" x2="' + f1(X(xHoy)) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="var(--sub)" stroke-dasharray="3 3"/><text x="' + f1(X(xHoy) - 4) + '" y="' + (H - B - 5) + '" font-size="10" text-anchor="end" fill="var(--sub)">hoy</text></svg></div>';
     h += s + '<div class="py-ley">' + leyLinea('var(--accent)', '', 'Real, al cierre de cada semana') + (base > 0 && xF > xPl ? leyLinea('var(--accent)', '2 4', 'Sin fecha por semana') : '') + (rit > 0 ? leyLinea('var(--warn,#d99a00)', '6 3', 'Proyección') : '') + leyLinea('var(--ok,#43a047)', '8 3', 'Plan oficial') + '</div>';
     // ===== rendimiento semanal =====
-    const EST = {curso: 'En curso', parada: 'Parada', freno: 'Freno', normal: 'Normal'};
     const dfs = (a, b) => { if(!(b > 0)) return {c: 'eq', t: '—'}; const p = Math.round((a - b) / b * 100); return p === 0 ? {c: 'eq', t: 'igual'} : p > 0 ? {c: 'up', t: '+' + p + ' %'} : {c: 'down', t: '−' + Math.abs(p) + ' %'}; };
     const fila = w => {
       const d = w.cur || !w.ant || w.ant.l < claves[0] ? {c: 'eq', t: '—'} : dfs(w.m, w.ant.m);
       const gente = Object.keys(pt[w.l] || {}).sort((a, b) => pt[w.l][b] - pt[w.l][a]).map(n => corto(n) + ': ' + fmt(pt[w.l][n]) + ' m²');
       const t = 'Semana ' + w.n + ' · ' + fF(w.l) + ' al ' + fF(w.fin) + '\n' + fmt(w.m) + ' m² del equipo' + (w.cur ? ' (semana en curso)' : '') + (gente.length ? '\n' + gente.join('\n') : '');
-      return '<div class="py-sr r2-sr ' + w.est + '" title="' + esc(t).replace(/\n/g, '&#10;') + '"><span class="py-s1">S' + w.n + ' · ' + esc(fF(w.l).substring(0, 5) + ' – ' + fF(w.fin).substring(0, 5)) + '</span><b class="py-s2">' + fmt(w.m) + ' m²</b><span class="py-s3 ' + d.c + '">' + d.t + '</span><span class="py-s4"><i class="py-e ' + w.est + '">' + EST[w.est] + '</i></span></div>';
+      return '<div class="py-sr r2-sr ' + w.est + '" title="' + esc(t).replace(/\n/g, '&#10;') + '"><span class="py-s1">S' + w.n + ' · ' + esc(fF(w.l).substring(0, 5) + ' – ' + fF(w.fin).substring(0, 5)) + '</span><b class="py-s2">' + fmt(w.m) + ' m²</b><span class="py-s3 ' + d.c + '">' + d.t + '</span><span class="py-s4">' + rdTagFreno(w.est) + '</span></div>';
     };
     const filas = S.filter((w, k) => k >= fi).slice().reverse().map(fila), frenos = S.filter(w => w.est === 'freno' || w.est === 'parada');
     h += '<div class="rd-tit">Rendimiento semanal · Cerámica</div><div class="py-sub" title="Parada: semana sin m². Freno: menos del 60 % de una semana normal.">' + (med ? 'Semana normal: ' + fmt(med) + ' m² · ' : '') + (frenos.length ? 'con freno o parada: <b>' + frenos.map(w => 'S' + w.n).join(', ') + '</b>' : 'sin frenos ni paradas') + '</div>'
-      + '<div class="py-sems"><div class="py-sr r2-sr py-sh"><span class="py-s1">Semana</span><span class="py-s2">m²</span><span class="py-s3">Contra la anterior</span><span class="py-s4">Estado</span></div>' + filas.slice(0, 8).join('') + '</div>'
+      + '<div class="py-sems"><div class="py-sr r2-sr py-sh"><span class="py-s1">Semana</span><span class="py-s2">m²</span><span class="py-s3">Contra la anterior</span><span class="py-s4">' + (frenos.length ? 'Estado' : '') + '</span></div>' + filas.slice(0, 8).join('') + '</div>'
       + (filas.length > 8 ? '<details class="py-mas"><summary>Ver semanas anteriores (' + (filas.length - 8) + ')</summary><div class="py-sems">' + filas.slice(8).join('') + '</div></details>' : '')
       + '<details class="rd-nota"><summary>Cómo se calcula</summary>Cada partida cuenta entera en la semana (lunes a domingo) en que se marcó terminada, aunque haya sido sábado o domingo. El ritmo es el promedio de m² por semana de las semanas completas elegidas; la semana en curso no entra. El término estimado sale de dividir lo que falta por ese ritmo, contando 5 días hábiles por semana (lunes a viernes), así que la fecha nunca cae en sábado ni domingo. La obra empieza a contar el 29/05/2026 y la fecha oficial es el 01/01/2027. No se usa la asistencia.</details>';
     pon(h);
@@ -419,16 +421,15 @@ function renderRendimiento(raiz, datos, esc, opc){
     g = {Wd, L, R, x0, x1, X, Y}; proyF = E.proy && estI != null ? i => Math.min(P.K, lleva + v * (i - hasta)) : null; planF = E.plan ? i => Math.min(P.K, P.K * i / Math.max(1, finI)) : null;
     }
     // ===== semanas =====
-    const EST = {curso: 'En curso', parada: 'Parada', freno: 'Freno', normal: 'Normal'};
     const fila = w => {
       const d = !w.ant || w.ant.parcial ? {c: 'eq', t: '—'} : w.cur ? pyDif(w.n ? w.m / w.n : 0, w.ant.n ? w.ant.m / w.ant.n : 0) : pyDif(w.m, w.ant.m);
       const t = '<b>Semana ' + w.inf.n + ' · ' + pyFd(w.l) + ' al ' + pyFd(w.fin) + '</b>Equipo: ' + fmt(w.m) + ' m² en ' + w.n + (w.n === 1 ? ' día' : ' días') + (w.parcial ? ' (el registro por día empieza esta semana)' : '') + (w.cur ? ' (en curso; se compara por día)' : '')
         + (w.det.length ? '<br>' + w.det.map(x => esc(x.n) + ': ' + fmt(x.m2) + ' m² · ' + x.dias + (x.dias === 1 ? ' día' : ' días')).join('<br>') : '');
-      return '<div class="py-sr r2-sr ' + w.est + '"' + tip(t) + '><span class="py-s1">S' + w.inf.n + ' · ' + esc(w.inf.rango) + '</span><b class="py-s2">' + fmt(w.m) + ' m²</b><span class="py-s3 ' + d.c + '">' + d.t + '</span><span class="py-s4"><i class="py-e ' + w.est + '">' + EST[w.est] + '</i></span></div>';
+      return '<div class="py-sr r2-sr ' + w.est + '"' + tip(t) + '><span class="py-s1">S' + w.inf.n + ' · ' + esc(w.inf.rango) + '</span><b class="py-s2">' + fmt(w.m) + ' m²</b><span class="py-s3 ' + d.c + '">' + d.t + '</span><span class="py-s4">' + rdTagFreno(w.est) + '</span></div>';
     };
     const filas = Q.S.slice().reverse().map(fila), frenos = Q.S.filter(w => w.est === 'freno' || w.est === 'parada');
     h += '<div class="py-sub"' + tip('<b>Cómo se marca</b>Parada: semana sin m².<br>Freno: menos del 60 % de una semana normal (mediana: ' + fmt(Q.med) + ' m²).') + '>Semanas · ' + (frenos.length ? 'con freno o parada: <b>' + frenos.map(w => 'S' + w.inf.n).join(', ') + '</b>' : 'sin frenos ni paradas') + '</div>'
-      + '<div class="py-sems"><div class="py-sr r2-sr py-sh"><span class="py-s1">Semana</span><span class="py-s2">m²</span><span class="py-s3">Contra la anterior</span><span class="py-s4">Estado</span></div>' + filas.slice(0, 8).join('') + '</div>'
+      + '<div class="py-sems"><div class="py-sr r2-sr py-sh"><span class="py-s1">Semana</span><span class="py-s2">m²</span><span class="py-s3">Contra la anterior</span><span class="py-s4">' + (frenos.length ? 'Estado' : '') + '</span></div>' + filas.slice(0, 8).join('') + '</div>'
       + (filas.length > 8 ? '<details class="py-mas"><summary>Ver semanas anteriores (' + (filas.length - 8) + ')</summary><div class="py-sems">' + filas.slice(8).join('') + '</div></details>' : '');
     pyM = {P, Q, hasta, tips, g, proy: proyF, plan: planF, fan};
     return h;
