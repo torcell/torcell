@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><title>Generador de documentos · v7-html.38</title>
+<html lang="es"><head><meta charset="utf-8"><title>Generador de documentos · v7-html.39</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* @@corredera-reservada: lugar de la barra siempre reservado, invisible si no hace falta (misma regla que carga.css) */
 html{overflow-y:scroll;scrollbar-gutter:stable}
 html::-webkit-scrollbar{width:10px}html::-webkit-scrollbar-track{background:transparent}html::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--texto,#444) 34%,transparent)}
-/* ===== Generador de documentos · v7-html.38 · 2026-11-11 ===== */
+/* ===== Generador de documentos · v7-html.39 · 2026-11-11 ===== */
 /* ===== colores ===== */
 :root{--fondo:#0d1b24;--caja:#16262f;--campo:#112029;--linea:#3b5666;--texto:#f2f6f8;--suave:#9fb3bd;--ac:#6ec6e8;--ac2:#1f5a78;--err:#e8707f}
 [data-c=dorado]{--ac:#e0b45a;--ac2:#6b5320}[data-c=esmeralda]{--ac:#5fd3a0;--ac2:#1f6a4c}
@@ -174,7 +174,7 @@ body{padding:0}
  <nav>
   <a class="on" data-v="nuevo">Nuevo trabajador</a><a data-v="anexos">Anexos</a><a data-v="obra">Empresas y obras</a><a data-v="hist">Trabajadores</a><a data-v="fini">Finiquitos</a>
   <hr><a data-v="emp">Empresa</a><a data-v="apa">Apariencia</a>
-  <span class="ver">Versión v7-html.38</span><span id="nuevoMov" style="display:block;margin:6px 22px 0;width:max-content;background:var(--ac);color:var(--fondo);font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px">Nuevo: descarga por separado</span>
+  <span class="ver">Versión v7-html.39</span><span id="nuevoMov" style="display:block;margin:6px 22px 0;width:max-content;background:var(--ac);color:var(--fondo);font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px">Nuevo: descarga por separado</span>
  </nav>
  <div class="cuerpo">
   <!-- ===== nuevo trabajador ===== -->
@@ -208,6 +208,7 @@ body{padding:0}
    <div class="sec">DESCARGAR POR SEPARADO</div><div class="g"><div class="full acciones" style="grid-template-columns:1fr 1fr 1fr">
     <button type="button" class="btn" data-pdf="contrato">CONTRATO</button><button type="button" class="btn" data-pdf="epp">ENTREGA DE EPP</button><button type="button" class="btn" data-pdf="reglamento">REGLAMENTO INTERNO</button>
     <button type="button" class="btn" data-pdf="derecho">DERECHO A SABER</button><button type="button" class="btn" data-pdf="irl">IRL</button><button type="button" class="btn" data-pdf="ficha">FICHA CONTADORA</button>
+    <div style="grid-column:1/-1;display:flex;align-items:center;gap:12px"><label style="margin:0;white-space:nowrap">Color de la ficha</label><select id="fichaColor" style="flex:1"><option value="azul">Azul</option><option value="naranjo">Naranjo</option><option value="verde">Verde</option></select></div>
     <button type="button" class="btn ok" data-pdf="zip" style="grid-column:1/-1">ZIP CON TODO</button></div></div>
    <div class="sec">DESTINO</div><div class="g"><input id="carpeta" type="hidden"><div class="full hint" id="hintDest">Los PDF se bajan en un ZIP con la carpeta del trabajador (si eliges un solo documento, baja el PDF solo).</div>
    <div class="full"><label class="chk"><input type="checkbox" id="sepPdf"><span>Separar en un PDF por documento <span id="nuevoPdf" style="background:var(--ac);color:var(--fondo);font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;margin-left:6px">Nuevo</span></span></label><div class="hint" style="margin:0">Sin marcar sale un solo PDF con todos los documentos (el contrato va dos veces).</div></div>
@@ -312,7 +313,7 @@ body{padding:0}
  <div class="pie"><button type="button" class="btn ok" id="vOk" style="height:42px"></button><button type="button" class="btn" id="vNo">Cancelar</button></div>
 </div></div>
 <script>
-/* ===== generador.js · v7-html.38 · 2026-11-11 ===== */
+/* ===== generador.js · v7-html.39 · 2026-11-11 ===== */
 (function (root) {
 "use strict";
 var A = null;                       // fuentes, firma, derecho e irl (base64)
@@ -546,7 +547,7 @@ function construirDatos(form, cfg) {
   if (d.rol === "FRAGUADOR") d.tarea = cfg.tarea_fraguador || "INSTALACION DE FRAGUE";   // la de la obra es la del ceramista
   d.nombre_completo = (form.nombre_completo || form.nombre).trim().toUpperCase();
   d.afp = (form.afp || "").trim(); d.salud = (form.salud || "").trim(); d.salud_grupo = (form.salud_grupo || "").trim();
-  d.telefono = (form.telefono || "").trim(); d.correo_trab = correo; d.nac_corta = form.fecha_nacimiento;
+  d.telefono = (form.telefono || "").trim(); d.correo_trab = correo; d.ficha_color = form.ficha_color || "azul"; d.nac_corta = form.fecha_nacimiento;
   return d;
 }
 function construirDatosAnexo(form, cfg) {
@@ -832,16 +833,19 @@ function fnacEdad(t) {                                           // dd/mm/aaaa (
   if (h.getMonth() + 1 < f.m || (h.getMonth() + 1 === f.m && h.getDate() < f.d)) e--;
   return p2(f.d) + "/" + p2(f.m) + "/" + f.y + " (" + e + " años)";
 }
+var FICHA_COLOR = { azul: ["0.122 0.435 0.698", "0.102 0.353 0.573"], naranjo: ["0.91 0.451 0.047", "0.722 0.353 0.024"], verde: ["0.18 0.545 0.341", "0.137 0.42 0.263"] };
 function generarFicha(d, cfg, raw) {
   hoja(cfg);
+  var col = FICHA_COLOR[d.ficha_color] || FICHA_COLOR.azul;
   var pdf = new Pdf({ title: "Ficha de nuevo trabajador - " + d.nombre_completo, author: cfg.empleador_nombre || "" });
   pdf.ops.push("1 0 0 1 " + n((PW - 612) / 2) + " 0 cm");
   var R = "sans", B = "sansB", izq = 54, der = 558, y = 54;
   function gris(g) { return n(g) + " g "; }
-  function caja(x0, top, x1, bot, g) { pdf.op(gris(g) + n(x0) + " " + n(PH - bot) + " " + n(x1 - x0) + " " + n(bot - top) + " re f"); }
-  function fina(y0) { pdf.op("q 0.5 w 0.8 G " + n(izq) + " " + n(PH - y0) + " m " + n(der) + " " + n(PH - y0) + " l S Q"); }
-  function tx(fk, tam, x, top, t, g) { if (g !== undefined) pdf.op(gris(g)); pdf.texto(fk, tam, x, PH - top - 0.78 * tam, t); if (g !== undefined) pdf.op("0 g "); }
-  caja(izq, y, der, y + 58, 0.12);
+  function rgb(c) { return c + " rg "; }
+  function caja(x0, top, x1, bot, g) { pdf.op((typeof g === "string" ? rgb(g) : gris(g)) + n(x0) + " " + n(PH - bot) + " " + n(x1 - x0) + " " + n(bot - top) + " re f"); }
+  function fina(y0) { pdf.op("q 1 w " + col[0] + " RG " + n(izq) + " " + n(PH - y0) + " m " + n(der) + " " + n(PH - y0) + " l S Q"); }
+  function tx(fk, tam, x, top, t, g) { if (g !== undefined) pdf.op(typeof g === "string" ? rgb(g) : gris(g)); pdf.texto(fk, tam, x, PH - top - 0.78 * tam, t); if (g !== undefined) pdf.op("0 g "); }
+  caja(izq, y, der, y + 58, col[0]);
   pdf.op("1 g ");
   pdf.texto(B, 17, izq + 16, PH - (y + 27), "FICHA DE NUEVO TRABAJADOR");
   pdf.texto(R, 9.5, izq + 16, PH - (y + 45), "Datos para ingreso a remuneraciones y previsión");
@@ -850,7 +854,7 @@ function generarFicha(d, cfg, raw) {
   pdf.op("0 g ");
   y += 80;
   function bloque(tit, filas) {
-    tx(B, 10.5, izq, y, tit.toUpperCase()); y += 17; fina(y); y += 8;
+    tx(B, 10.5, izq, y, tit.toUpperCase(), col[1]); y += 17; fina(y); y += 8;
     filas.forEach(function (f) {
       var vacio = !f[1], val = vacio ? "No informado" : f[1];
       tx(R, 9.5, izq, y + 1.5, f[0], 0.4);
@@ -1269,6 +1273,8 @@ $('bLimpiar').onclick=()=>{
   $('calle').value='';$('num').value='';$('comuna').value='';$('cUser').value='';
   document.querySelectorAll('#f .mal').forEach(x=>x.classList.remove('mal'));
   $('msg').style.color='var(--ac)';$('msg').textContent='Formulario limpio.'};
+try{$('fichaColor').value=localStorage.getItem('gen_ficha_color')||'azul'}catch(e){}
+$('fichaColor').onchange=()=>{try{localStorage.setItem('gen_ficha_color',$('fichaColor').value)}catch(e){}};   // @@ficha-color
 // ===== @@descarga-separada: cada documento baja solo (sin ZIP) o todos juntos en un ZIP =====
 function archivosTrab(d,claves){
   const cfg=cfgDe(d.obra),dat=datosGen(d,cfg),nom=seguro(dat.nombre),meta=t=>({title:t,author:EMPRESA.empleador_nombre}),lista=[];
@@ -1387,7 +1393,7 @@ const FGEN={contrato:Gen.generarContrato,epp:Gen.generarEpp,reglamento:Gen.gener
 function datosGen(d,cfg){
   return Gen.construirDatos({nombre:d.nombre,rut:d.rut,nacionalidad:d.nacionalidad,estado_civil:d.civil,fecha_nacimiento:d.nacimiento,
     domicilio:d.domicilio,correo:d.correo,rol:d.rol,sueldo_minimo:d.sueldo.replace(/\D/g,''),fecha_ingreso:d.ingreso,
-    nombre_completo:d.nombreCompleto,afp:d.afp,salud:d.salud,salud_grupo:d.saludGrupo,telefono:d.telefono},cfg)}
+    nombre_completo:d.nombreCompleto,afp:d.afp,salud:d.salud,salud_grupo:d.saludGrupo,telefono:d.telefono,ficha_color:$("fichaColor").value},cfg)}
 function armar(d,s){
   const salida=[];let carpeta;
   if(s.tipo==='anexo'){
