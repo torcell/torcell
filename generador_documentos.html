@@ -822,7 +822,7 @@ function generarDerecho(d, cfg, raw) {
   return raw ? pdf : pdf.salir();
 }
 
-// ===== ficha para la contadora (solo datos del trabajador, sin texto de contrato) =====
+// ===== @@ficha-contadora: solo los datos del trabajador =====
 function fnacEdad(t) {                                           // dd/mm/aaaa (NN años)
   var f = parsearFecha(t), h = new Date(), e = h.getFullYear() - f.y;
   if (h.getMonth() + 1 < f.m || (h.getMonth() + 1 === f.m && h.getDate() < f.d)) e--;
@@ -864,7 +864,7 @@ function generarFicha(d, cfg, raw) {
   bloque("Contratación", [["Cargo", d.rol], ["Obra", d.obra_empresa], ["Fecha de ingreso", d.fecha_ingreso_corta],
     ["Sueldo base", "$ " + d.sueldo_minimo]]);
   pdf.op("q 0.5 w 0.8 G " + n(izq) + " " + n(60) + " m " + n(der) + " " + n(60) + " l S Q");
-  pdf.texto(R, 8, izq, 46, "Documento interno. Contiene datos personales: úsalo solo para el trámite de ingreso.");
+  pdf.texto(R, 8, izq, 46, "Uso interno. Datos personales del trabajador.");
   return raw ? pdf : pdf.salir();
 }
 
@@ -1026,8 +1026,8 @@ const velo=$('velo');let accion='',datosForm=null,soloGuardar=false;
 function casillas(el,lista){el.innerHTML='';lista.forEach(([k,t])=>{const l=document.createElement('label');l.className='chk';
   l.innerHTML='<input type="checkbox" checked>';const sp=document.createElement('span');sp.textContent=t;l.appendChild(sp);l.firstChild.dataset.k=k;el.appendChild(l)})}
 function juntar(){const g=el=>[...el.querySelectorAll('input:checked')].map(i=>i.dataset.k);return{docs:g($('vDocs')),fijos:g($('vFijos'))}}
-// ===== nombre completo -> nombre del contrato =====
-// apellidos = las dos últimas palabras (junta partículas: DE, DE LA, DEL, SAN...)
+// ===== @@nombre-contrato: nombre completo -> nombre del contrato =====
+// apellidos = las 2 últimas palabras (junta DE, DE LA, DEL, SAN...)
 const PART=['DE','DEL','LA','LAS','LOS','SAN','SANTA','Y','VAN','VON','DA','DI','MC'];
 function partirNombre(t){
   const w=limpio(t).toUpperCase().split(' ').filter(Boolean),ap=[];
@@ -1123,6 +1123,7 @@ TRAB.forEach(t=>{if(t&&typeof t==='object'){t.ingreso=normFecha(t.ingreso);t.nac
 try{localStorage.setItem(CLAVE,JSON.stringify(TRAB))}catch(e){}
 function guardarTrab(){try{localStorage.setItem(CLAVE,JSON.stringify(TRAB))}catch(e){}
   if(typeof window.alGuardarTrabajadores==='function')window.alGuardarTrabajadores(TRAB)}
+// @@reemplazar-trabajador: reemp=true pisa al que tiene mismo RUT e ingreso
 function agregarTrab(t,reemp){
   const k=TRAB.findIndex(x=>x.rut===t.rut&&x.ingreso===t.ingreso);
   if(k>=0){if(!reemp)return false;t.id=TRAB[k].id;TRAB[k]=t;guardarTrab();pintarHist();return true}
@@ -1249,6 +1250,7 @@ $('bGuardar').onclick=()=>{
     $('rpTxt').textContent=(o?o.nombre:'Ese trabajador')+' ya está guardado con el RUT '+d.rut+' y la fecha de ingreso '+d.ingreso+'. ¿Reemplazar sus datos por los del formulario?';abrirV2('vRepet');return}
   m.style.color='var(--ac)';m.textContent='Guardado en Trabajadores.';
 };
+// @@datos-adicionales
 function alternaSalud(){const v=$('f').elements.salud.value;$('gSalud').style.display=v==='Fonasa'?'':'none';$('gIsapre').style.display=v==='Isapre'?'':'none'}
 $('f').elements.salud.onchange=alternaSalud;
 $('f').elements.nombre.oninput=e=>{e.target.value=e.target.value.replace(/[#,<>"'`\\{}]/g,'').toUpperCase();verNombre()};$('dosNom').onchange=verNombre;
@@ -1266,8 +1268,7 @@ $('bLimpiar').onclick=()=>{
 $('bFicha').onclick=()=>{
   desdeHist=false;accion='guardar';const d=leer();if(!d)return;
   const m=$('msg');
-  try{const cfg=cfgDe(d.obra),dat=Gen.construirDatos({nombre:d.nombre,rut:d.rut,nacionalidad:d.nacionalidad,estado_civil:d.civil,fecha_nacimiento:d.nacimiento,
-      domicilio:d.domicilio,correo:d.correo,rol:d.rol,sueldo_minimo:d.sueldo.replace(/\D/g,''),fecha_ingreso:d.ingreso,nombre_completo:d.nombreCompleto,afp:d.afp,salud:d.salud,salud_grupo:d.saludGrupo,telefono:d.telefono},cfg);
+  try{const cfg=cfgDe(d.obra),dat=datosGen(d,cfg);
     const pdf=Gen.generarFicha(dat,cfg,true),t='Ficha - '+dat.nombre_completo;
     bajar(new Blob([Gen.unir([pdf],{title:t,author:EMPRESA.empleador_nombre})],{type:'application/pdf'}),t+'.pdf');
     m.style.color='var(--ac)';m.textContent='Ficha para la contadora lista.'}
@@ -1368,6 +1369,11 @@ const seguro=t=>t.replace(/[\\/:*?"<>|]/g,'').trim();
 const ORDEN=['contrato','epp','reglamento','derecho'],ETQ={contrato:'Contrato de Trabajo',epp:'Entrega de EPP',reglamento:'Reglamento Interno',derecho:'Derecho a Saber'};
 const FGEN={contrato:Gen.generarContrato,epp:Gen.generarEpp,reglamento:Gen.generarReglamento,derecho:Gen.generarDerecho};
 // arma los pdf elegidos y el nombre de la carpeta
+// @@ficha-contadora: un solo lugar arma los datos para contrato, ficha y demás
+function datosGen(d,cfg){
+  return Gen.construirDatos({nombre:d.nombre,rut:d.rut,nacionalidad:d.nacionalidad,estado_civil:d.civil,fecha_nacimiento:d.nacimiento,
+    domicilio:d.domicilio,correo:d.correo,rol:d.rol,sueldo_minimo:d.sueldo.replace(/\D/g,''),fecha_ingreso:d.ingreso,
+    nombre_completo:d.nombreCompleto,afp:d.afp,salud:d.salud,salud_grupo:d.saludGrupo,telefono:d.telefono},cfg)}
 function armar(d,s){
   const salida=[];let carpeta;
   if(s.tipo==='anexo'){
@@ -1378,8 +1384,7 @@ function armar(d,s){
     salida.push({ruta:'Anexo cambio de lugar y jornada - '+nom+'.pdf',pdf:Gen.generarAnexo(da,cfg,true)});
   }else{
     const cfg=cfgDe(d.obra);
-    const dat=Gen.construirDatos({nombre:d.nombre,rut:d.rut,nacionalidad:d.nacionalidad,estado_civil:d.civil,fecha_nacimiento:d.nacimiento,
-      domicilio:d.domicilio,correo:d.correo,rol:d.rol,sueldo_minimo:d.sueldo.replace(/\D/g,''),fecha_ingreso:d.ingreso,nombre_completo:d.nombreCompleto,afp:d.afp,salud:d.salud,salud_grupo:d.saludGrupo,telefono:d.telefono},cfg);
+    const dat=datosGen(d,cfg);
     const nom=seguro(dat.nombre);carpeta=nom+' - '+dat.rut;
     ORDEN.forEach((k,i)=>{if(s.docs.includes(k))salida.push({ruta:(i+1)+' - '+ETQ[k]+' - '+nom+'.pdf',pdf:FGEN[k](dat,cfg,true),clave:k})});
     if(!$('sepPdf').checked){
