@@ -3252,7 +3252,7 @@ document.addEventListener('visibilitychange', () => {
   const COD = ['R1','R2','R3','RF'];
   const NOMCOD = {R1:'primera revisión', R2:'segunda revisión', R3:'tercera revisión', RF:'revisión final para venta'};
   // ===== ascensores: solo se ven en protocolos; no vienen del panel =====
-  const BASE_LAYOUT = LAYOUT.concat([{n:25, p:'Azotea', d:'Piso', cer:[['cer-azotea-piso','Piso',1]], fra:[]}, {n:-2, p:'Piso -2', d:'Pasillo', cer:[['cer-sub2-pasillo','Pasillos',1]], fra:[]}]);
+  const BASE_LAYOUT = LAYOUT.concat([{n:23, p:'Azotea', d:'Piso', cer:[['cer-azotea-piso','Piso',1]], fra:[]}, {n:-2, p:'Piso -2', d:'Pasillo', cer:[['cer-sub2-pasillo','Pasillos',1]], fra:[]}]);
   // dos ascensores en cada piso (del -2 a la azotea); solo se ven en la pestaña Ascensores
   const ASCEN = []; const _vistos = new Set();
   BASE_LAYOUT.forEach(d => { if(_vistos.has(d.p)) return; _vistos.add(d.p); [1, 2].forEach(i => ASCEN.push({n:d.n, p:d.p, d:'Ascensor ' + i, cer:[], fra:[]})); });
@@ -3659,4 +3659,4 @@ limpiarNuevos();
 </script>
 </body>
 </html>
-<!-- ==== VERSION: Calidad · v1.40.1 · 30-11-2026 ==== -->
+<!-- ==== VERSION: Calidad · v1.40.2 · 30-11-2026 ==== -->

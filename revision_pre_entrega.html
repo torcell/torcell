@@ -845,7 +845,7 @@ limpiarNuevos();
 const ENCARGADO = 'Ismael S.';   // el encargado real lo cambia el Admin en el Panel de Admin
 try{ document.getElementById('encargado').textContent = ENCARGADO; }catch(e){}
 // P-2 Pasillos y Azotea Piso: solo están puestos, no traen datos del Panel
-const EXTRAS = [{n:99, p:'Azotea', d:'Piso', cer:[['cer-azotea-piso','Piso',1]], fra:[]}, {n:-2, p:'Piso -2', d:'Pasillos', cer:[['cer-sub2-pasillo','Pasillos',1]], fra:[]}];
+const EXTRAS = [{n:23, p:'Azotea', d:'Piso', cer:[['cer-azotea-piso','Piso',1]], fra:[]}, {n:-2, p:'Piso -2', d:'Pasillos', cer:[['cer-sub2-pasillo','Pasillos',1]], fra:[]}];
 const $p = id => document.getElementById(id);
 const esc2 = s => String(s == null ? '' : s).replace(/[&<>"'`]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'}[c]));
 const DEPTOS = LAYOUT.filter(d => d.cer.length).concat(EXTRAS);
