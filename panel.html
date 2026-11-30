@@ -2126,7 +2126,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.73.247';
+const APP_VERSION = '0.73.248';
 const BACKEND_REQUERIDO = 57;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -3061,7 +3061,8 @@ function pintarDispositivosTodos(cuentas, todos){
   if(!box) return;
   if(!isAdmin){ box.innerHTML = ''; return; }
   const por = {}; (todos || []).forEach(d => { por[d.cuenta] = d.dispositivos; });
-  const nombres = Array.from(new Set([...(cuentas || []), ...Object.keys(por)])).filter(n => !/^admin\b/i.test(n)).sort((a,b) => a.localeCompare(b, 'es'));
+  // @@inicios-todos-usuarios: la lista sale de los usuarios creados (cargo - nombre), no de los registros viejos ni se esconde a nadie
+  const nombres = (cuentas || []).slice();
   if(!nombres.length){ box.innerHTML = ''; return; }
   const slot = (cuenta, tipo, lista) => {
     const tit = tipo === 'cel' ? '<i class="ic ic-celular"></i> Celular' : '<i class="ic ic-compu"></i> Computador';
@@ -6425,6 +6426,11 @@ async function cargarCambios(){
 document.getElementById('cambiosBtn').addEventListener('click', () => { document.getElementById('cambiosCuenta').value = ''; abrirConCarga('cambiosOverlay', cargarCambios); });
 document.getElementById('cambiosCuenta').addEventListener('change', cargarCambios);
 document.getElementById('cambiosRefrescarBtn').addEventListener('click', cargarCambios);
+// ===== @@inicios-todos-usuarios: misma etiqueta que escribe el servidor en el registro (Dev - Ismael S., Jefe de Terreno - Alejandro Sandoval) =====
+function etiquetaDeUsuario(u){
+  const cargo = (u.rol === 1 && /^ismael\b/i.test(u.nombre || '')) ? 'Dev' : u.cargo;
+  return u.nombre ? cargo + ' - ' + u.nombre : cargo;
+}
 async function cargarAccesos(){
   const msg = document.getElementById('accesosMsg'), lista = document.getElementById('accesosLista'), sel = document.getElementById('accesosCuenta');
   const cuenta = sel.value;
@@ -6438,9 +6444,15 @@ async function cargarAccesos(){
   if(Array.isArray(j.dispositivos)){ actualizarAlertaDispositivos(j.dispositivos, false); }
   pintarDispositivosMultiples();
   seccAparatos = j.secciones || {mapa:{}, filas:0, ms:0, grande:false};
-  pintarDispositivosTodos(j.cuentas, j.dispositivosTodos);
+  // @@inicios-todos-usuarios: una sola lista de cuentas para el desplegable y para "Aparatos por cuenta"
+  let cuentasLista = j.cuentas || [];
+  try{
+    const u = await llamarDb('adminUsuarios');
+    if(u && u.ok && Array.isArray(u.usuarios) && u.usuarios.length) cuentasLista = u.usuarios.map(x => etiquetaDeUsuario(x));
+  }catch(e){}
+  pintarDispositivosTodos(cuentasLista, j.dispositivosTodos);
   pintarTagsJefes(j.dispositivosTodos);
-  sel.innerHTML = '<option value="">Todas las cuentas</option>' + (j.cuentas || []).map(c => `<option value="${esc(c)}"${c === cuenta ? ' selected' : ''}>${esc(c)}</option>`).join('');
+  sel.innerHTML = '<option value="">Todas las cuentas</option>' + cuentasLista.map(c => `<option value="${esc(c)}"${c === cuenta ? ' selected' : ''}>${esc(c)}</option>`).join('');
   msg.textContent = j.accesos.length ? `Últimos ${j.accesos.length} inicios de sesión${cuenta ? ' de ' + cuenta : ''}, agrupados por día.` : '';
   // ===== por día: cuántas veces entraron y a qué hora =====
   const z2 = n => String(n).padStart(2, '0'), diaDe = ts => { const d = new Date(ts); return z2(d.getDate()) + '/' + z2(d.getMonth() + 1) + '/' + d.getFullYear(); }, horaDe = ts => { const d = new Date(ts); return z2(d.getHours()) + ':' + z2(d.getMinutes()); };
