@@ -99,7 +99,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable;}
 :where(.sg-lista,.ven.ancha,.modal,.dlgc,#sugC,#e_lista,.lg-cuerpo)::-webkit-scrollbar-track,:where(.sg-lista,.ven.ancha,.modal,.dlgc,#sugC,#e_lista,.lg-cuerpo)::-webkit-scrollbar-corner{background:transparent;}
 :where(.sg-lista,.ven.ancha,.modal,.dlgc,#sugC,#e_lista,.lg-cuerpo)::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--text,#444) 34%,transparent);}
 
-/* @@fondo-pareja-temporal: tema de prueba "Cuadrícula Pareja": la misma cuadrícula del tema Obra con un solo tono, sin la sombra a la izquierda. Funciona sobre el tema Obra (data-tema=obra + data-fondo=pareja). Para quitarlo: borrar este bloque y el texto @@fondo-pareja-temporal de cada página */
-:root[data-fondo="pareja"]{background:#134a5a;}
+/* @@fondo-pareja-temporal: tema de prueba "Cuadrícula Pareja": la misma cuadrícula del tema Obra con un solo tono (el azul que estaba a la derecha, #2f6f8f), sin la sombra a la izquierda. Funciona sobre el tema Obra (data-tema=obra + data-fondo=pareja). Para quitarlo: borrar este bloque y el texto @@fondo-pareja-temporal de cada página */
+:root[data-fondo="pareja"]{background:#2f6f8f;}
 :root[data-fondo="pareja"] body{background:transparent !important;}
-:root[data-fondo="pareja"] body::before{content:'';display:block;position:fixed;left:0;top:0;width:100%;height:100%;height:100lvh;z-index:-1;pointer-events:none;background-color:#134a5a;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.06) 0 1px,transparent 1px 56px),repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 1px,transparent 1px 56px);transform:translateZ(0);}
+:root[data-fondo="pareja"] body::before{content:'';display:block;position:fixed;left:0;top:0;width:100%;height:100%;height:100lvh;z-index:-1;pointer-events:none;background-color:#2f6f8f;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.06) 0 1px,transparent 1px 56px),repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 1px,transparent 1px 56px);transform:translateZ(0);}
