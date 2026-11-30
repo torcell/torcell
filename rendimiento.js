@@ -4,7 +4,7 @@
 // ===== estilos: se cargan solos junto con este archivo; rendimientoListo avisa cuando ya están puestos =====
 window.rendimientoListo = new Promise(ok => {
   if(document.getElementById('rendimientoCss')) return ok();
-  const l = document.createElement('link'); l.id = 'rendimientoCss'; l.rel = 'stylesheet'; l.href = 'rendimiento.css?v=6';
+  const l = document.createElement('link'); l.id = 'rendimientoCss'; l.rel = 'stylesheet'; l.href = 'rendimiento.css?v=7';
   l.onload = l.onerror = () => ok();
   const s0 = document.head.querySelector('style'); document.head.insertBefore(l, s0);   // antes de los estilos de la página, así ella puede ajustar lo suyo (cápsulas, temas)
 });
