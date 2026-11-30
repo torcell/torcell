@@ -46,6 +46,9 @@ const rdTagFreno = est => RD_TAG_FRENO[est] ? '<i class="py-e ' + est + '">' + R
 // @@proy-ultima-semana: en Rendimiento 2 el ritmo 1 = la última semana completa
 const R2_INICIO = '2026-05-29', R2_FIN = '2027-01-01';   // semana 1 y término oficial
 const R2_SOLO = ['Piso', 'Muro Baños'];
+// @@sin-23-24 ===== la obra llega al piso 22 y sobre eso va la azotea: los pisos 23 y 24 no existen, aunque la base los traiga =====
+const RD_PISOS_FUERA = [23, 24];
+const rdCerUtil = datos => (datos.cer || []).filter(c => RD_PISOS_FUERA.indexOf(c.piso) < 0);
 // @@checks-pisos ===== los pisos se agrupan: bajo el 2 (subterráneos), 2 al 22 y sobre el 22; el filtro "solo piso y muro baño" usa solo el grupo del medio =====
 const r2Grupo = p => p < 2 ? 'b' : (p > 22 ? 'a' : 'm');
 const r2PisoTxt = l => l.length === 1 ? 'Piso ' + l[0] : 'Pisos ' + l[0] + (l.length === 2 ? ' y ' : ' al ') + l[l.length - 1];
@@ -97,7 +100,7 @@ function renderRendimiento2(raiz, datos, esc){
     const E = r2E, sem = {}, pt = {}, areas = [];
     let K = 0, hecho = 0, sinF = 0;
     // ===== el avance sale de cada partida: m² y día en que se marcó terminada =====
-    (datos.cer || []).forEach(c => {
+    rdCerUtil(datos).forEach(c => {
       const m = Number(c.m2); if(!(m > 0)) return;
       if(areas.indexOf(c.area) < 0) areas.push(c.area);
       if(E.solo ? !(R2_SOLO.indexOf(c.area) >= 0 && r2Grupo(c.piso) === 'm') : (E.off[c.area] || E.pOff[r2Grupo(c.piso)])) return;   // @@checks-pisos
@@ -108,7 +111,7 @@ function renderRendimiento2(raiz, datos, esc){
       if(c.w){ const o = pt[l] || (pt[l] = {}); o[c.w] = (o[c.w] || 0) + m; }
     });
     const gp = {b: [], m: [], a: []};
-    (datos.cer || []).forEach(c => { if(Number(c.m2) > 0 && typeof c.piso === 'number'){ const l = gp[r2Grupo(c.piso)]; if(l.indexOf(c.piso) < 0) l.push(c.piso); } });
+    rdCerUtil(datos).forEach(c => { if(Number(c.m2) > 0 && typeof c.piso === 'number'){ const l = gp[r2Grupo(c.piso)]; if(l.indexOf(c.piso) < 0) l.push(c.piso); } });
     ['b', 'm', 'a'].forEach(g => gp[g].sort((x, y) => x - y));
     const gpLab = g => g === 'm' ? 'Pisos 2 al 22' : r2PisoTxt(gp[g]).replace('−', '-');
     const orden = ['Piso', 'Muro Baños', 'Muro Cocina', 'Muro', 'Pasillos'];
@@ -366,7 +369,7 @@ function renderRendimiento(raiz, datos, esc, opc){
     const E = pyEstado, diario = {}, dud = {}, porTrab = {}, areas = [];
     datos.trabajadores.forEach(t => t.dias.forEach(x => { if(x.cat === 'Cerámica' && x.dud) dud[x.d] = 1; }));
     let K = 0, hecho = 0, conF = 0;
-    (datos.cer || []).forEach(c => {
+    rdCerUtil(datos).forEach(c => {
       const m = Number(c.m2); if(!(m > 0)) return;
       if(areas.indexOf(c.area) < 0) areas.push(c.area);
       if(E.off[c.area]) return;

@@ -836,7 +836,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
     </div>
   </div>
 </div>
-<script src="torre.js?v=1"></script><!-- @@torre-comun -->
+<script src="torre.js?v=2"></script><!-- @@torre-comun -->
 <script>
 // ===== Revisión Pre-Entrega · v0.4.6 · 18-11-2026 =====
 
@@ -848,8 +848,7 @@ try{ document.getElementById('encargado').textContent = ENCARGADO; }catch(e){}
 const EXTRAS = [{n:99, p:'Azotea', d:'Piso', cer:[['cer-azotea-piso','Piso',1]], fra:[]}, {n:-2, p:'Piso -2', d:'Pasillos', cer:[['cer-sub2-pasillo','Pasillos',1]], fra:[]}];
 const $p = id => document.getElementById(id);
 const esc2 = s => String(s == null ? '' : s).replace(/[&<>"'`]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'}[c]));
-const oculto = d => PISOS_OCULTOS.indexOf(d.n) !== -1;
-const DEPTOS = LAYOUT.filter(d => !oculto(d) && d.cer.length).concat(EXTRAS);
+const DEPTOS = LAYOUT.filter(d => d.cer.length).concat(EXTRAS);
 const nomDep = d => d.d === 'Pasillo' ? 'Pasillo' : /^\d+$/.test(String(d.d)) ? 'Dpto ' + d.d : String(d.d);
 const claveDep = d => d.p + '|' + d.d;
 const nomPiso = P => P.p === 'Azotea' ? 'Az.' : P.n < 0 ? 'P' + P.n : String(P.n);
