@@ -1333,14 +1333,6 @@ function proyectar(esc){
 const PROY = { base: proyectar("base"), opt: proyectar("opt"), cons: proyectar("cons") };
 const PLAN_FIN = MR ? CORTE : Math.max(...REG.map(r => r.pf));
 
-function avProy(t){
-  if (MR) return P_REAL.reduce((s, c) => { const a0 = avPart(c, CORTE, "real"), f = PROY.base.fin[c]; const x = f <= CORTE ? 1 : Math.min(1, Math.max(0, (t - CORTE) / (f - CORTE))); return s + a0 + (1 - a0) * x; }, 0) / P_REAL.length;
-  return P.reduce((s, p) => {
-    const a0 = avPart(p.cod, CORTE, "real"), f = PROY.base.fin[p.cod];
-    const x = f <= CORTE ? 1 : Math.min(1, Math.max(0, (t - CORTE) / (f - CORTE)));
-    return s + p.peso * (a0 + (1 - a0) * x);
-  }, 0) / PESO_TOTAL;
-}
 
 // bodega: consumo según el ritmo de cada partida, cobertura y cuándo pedir
 function consumoRec(m, rec){
@@ -2466,4 +2458,4 @@ iniciar();
   document.addEventListener('touchmove', e => { if(abierta() && !puedeMover(e.target, y0 - e.touches[0].clientY)) e.preventDefault(); }, {passive: false});
 })();
 </script>
-<!-- ==== VERSION: Avance de obra · v1.0.25 · 14-11-2026 ==== -->
+<!-- ==== VERSION: Avance de obra · v1.0.26 · 30-11-2026 ==== -->

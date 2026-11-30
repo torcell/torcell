@@ -387,7 +387,7 @@ body.prueba #bannerPrueba{display:block}
 
 <script>
 'use strict';
-const VERSION="0.4.3";
+const VERSION="0.4.4";
 const $=id=>document.getElementById(id);
 
 // ===== Limpieza de textos (nada de código) =====
@@ -426,11 +426,6 @@ function trabaja(n){
  return true;
 }
 function siguienteHabil(n){while(!trabaja(n))n++;return n}
-function finTras(ini,dias){ // último día de trabajo de una partida
- let n=siguienteHabil(ini),c=1;
- while(c<dias){n++;if(trabaja(n))c++}
- return n;
-}
 // fracción del tramo a..b que ya pasó en el día n, contando solo los días de trabajo
 function frac(a,b,n){
  const d=habilesEntre(a,b);

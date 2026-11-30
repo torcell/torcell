@@ -160,7 +160,7 @@ header h1 .enc{display:inline-block;white-space:nowrap;margin-left:12px;font-siz
 <script src="carga.js?v=11"></script>
 <script src="comun.js?v=5"></script><!-- @@comun -->
 <script src="flujo.js?v=6"></script><!-- @@flujo-comun -->
-<script src="rendimiento.js?v=26"></script><!-- @@rendimiento-comun -->
+<script src="rendimiento.js?v=27"></script><!-- @@rendimiento-comun -->
 <script>if(!window.CargaPagina){var o=document.getElementById('cargaGlobal');if(o)o.style.display='none';window.CargaPagina={el:null,cortar:function(){},espera:function(){},hecho:function(){},mensaje:function(){},fin:function(){return Promise.resolve();},error:function(d){if(d)location.replace(d);return Promise.resolve();},salir:function(d){if(d)location.replace(d);return Promise.resolve();}};window.salirConError=function(d){if(d)location.replace(d);};}</script>
 <header>
   <img class="brand-logo lt" alt="Constructora Cerro Apoquindo" src="img/logo-claro.png?v=1"><img class="brand-logo dk" alt="Constructora Cerro Apoquindo" src="img/logo-oscuro.png?v=1"><div class="t"><h1><i class="ic ic-escuadra"></i> Oficina Técnica<span class="enc">Encargado: Edwin Carroz</span></h1><p>Obra Bellavista · La Florida</p><p class="hq">Conectado como: <b id="quien"></b></p></div>
@@ -378,4 +378,4 @@ if(window.CargaPagina) CargaPagina.fin();
   if(m) new MutationObserver(function(){ if(rafBl) return; rafBl = requestAnimationFrame(function(){ rafBl = 0; bloquear(); }); }).observe(m, {childList: true, subtree: true});
 })();
 </script>
-<!-- ==== VERSION: Oficina Técnica · v1.5.6 · 30-11-2026 ==== -->
+<!-- ==== VERSION: Oficina Técnica · v1.5.7 · 30-11-2026 ==== -->
