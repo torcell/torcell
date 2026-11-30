@@ -10,9 +10,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="carga.css?v=8">
-<script id="temasComun">(function(){var K='obraTemaComun',L=[["claro", "Claro"], ["oscuro", "Oscuro"], ["obra", "Obra"], ["pareja", "Cuadrícula Pareja"], ["barlow", "Barlow"]],D='sistema';
+<script id="temasComun">(function(){var K='obraTemaComun',L=[["claro", "Claro"], ["oscuro", "Oscuro"], ["obra", "Obra"], ["pareja", "Cuadrícula Pareja"], ["pareja-dia", "Cuadrícula Pareja Día"], ["barlow", "Barlow"]],D='sistema';
 function ok(v){for(var i=0;i<L.length;i++)if(L[i][0]===v)return true;return false;}
-function pon(t){/*@@fondo-pareja-temporal*/var p=t==='pareja';document.documentElement.setAttribute('data-tema',p?'obra':t);if(p)document.documentElement.setAttribute('data-fondo','pareja');else document.documentElement.removeAttribute('data-fondo');var h=t==='claro'?'light':(t==='barlow'?'':'dark');if(h)document.documentElement.setAttribute('data-theme',h);else document.documentElement.removeAttribute('data-theme');}
+function pon(t){/*@@fondo-pareja-temporal*/var m=t==='pareja'?['obra','pareja']:t==='pareja-dia'?['claro','pareja-dia']:[t,''];document.documentElement.setAttribute('data-tema',m[0]);if(m[1])document.documentElement.setAttribute('data-fondo',m[1]);else document.documentElement.removeAttribute('data-fondo');var h=(t==='claro'||t==='pareja-dia')?'light':(t==='barlow'?'':'dark');if(h)document.documentElement.setAttribute('data-theme',h);else document.documentElement.removeAttribute('data-theme');}
 var t='';try{t=localStorage.getItem(K)||'';}catch(e){}
 if(!ok(t))t=D==='sistema'?(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'oscuro':'claro'):D;
 pon(t);

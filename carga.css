@@ -106,3 +106,8 @@ html{overflow-y:scroll;scrollbar-gutter:stable;}
 
 /* @@cuerpo-claro: el cuerpo (los cuadros con información) de TODOS los temas claros sale de estas dos medidas, tomadas del Panel de Cerámica: fondo blanco del tema y borde simple de 1 px. Claro, Pareja Día y Plano Día usan estas mismas variables en vez de repetir colores */
 :root{--cuerpo-fondo:var(--panel,#fff);--cuerpo-borde:1px solid var(--border,#d7dad3);}
+
+/* @@fondo-pareja-temporal: Cuadrícula Pareja Día. Es el tema Claro con el fondo celeste parejo y los cuadros de información en un celeste muy claro (no blanco puro) para que combinen con la cuadrícula. Funciona con data-tema=claro + data-fondo=pareja-dia */
+:root[data-fondo="pareja-dia"][data-tema="claro"]{--bg:#dfeaf0;--c-bg:#dfeaf0;--panel:#f4f9fb;--c-panel:#f4f9fb;--surface:#f4f9fb;--soft:#e9f1f5;--c-soft:#e9f1f5;--surface-2:#e9f1f5;--border:#b4cad5;--c-border:#b4cad5;--line:#b4cad5;--strong:#93b0bf;--c-strong:#93b0bf;--cuerpo-fondo:#f4f9fb;--cuerpo-borde:1px solid #b4cad5;background:#dfeaf0;}
+:root[data-fondo="pareja-dia"] body{background:transparent !important;}
+:root[data-fondo="pareja-dia"] body::before{content:'';display:block !important;position:fixed;left:0;top:0;width:100%;height:100%;height:100lvh;z-index:-1;pointer-events:none;background-color:#dfeaf0;background-image:repeating-linear-gradient(0deg,rgba(20,60,80,.09) 0 1px,transparent 1px 56px),repeating-linear-gradient(90deg,rgba(20,60,80,.09) 0 1px,transparent 1px 56px);transform:translateZ(0);}
