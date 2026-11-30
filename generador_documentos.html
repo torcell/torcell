@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><title>Generador de documentos · v7-html.33</title>
+<html lang="es"><head><meta charset="utf-8"><title>Generador de documentos · v7-html.34</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* @@corredera-reservada: lugar de la barra siempre reservado, invisible si no hace falta (misma regla que carga.css) */
 html{overflow-y:scroll;scrollbar-gutter:stable}
 html::-webkit-scrollbar{width:10px}html::-webkit-scrollbar-track{background:transparent}html::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--texto,#444) 34%,transparent)}
-/* ===== Generador de documentos · v7-html.33 · 2026-11-11 ===== */
+/* ===== Generador de documentos · v7-html.34 · 2026-11-11 ===== */
 /* ===== colores ===== */
 :root{--fondo:#0d1b24;--caja:#16262f;--campo:#112029;--linea:#3b5666;--texto:#f2f6f8;--suave:#9fb3bd;--ac:#6ec6e8;--ac2:#1f5a78;--err:#e8707f}
 [data-c=dorado]{--ac:#e0b45a;--ac2:#6b5320}[data-c=esmeralda]{--ac:#5fd3a0;--ac2:#1f6a4c}
@@ -174,7 +174,7 @@ body{padding:0}
  <nav>
   <a class="on" data-v="nuevo">Nuevo trabajador</a><a data-v="anexos">Anexos</a><a data-v="obra">Empresas y obras</a><a data-v="hist">Trabajadores</a><a data-v="fini">Finiquitos</a>
   <hr><a data-v="emp">Empresa</a><a data-v="apa">Apariencia</a>
-  <span class="ver">Versión v7-html.33</span><span id="nuevoMov" style="display:block;margin:6px 22px 0;width:max-content;background:var(--ac);color:var(--fondo);font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px">Nuevo: celular y tablet</span>
+  <span class="ver">Versión v7-html.34</span><span id="nuevoMov" style="display:block;margin:6px 22px 0;width:max-content;background:var(--ac);color:var(--fondo);font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px">Nuevo: datos adicionales y ficha</span>
  </nav>
  <div class="cuerpo">
   <!-- ===== nuevo trabajador ===== -->
@@ -182,7 +182,9 @@ body{padding:0}
    <div class="cab"><div><h1>Generador de documentos de contratación</h1><p class="sub">Contrato · EPP · Reglamento Interno · Derecho a Saber</p></div></div>
    <form id="f" autocomplete="off" novalidate>
    <div class="sec p">DATOS PERSONALES</div><div class="g">
-    <div class="full"><label>Nombre completo *</label><input name="nombre"></div>
+    <div class="full"><label>Nombres * <span style="font-weight:400;opacity:.7">(en el contrato sale solo el primero)</span></label><input name="nombres" placeholder="JUAN CARLOS"></div>
+    <div><label>Apellido paterno *</label><input name="apPat"></div>
+    <div><label>Apellido materno *</label><input name="apMat"></div>
     <div><label>RUT *</label><input name="rut" placeholder="12.345.678-5"></div>
     <div><label>Fecha de nacimiento * (dd/mm/aaaa)</label><div class="fa fw"><input name="nacimiento" placeholder="15/06/1981"><button type="button" class="calbtn" id="calNac" aria-label="Abrir calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button></div></div>
     <div><label>Nacionalidad *</label><select name="nacionalidad"><option>CHILENA</option><option>HAITIANA</option><option>VENEZOLANA</option><option>PERUANA</option><option>COLOMBIANA</option><option>BOLIVIANA</option></select></div>
@@ -192,16 +194,22 @@ body{padding:0}
       <select id="cProv" style="flex:3"><option selected>gmail</option><option>hotmail</option><option>outlook</option><option>yahoo</option></select><b>.</b>
       <select id="cSuf" style="flex:1.3"><option selected>com</option><option>cl</option><option>net</option><option>org</option></select></div></div>
    </div>
+   <div class="sec">DATOS ADICIONALES (opcionales · solo salen en la ficha de la contadora)</div><div class="g">
+    <div><label>Tipo de AFP</label><select name="afp"><option value="">— sin indicar —</option><option>Capital</option><option>Cuprum</option><option>Habitat</option><option>Modelo</option><option>PlanVital</option><option>Provida</option><option>Uno</option></select></div>
+    <div><label>Salud</label><select name="salud" id="salud"><option value="">— sin indicar —</option><option>Fonasa</option><option>Isapre</option></select></div>
+    <div id="gSalud" style="display:none"><label>Grupo Fonasa</label><select name="saludGrupo"><option value="">— sin indicar —</option><option>A</option><option>B</option><option>C</option><option>D</option></select></div>
+    <div id="gIsapre" style="display:none"><label>Isapre</label><input name="isapre" placeholder="Colmena, Banmédica…"></div>
+    <div><label>Teléfono</label><div class="fila"><b>+56</b><input name="telefono" inputmode="tel" placeholder="9 1234 5678" style="flex:1"></div></div>
+   </div>
    <div class="sec">CONTRATO</div><div class="g">
     <div><label>Obra *</label><select name="obra"><option>La Florida – Bellavista #7122</option></select></div>
     <div><label>Rol / Cargo *</label><select name="rol"><option>CERAMISTA</option><option>FRAGUADOR</option></select></div>
     <div><label>Sueldo mínimo ($) *</label><div class="fila"><input id="sueldo" value="553.553" readonly style="flex:1"><button type="button" class="btn" id="bSueldo">Cambiar sueldo</button></div></div>
     <div><label>Fecha de ingreso * <span id="nuevoCal" style="background:var(--ac);color:var(--fondo);font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;margin-left:6px">Nuevo: calendario</span></label><div class="fila"><select id="dia" style="flex:none;width:76px"></select>de<select id="mes" style="flex:1" data-corto="1"></select>de<div class="fa"><input id="anio" readonly><button type="button" class="calbtn" id="calIng" aria-label="Abrir calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button></div></div></div>
-    <div class="full"><label>Correo de la empresa (sale en el contrato) *</label><input id="correoEmp" inputmode="email"><div class="hint">Queda guardado el último que uses. El de siempre se cambia en «Empresa».</div></div>
    </div>
    <div class="sec">DESTINO</div><div class="g"><input id="carpeta" type="hidden"><div class="full hint" id="hintDest">Los PDF se bajan en un ZIP con la carpeta del trabajador (si eliges un solo documento, baja el PDF solo).</div>
    <div class="full"><label class="chk"><input type="checkbox" id="sepPdf"><span>Separar en un PDF por documento <span id="nuevoPdf" style="background:var(--ac);color:var(--fondo);font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;margin-left:6px">Nuevo</span></span></label><div class="hint" style="margin:0">Sin marcar sale un solo PDF con todos los documentos (el contrato va dos veces).</div></div>
-    <div class="full acciones" style="grid-template-columns:1fr 1fr 1fr"><button type="button" class="btn ok" id="bGuardar">GUARDAR</button><button type="button" class="btn ok" data-acc="descargar" data-tipo="trab">DESCARGAR DOCUMENTOS</button><button type="button" class="btn ok gris" data-acc="imprimir" data-tipo="trab">IMPRIMIR</button></div><div class="full" id="msg"></div></div>
+    <div class="full acciones" style="grid-template-columns:1fr 1fr 1fr"><button type="button" class="btn ok" id="bGuardar">GUARDAR</button><button type="button" class="btn" id="bLimpiar">LIMPIAR</button><button type="button" class="btn" id="bFicha">PDF PARA LA CONTADORA</button><button type="button" class="btn ok" data-acc="descargar" data-tipo="trab">DESCARGAR DOCUMENTOS</button><button type="button" class="btn ok gris" data-acc="imprimir" data-tipo="trab">IMPRIMIR</button></div><div class="full" id="msg"></div></div>
    </form>
   </section>
   <!-- ===== anexos ===== -->
@@ -298,7 +306,7 @@ body{padding:0}
  <div class="pie"><button type="button" class="btn ok" id="vOk" style="height:42px"></button><button type="button" class="btn" id="vNo">Cancelar</button></div>
 </div></div>
 <script>
-/* ===== generador.js · v7-html.33 · 2026-11-11 ===== */
+/* ===== generador.js · v7-html.34 · 2026-11-11 ===== */
 (function (root) {
 "use strict";
 var A = null;                       // fuentes, firma, derecho e irl (base64)
@@ -530,7 +538,9 @@ function construirDatos(form, cfg) {
   ["empleador_nombre", "empleador_nombre_mayus", "empleador_nombre_corto", "empleador_rut", "empleador_domicilio",
    "empleador_correo", "empleador_cargo", "obra_empresa", "obra_direccion", "horario", "tarea"].forEach(function (k) { d[k] = cfg[k] || ""; });
   if (d.rol === "FRAGUADOR") d.tarea = cfg.tarea_fraguador || "INSTALACION DE FRAGUE";   // la de la obra es la del ceramista
-  if (form.correo_empresa) d.empleador_correo = form.correo_empresa;
+  d.nombre_completo = (form.nombre_completo || form.nombre).trim().toUpperCase();
+  d.afp = (form.afp || "").trim(); d.salud = (form.salud || "").trim(); d.salud_grupo = (form.salud_grupo || "").trim();
+  d.telefono = (form.telefono || "").trim(); d.correo_trab = correo; d.nac_corta = form.fecha_nacimiento;
   return d;
 }
 function construirDatosAnexo(form, cfg) {
@@ -810,11 +820,52 @@ function generarDerecho(d, cfg, raw) {
   return raw ? pdf : pdf.salir();
 }
 
+// ===== ficha para la contadora (solo datos del trabajador, sin texto de contrato) =====
+function generarFicha(d, cfg, raw) {
+  hoja(cfg);
+  var pdf = new Pdf({ title: "Ficha de nuevo trabajador - " + d.nombre_completo, author: cfg.empleador_nombre || "" });
+  pdf.ops.push("1 0 0 1 " + n((PW - 612) / 2) + " 0 cm");
+  var R = "sans", B = "sansB", izq = 54, der = 558, y = 54;
+  function gris(g) { return n(g) + " g "; }
+  function caja(x0, top, x1, bot, g) { pdf.op(gris(g) + n(x0) + " " + n(PH - bot) + " " + n(x1 - x0) + " " + n(bot - top) + " re f"); }
+  function fina(y0) { pdf.op("q 0.5 w 0.8 G " + n(izq) + " " + n(PH - y0) + " m " + n(der) + " " + n(PH - y0) + " l S Q"); }
+  function tx(fk, tam, x, top, t, g) { if (g !== undefined) pdf.op(gris(g)); pdf.texto(fk, tam, x, PH - top - 0.78 * tam, t); if (g !== undefined) pdf.op("0 g "); }
+  caja(izq, y, der, y + 58, 0.12);
+  pdf.op("1 g ");
+  pdf.texto(B, 17, izq + 16, PH - (y + 27), "FICHA DE NUEVO TRABAJADOR");
+  pdf.texto(R, 9.5, izq + 16, PH - (y + 45), "Datos para ingreso a remuneraciones y previsión");
+  var hoy = new Date(), fh = p2(hoy.getDate()) + "/" + p2(hoy.getMonth() + 1) + "/" + hoy.getFullYear();
+  pdf.texto(R, 9, der - 16 - ancho(R, "Emitida: " + fh, 9), PH - (y + 45), "Emitida: " + fh);
+  pdf.op("0 g ");
+  y += 80;
+  function bloque(tit, filas) {
+    tx(B, 10.5, izq, y, tit.toUpperCase()); y += 17; fina(y); y += 8;
+    filas.forEach(function (f) {
+      var vacio = !f[1], val = vacio ? "No informado" : f[1];
+      tx(R, 9.5, izq, y + 1.5, f[0], 0.4);
+      var lin = envolverSimple(val, vacio ? R : B, 11, der - (izq + 150));
+      lin.forEach(function (l, k) { tx(vacio ? R : B, 11, izq + 150, y + k * 14, l, vacio ? 0.6 : 0); });
+      y += Math.max(1, lin.length) * 14 + 8;
+    });
+    y += 10;
+  }
+  var salud = d.salud ? d.salud + (d.salud === "Fonasa" && d.salud_grupo ? " · Grupo " + d.salud_grupo : "") : "";
+  bloque("Identificación", [["Nombre completo", d.nombre_completo], ["RUT", d.rut], ["Fecha de nacimiento", p2(parsearFecha(d.nac_corta).d) + "/" + p2(parsearFecha(d.nac_corta).m) + "/" + parsearFecha(d.nac_corta).y],
+    ["Nacionalidad", d.nacionalidad], ["Estado civil", d.estado_civil]]);
+  bloque("Contacto", [["Domicilio", d.domicilio], ["Correo electrónico", d.correo_trab], ["Teléfono", d.telefono]]);
+  bloque("Previsión", [["AFP", d.afp], ["Salud", salud]]);
+  bloque("Contratación", [["Cargo", d.rol], ["Obra", d.obra_empresa], ["Fecha de ingreso", d.fecha_ingreso_corta],
+    ["Sueldo base", "$ " + d.sueldo_minimo]]);
+  pdf.op("q 0.5 w 0.8 G " + n(izq) + " " + n(60) + " m " + n(der) + " " + n(60) + " l S Q");
+  pdf.texto(R, 8, izq, 46, "Documento interno. Contiene datos personales: úsalo solo para el trámite de ingreso.");
+  return raw ? pdf : pdf.salir();
+}
+
 var API = {
   init: function (assets) { A = assets; },
   construirDatos: construirDatos, construirDatosAnexo: construirDatosAnexo,
   generarContrato: generarContrato, generarEpp: generarEpp, generarReglamento: generarReglamento,
-  generarAnexo: generarAnexo, generarDerecho: generarDerecho,
+  generarAnexo: generarAnexo, generarDerecho: generarDerecho, generarFicha: generarFicha,
   irl: function () { return unb64(A.irl); },
   unir: unir, validarRut: validarRut, formatearRut: formatearRut, numeroAPalabras: numeroAPalabras, parsearFecha: parsearFecha, ancho: ancho
 };
@@ -969,17 +1020,21 @@ function casillas(el,lista){el.innerHTML='';lista.forEach(([k,t])=>{const l=docu
   l.innerHTML='<input type="checkbox" checked>';const sp=document.createElement('span');sp.textContent=t;l.appendChild(sp);l.firstChild.dataset.k=k;el.appendChild(l)})}
 function juntar(){const g=el=>[...el.querySelectorAll('input:checked')].map(i=>i.dataset.k);return{docs:g($('vDocs')),fijos:g($('vFijos'))}}
 function leer(){
-  const f=$('f'),d={};['nombre','rut','nacimiento','nacionalidad','civil','obra','rol'].forEach(k=>d[k]=limpio(f.elements[k].value));
+  const f=$('f'),d={};['rut','nacimiento','nacionalidad','civil','obra','rol'].forEach(k=>d[k]=limpio(f.elements[k].value));
+  d.nombres=limpio(f.elements.nombres.value);d.apPat=limpio(f.elements.apPat.value);d.apMat=limpio(f.elements.apMat.value);
+  d.nombre=[d.nombres.split(' ')[0],d.apPat,d.apMat].filter(Boolean).join(' ');d.nombreCompleto=[d.nombres,d.apPat,d.apMat].filter(Boolean).join(' ');
+  const sa=f.elements.salud.value;d.afp=f.elements.afp.value;d.salud=sa==='Isapre'&&limpio(f.elements.isapre.value)?'Isapre '+limpio(f.elements.isapre.value):sa;d.saludGrupo=sa==='Fonasa'?f.elements.saludGrupo.value:'';d.telefono=limpio(f.elements.telefono.value);if(d.telefono)d.telefono='+56 '+d.telefono.replace(/^\+?56\s*/,'');
   d.domicilio=dom();d.correo=limpio($('cUser').value)+'@'+$('cProv').value+'.'+$('cSuf').value;
-  d.sueldo=limpio($('sueldo').value);d.ingreso=fechaNum(dia.value,mes.value,$('anio').value);d.carpeta='';d.correoEmp=limpio($('correoEmp').value);
+  d.sueldo=limpio($('sueldo').value);d.ingreso=fechaNum(dia.value,mes.value,$('anio').value);d.carpeta='';
   const falta=[];document.querySelectorAll('.mal').forEach(x=>x.classList.remove('mal'));
   const marca=(el,t)=>{(el.closest('.sel')||el).classList.add('mal');falta.push(t)};
-  if(!d.nombre)marca(f.elements.nombre,'nombre');
+  if(!d.nombres)marca(f.elements.nombres,'nombres');
+  if(!d.apPat)marca(f.elements.apPat,'apellido paterno');
+  if(!d.apMat)marca(f.elements.apMat,'apellido materno');
   if(!rutOk(d.rut))marca(f.elements.rut,'RUT válido');
   if(!/^\d{2}\/\d{2}\/\d{4}$/.test(d.nacimiento))marca(f.elements.nacimiento,'fecha de nacimiento');
   if(!d.domicilio)marca($('calle'),'domicilio');
   if(!limpio($('cUser').value))marca($('cUser'),'correo');
-  if(accion!=='guardar'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.correoEmp))marca($('correoEmp'),'correo de la empresa');
   const m=$(desdeHist?'hMsg':'msg');
   if(falta.length){m.style.color='var(--err)';m.textContent='Falta: '+falta.join(', ');return null}
   d.rut=rutFmt(d.rut);m.textContent='';return d;
@@ -1082,7 +1137,12 @@ function pintarHist(){
     r.onclick=()=>{selId=t.id;pintarHist()};r.ondblclick=()=>cargarEnForm(t);L.appendChild(r)})}
 const elegido=()=>TRAB.find(t=>t.id===selId);
 function cargarEnForm(t,quedarse){
-  const f=$('f');f.elements.nombre.value=t.nombre;f.elements.rut.value=t.rut;f.elements.nacimiento.value=t.nacimiento;
+  const f=$('f');
+  let nn=t.nombres,ap=t.apPat,am=t.apMat;
+  if(!nn){const w=limpio(t.nombre).split(' ').filter(Boolean);if(w.length>=3){am=w.pop();ap=w.pop();nn=w.join(' ')}else if(w.length===2){nn=w[0];ap=w[1];am=''}else{nn=w[0]||'';ap='';am=''}}
+  f.elements.nombres.value=nn||'';f.elements.apPat.value=ap||'';f.elements.apMat.value=am||'';
+  f.elements.afp.value=t.afp||'';f.elements.salud.value=t.salud||'';f.elements.saludGrupo.value=t.saludGrupo||'';f.elements.isapre.value=t.isapre||'';f.elements.telefono.value=t.telefono||'';alternaSalud();
+  f.elements.rut.value=t.rut;f.elements.nacimiento.value=t.nacimiento;
   f.elements.nacionalidad.value=t.nacionalidad;f.elements.civil.value=t.civil;f.elements.rol.value=t.rol;
   poner('calle',t.calle);poner('num',t.num);poner('comuna',t.comuna);poner('cUser',t.user);$('cProv').value=t.prov;$('cSuf').value=t.suf;
   if(![...f.elements.obra.options].some(o=>o.text===t.obra))f.elements.obra.add(new Option(t.obra));f.elements.obra.value=t.obra;
@@ -1100,7 +1160,7 @@ function pasarAAnexo(t){poner('a_nombre',t.nombre);poner('a_rut',t.rut);const c=
   if(![...$('a_cargo').options].some(o=>o.text===c))$('a_cargo').add(new Option(c));$('a_cargo').value=c;poner('a_func',c);$('a_cargo').refrescar&&$('a_cargo').refrescar()}
 
 // ===== exportar e importar historial =====
-const CAMPOS_T=['nombre','rut','nacimiento','nacionalidad','civil','rol','calle','num','comuna','user','prov','suf','obra','ingreso','creado'];
+const CAMPOS_T=['nombres','apPat','apMat','afp','salud','isapre','saludGrupo','telefono','nombre','rut','nacimiento','nacionalidad','civil','rol','calle','num','comuna','user','prov','suf','obra','ingreso','creado'];
 $('hExp').onclick=()=>{
   if(!TRAB.length){$('hMsg').style.color='var(--err)';$('hMsg').textContent='No hay trabajadores para exportar.';return}
   const d=new Date(),f=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -1172,9 +1232,29 @@ $('bGuardar').onclick=()=>{
   const m=$('msg');
   if(registrarDeForm()===false){m.style.color='var(--err)';m.textContent='Ya está guardado ese RUT con esa fecha de ingreso.';return}
   m.style.color='var(--ac)';m.textContent='Guardado en Trabajadores.';
-  ['nombre','rut','nacimiento'].forEach(k=>$('f').elements[k].value='');$('calle').value='';$('num').value='';$('cUser').value=''};
+};
+function alternaSalud(){const v=$('f').elements.salud.value;$('gSalud').style.display=v==='Fonasa'?'':'none';$('gIsapre').style.display=v==='Isapre'?'':'none'}
+$('f').elements.salud.onchange=alternaSalud;
+$('f').elements.telefono.oninput=e=>e.target.value=e.target.value.replace(/[^\d+\s]/g,'');
+$('bLimpiar').onclick=()=>{
+  ['nombres','apPat','apMat','rut','nacimiento','telefono','isapre'].forEach(k=>$('f').elements[k].value='');
+  ['afp','salud','saludGrupo'].forEach(k=>$('f').elements[k].value='');alternaSalud();
+  $('calle').value='';$('num').value='';$('comuna').value='';$('cUser').value='';
+  document.querySelectorAll('#f .mal').forEach(x=>x.classList.remove('mal'));
+  $('msg').style.color='var(--ac)';$('msg').textContent='Formulario limpio.'};
+$('bFicha').onclick=()=>{
+  desdeHist=false;accion='guardar';const d=leer();if(!d)return;
+  const m=$('msg');
+  try{const cfg=cfgDe(d.obra),dat=Gen.construirDatos({nombre:d.nombre,rut:d.rut,nacionalidad:d.nacionalidad,estado_civil:d.civil,fecha_nacimiento:d.nacimiento,
+      domicilio:d.domicilio,correo:d.correo,rol:d.rol,sueldo_minimo:d.sueldo.replace(/\D/g,''),fecha_ingreso:d.ingreso,nombre_completo:d.nombreCompleto,afp:d.afp,salud:d.salud,salud_grupo:d.saludGrupo,telefono:d.telefono},cfg);
+    const pdf=Gen.generarFicha(dat,cfg,true),t='Ficha - '+dat.nombre_completo;
+    bajar(new Blob([Gen.unir([pdf],{title:t,author:EMPRESA.empleador_nombre})],{type:'application/pdf'}),t+'.pdf');
+    m.style.color='var(--ac)';m.textContent='Ficha para la contadora lista.'}
+  catch(e){m.style.color='var(--err)';m.textContent='No se pudo crear la ficha: '+e.message}};
 function registrarDeForm(){const f=$('f');
-  return agregarTrab({nombre:limpio(f.elements.nombre.value).toUpperCase(),rut:rutFmt(f.elements.rut.value),nacimiento:limpio(f.elements.nacimiento.value),
+  return agregarTrab({nombre:[limpio(f.elements.nombres.value).split(' ')[0],limpio(f.elements.apPat.value),limpio(f.elements.apMat.value)].filter(Boolean).join(' ').toUpperCase(),
+    nombres:limpio(f.elements.nombres.value).toUpperCase(),apPat:limpio(f.elements.apPat.value).toUpperCase(),apMat:limpio(f.elements.apMat.value).toUpperCase(),
+    afp:f.elements.afp.value,salud:f.elements.salud.value,isapre:limpio(f.elements.isapre.value),saludGrupo:f.elements.saludGrupo.value,telefono:limpio(f.elements.telefono.value),rut:rutFmt(f.elements.rut.value),nacimiento:limpio(f.elements.nacimiento.value),
     nacionalidad:f.elements.nacionalidad.value,civil:f.elements.civil.value,rol:f.elements.rol.value,calle:limpio($('calle').value),num:$('num').value,
     comuna:limpio($('comuna').value),user:limpio($('cUser').value),prov:$('cProv').value,suf:$('cSuf').value,obra:f.elements.obra.value,
     ingreso:fechaNum(dia.value,mes.value,$('anio').value),creado:new Date().toLocaleString('es-CL')})}
@@ -1257,10 +1337,6 @@ $('emGuardar').onclick=()=>{const m=$('emMsg');let falta=0;
 $('emRest').onclick=()=>{EMPRESA=Object.assign({},EMP_DEF);try{localStorage.removeItem(CE)}catch(e){}pintarEmpresa();$('emMsg').style.color='var(--ac)';$('emMsg').textContent='Datos originales restaurados.'};
 pintarEmpresa();
 
-// correo de la empresa: queda el último que se usó
-const CC='gen_correo_emp';
-try{$('correoEmp').value=localStorage.getItem(CC)||EMPRESA.empleador_correo}catch(e){$('correoEmp').value=EMPRESA.empleador_correo}
-$('correoEmp').oninput=e=>e.target.value=e.target.value.replace(/[^\w.+@-]/g,'');
 
 // ===== generación de los PDF =====
 function cfgDe(nombreObra){
@@ -1282,7 +1358,7 @@ function armar(d,s){
   }else{
     const cfg=cfgDe(d.obra);
     const dat=Gen.construirDatos({nombre:d.nombre,rut:d.rut,nacionalidad:d.nacionalidad,estado_civil:d.civil,fecha_nacimiento:d.nacimiento,
-      domicilio:d.domicilio,correo:d.correo,rol:d.rol,sueldo_minimo:d.sueldo.replace(/\D/g,''),fecha_ingreso:d.ingreso,correo_empresa:d.correoEmp},cfg);
+      domicilio:d.domicilio,correo:d.correo,rol:d.rol,sueldo_minimo:d.sueldo.replace(/\D/g,''),fecha_ingreso:d.ingreso,nombre_completo:d.nombreCompleto,afp:d.afp,salud:d.salud,salud_grupo:d.saludGrupo,telefono:d.telefono},cfg);
     const nom=seguro(dat.nombre);carpeta=nom+' - '+dat.rut;
     ORDEN.forEach((k,i)=>{if(s.docs.includes(k))salida.push({ruta:(i+1)+' - '+ETQ[k]+' - '+nom+'.pdf',pdf:FGEN[k](dat,cfg,true),clave:k})});
     if(!$('sepPdf').checked){
@@ -1343,7 +1419,6 @@ async function escribirCarpeta(salida,carpeta){
   for(const x of salida){const f=await conNombre(n=>dir.getFileHandle(n,{create:true}),x.ruta),w=await f.createWritable();await w.write(bytesDe(x));await w.close()}
   return base.name}
 window.alDescargar=async(d,s)=>{const m=msgDe();try{
-  if(tipo==='trab'){try{localStorage.setItem(CC,d.correoEmp)}catch(e){}}
   const {salida,carpeta}=armar(d,s);
   if(CARPETAS){
     try{const dest=await escribirCarpeta(salida,carpeta);
@@ -1360,7 +1435,6 @@ function imprimirBytes(u8,sigue){
     setTimeout(()=>{if(sigue)sigue();setTimeout(()=>{f.remove();URL.revokeObjectURL(url)},60000)},800)};
   document.body.appendChild(f)}
 window.alImprimir=(d,s)=>{try{
-  if(tipo==='trab'){try{localStorage.setItem(CC,d.correoEmp)}catch(e){}}
   const {salida}=armar(d,s),gen=salida.filter(x=>x.pdf),junto=salida.find(x=>x.junto),fijos=salida.filter(x=>x.bytes&&!x.junto),m=msgDe();
   const irl=()=>{if(fijos.length)imprimirBytes(fijos[0].bytes)};
   if(junto)imprimirBytes(junto.bytes,irl);else if(gen.length)imprimirBytes(Gen.unir(gen.map(x=>x.pdf),{title:'Documentos',author:EMPRESA.empleador_nombre}),irl);else irl();
