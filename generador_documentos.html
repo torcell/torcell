@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><title>Generador de documentos · v7-html.45</title>
+<html lang="es"><head><meta charset="utf-8"><title>Generador de documentos · v7-html.47</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* @@corredera-reservada: lugar de la barra siempre reservado, invisible si no hace falta (misma regla que carga.css) */
 html{overflow-y:scroll;scrollbar-gutter:stable}
 html::-webkit-scrollbar{width:10px}html::-webkit-scrollbar-track{background:transparent}html::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--texto,#444) 34%,transparent)}
-/* ===== Generador de documentos · v7-html.45 · 2026-11-11 ===== */
+/* ===== Generador de documentos · v7-html.47 · 2026-11-11 ===== */
 /* ===== colores ===== */
 :root{--fondo:#0d1b24;--caja:#16262f;--campo:#112029;--linea:#3b5666;--texto:#f2f6f8;--suave:#9fb3bd;--ac:#6ec6e8;--ac2:#1f5a78;--err:#e8707f}
 [data-c=dorado]{--ac:#e0b45a;--ac2:#6b5320}[data-c=esmeralda]{--ac:#5fd3a0;--ac2:#1f6a4c}
@@ -108,6 +108,7 @@ input[readonly]{color:var(--suave)}input.mal,select.mal{border-color:var(--err)}
 .chk input:checked{background:var(--ac2);border-color:var(--ac)}
 .chk input:checked:after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid var(--texto);border-width:0 2px 2px 0;transform:rotate(45deg)}
 .pie{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}.pie .btn{width:100%;height:42px}
+#vRepet .pie{grid-auto-flow:column;grid-auto-columns:1fr;grid-template-columns:none}
 /* ===== lista desplegable propia: sin barra lateral, con flechas arriba y abajo ===== */
 select.nat{display:none}
 .sel{position:relative;display:block;width:100%}
@@ -162,6 +163,7 @@ body{padding:0}
 .velo{padding:8px;align-items:flex-start;overflow:auto}
 .ven,.ven.ancha{padding:20px 16px;max-height:none}
 .pie{grid-template-columns:1fr}
+#vRepet .pie{grid-auto-flow:row;grid-template-columns:1fr}
 .fila:has(>#c_calle),.fila:has(>#calle),.fila:has(>#cUser),.fila:has(>#c_user){flex-wrap:wrap}
 #c_calle,#calle,#cUser,#c_user{flex:1 1 100%!important}
 #c_comuna,#comuna{flex:1 1 0!important}
@@ -174,7 +176,7 @@ body{padding:0}
  <nav>
   <a class="on" data-v="nuevo">Nuevo trabajador</a><a data-v="anexos">Anexos</a><a data-v="obra">Empresas y obras</a><a data-v="hist">Trabajadores</a><a data-v="fini">Finiquitos</a>
   <hr><a data-v="emp">Empresa</a><a data-v="apa">Apariencia</a>
-  <span class="ver">Versión v7-html.45</span><span id="nuevoMov" style="display:block;margin:6px 22px 0;width:max-content;background:var(--ac);color:var(--fondo);font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px">Nuevo: descarga por separado</span>
+  <span class="ver">Versión v7-html.47</span><span id="nuevoMov" style="display:block;margin:6px 22px 0;width:max-content;background:var(--ac);color:var(--fondo);font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px">Nuevo: descarga por separado</span>
  </nav>
  <div class="cuerpo">
   <!-- ===== nuevo trabajador ===== -->
@@ -294,9 +296,9 @@ body{padding:0}
   <div id="cMsg" class="hint" style="min-height:18px;margin-top:10px"></div>
   <div class="pie"><button type="button" class="btn ok" id="cOk" style="height:42px">Guardar y cerrar</button><button type="button" class="btn" id="cNo">Cancelar</button></div>
  </div>
- <div class="ven" id="vRepet" role="dialog" aria-modal="true" style="display:none">
+ <div class="ven ancha" id="vRepet" role="dialog" aria-modal="true" style="display:none">
   <h3>Trabajador ya guardado</h3><p class="sub" id="rpTxt"></p>
-  <div class="pie"><button type="button" class="btn ok" id="rpOk" style="height:42px">Reemplazar</button><button type="button" class="btn" id="rpNo">Cancelar</button></div>
+  <div class="pie"><button type="button" class="btn ok" id="rpOk" style="height:42px">Reemplazar</button><button type="button" class="btn" id="rpNuevo" style="height:42px;display:none">Guardar como nuevo</button><button type="button" class="btn" id="rpNo">Cancelar</button></div>
  </div>
  <div class="ven ancha" id="vElegir" role="dialog" aria-modal="true" style="display:none">
   <h3>Seleccionar trabajador</h3><p class="sub">Elige uno de los registrados.</p>
@@ -314,7 +316,7 @@ body{padding:0}
  <div class="pie"><button type="button" class="btn ok" id="vOk" style="height:42px"></button><button type="button" class="btn" id="vNo">Cancelar</button></div>
 </div></div>
 <script>
-/* ===== generador.js · v7-html.45 · 2026-11-11 ===== */
+/* ===== generador.js · v7-html.47 · 2026-11-11 ===== */
 (function (root) {
 "use strict";
 var A = null;                       // fuentes, firma, derecho e irl (base64)
@@ -1087,7 +1089,7 @@ $('vNo').onclick=cerrarVen;velo.addEventListener('wheel',e=>{if(e.target===velo)
 document.addEventListener('keydown',e=>{if(e.key==='Escape')cerrarVen()});
 $('vOk').onclick=()=>{const s=juntar(),m=$(tipo==='anexo'?'msgA':desdeHist?'hMsg':'msg');s.tipo=tipo;
   if(!s.docs.length&&!s.fijos.length){m.style.color='var(--err)';m.textContent='Marca al menos un documento.';cerrarVen();return}
-  cerrarVen();if(tipo==='trab')registrarDeForm();m.style.color='var(--ac)';m.textContent=accion==='imprimir'?'Enviando a imprimir…':'Datos listos.';
+  cerrarVen();if(tipo==='trab')registrarDeForm(editId?'editar':undefined);m.style.color='var(--ac)';m.textContent=accion==='imprimir'?'Enviando a imprimir…':'Datos listos.';
   if(accion==='imprimir'){if(typeof window.alImprimir==='function')window.alImprimir(datosForm,s,$('impresora').value)}
   else if(typeof window.alDescargar==='function')window.alDescargar(datosForm,s)};
 
@@ -1137,10 +1139,13 @@ try{localStorage.setItem(CLAVE,JSON.stringify(TRAB))}catch(e){}
 function guardarTrab(){try{localStorage.setItem(CLAVE,JSON.stringify(TRAB))}catch(e){}
   if(typeof window.alGuardarTrabajadores==='function')window.alGuardarTrabajadores(TRAB)}
 // @@reemplazar-trabajador: reemp=true pisa al que tiene mismo RUT e ingreso
+// @@editar-trabajador: editId = el trabajador cargado en el formulario; guardar lo actualiza en vez de hacer una copia
+let editId=null;
 function agregarTrab(t,reemp){
-  const k=TRAB.findIndex(x=>x.rut===t.rut&&x.ingreso===t.ingreso);
-  if(k>=0){if(!reemp)return false;t.id=TRAB[k].id;TRAB[k]=t;guardarTrab();pintarHist();return true}
-  t.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);TRAB.push(t);guardarTrab();pintarHist();return true}
+  const k=TRAB.findIndex(x=>x.rut===t.rut&&x.ingreso===t.ingreso),e=reemp==='editar'?TRAB.findIndex(x=>x.id===editId):-1;
+  if(e>=0){if(k>=0&&k!==e)return false;t.id=editId;TRAB[e]=t;guardarTrab();pintarHist();return true}
+  if(k>=0){if(!reemp)return false;t.id=TRAB[k].id;TRAB[k]=t;editId=t.id;guardarTrab();pintarHist();return true}
+  t.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);TRAB.push(t);editId=t.id;guardarTrab();pintarHist();return true}
 // ===== sincronización (la hace el Panel de Admin; solo no hace nada) =====
 // genLista: lo que hay en este aparato. genMezclar: agrega lo que llegó de la base de datos
 window.genLista=()=>TRAB;
@@ -1169,14 +1174,16 @@ function pintarHist(){
     r.onclick=()=>{selId=t.id;pintarHist()};r.ondblclick=()=>cargarEnForm(t);L.appendChild(r)})}
 const elegido=()=>TRAB.find(t=>t.id===selId);
 function cargarEnForm(t,quedarse){
-  const f=$('f');
+  const f=$('f');editId=t.id;
   f.elements.nombre.value=t.nombreCompleto||t.nombre;$('dosNom').checked=t.dosNombres==='1';verNombre();
   f.elements.afp.value=t.afp||'';f.elements.salud.value=t.salud||'';f.elements.saludGrupo.value=t.saludGrupo||'';f.elements.isapre.value=t.isapre||'';f.elements.telefono.value=fmtTel(t.telefono||'');alternaSalud();
   f.elements.rut.value=t.rut;
-  const gi=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(t.ingreso||'');if(gi){dia.value=+gi[1];mes.value=+gi[2];$('anio').value=gi[3]}   // @@carga-ingreso: la fecha de ingreso también se cargaf.elements.nacimiento.value=t.nacimiento;
+  const gi=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(t.ingreso||'');if(gi){dia.value=+gi[1];mes.value=+gi[2];$('anio').value=gi[3]}   // @@carga-ingreso: la fecha de ingreso también se carga
+  f.elements.nacimiento.value=t.nacimiento;
   f.elements.nacionalidad.value=t.nacionalidad;f.elements.civil.value=t.civil;f.elements.rol.value=t.rol;
   poner('calle',t.calle);poner('num',t.num);poner('comuna',t.comuna);poner('cUser',t.user);$('cProv').value=t.prov;$('cSuf').value=t.suf;
   if(![...f.elements.obra.options].some(o=>o.text===t.obra))f.elements.obra.add(new Option(t.obra));f.elements.obra.value=t.obra;
+  $('msg').style.color='var(--ac)';$('msg').textContent='Editando a '+t.nombre+'. Al guardar se actualiza este trabajador.';
   if(!quedarse)irA('nuevo')}
 function irA(v){document.querySelector('nav a[data-v='+v+']').click()}
 $('hCargar').onclick=()=>{const t=elegido();if(!t){$('hMsg').textContent='Elige primero una fila.';return}cargarEnForm(t)};
@@ -1228,7 +1235,8 @@ velo2.addEventListener('wheel',e=>{if(e.target===velo2)e.preventDefault()},{pass
 function abrirV2(id){['vCrear','vElegir','vRepet'].forEach(i=>$(i).style.display=i===id?'block':'none');velo2.classList.add('on')}
 function cerrarV2(){velo2.classList.remove('on')}
 $('cNo').onclick=$('eNo').onclick=$('rpNo').onclick=cerrarV2;
-$('rpOk').onclick=()=>{registrarDeForm(true);cerrarV2();$('msg').style.color='var(--ac)';$('msg').textContent='Datos reemplazados en Trabajadores.'};
+$('rpOk').onclick=()=>{registrarDeForm(editId&&$('rpNuevo').style.display!=='none'?'editar':true);cerrarV2();$('msg').style.color='var(--ac)';$('msg').textContent='Datos reemplazados en Trabajadores.'};
+$('rpNuevo').onclick=()=>{const ok=registrarDeForm()!==false;cerrarV2();$('msg').style.color=ok?'var(--ac)':'var(--err)';$('msg').textContent=ok?'Guardado como trabajador nuevo.':'Ya existe un trabajador con ese RUT y esa fecha de ingreso.'};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')cerrarV2()});
 montarFecha('c_ing');
 ['c_nombre','c_nac','c_calle','c_comuna'].forEach(i=>$(i).oninput=e=>e.target.value=e.target.value.replace(/[#,<>"'`\\{}]/g,''));
@@ -1262,9 +1270,14 @@ $('e_buscar').oninput=pintarElegir;
 // los que se generan desde «Nuevo trabajador» también quedan registrados
 $('bGuardar').onclick=()=>{
   desdeHist=false;soloGuardar=true;accion='guardar';const d=leer();soloGuardar=false;if(!d)return;
-  const m=$('msg');
-  if(registrarDeForm()===false){const o=TRAB.find(x=>x.rut===rutFmt($('f').elements.rut.value)&&x.ingreso===d.ingreso);
-    $('rpTxt').textContent=(o?o.nombre:'Ese trabajador')+' ya está guardado con el RUT '+d.rut+' y la fecha de ingreso '+d.ingreso+'. ¿Reemplazar sus datos por los del formulario?';abrirV2('vRepet');return}
+  const m=$('msg'),o=TRAB.find(x=>x.id===editId);
+  $('rpNuevo').style.display='none';
+  if(o&&(o.rut!==d.rut||o.ingreso!==d.ingreso)){   // editando uno cargado, pero cambió el RUT o la fecha de ingreso
+    $('rpTxt').textContent='Estás editando a '+o.nombre+' (ingreso '+o.ingreso+'). Cambiaste el RUT o la fecha de ingreso: ¿reemplazas sus datos o lo guardas como un trabajador nuevo?';
+    $('rpNuevo').style.display='';abrirV2('vRepet');return}
+  if(o){registrarDeForm('editar');m.style.color='var(--ac)';m.textContent='Datos de '+o.nombre+' actualizados en Trabajadores.';return}
+  if(registrarDeForm()===false){const o2=TRAB.find(x=>x.rut===d.rut&&x.ingreso===d.ingreso);
+    $('rpTxt').textContent=(o2?o2.nombre:'Ese trabajador')+' ya está guardado con el RUT '+d.rut+' y la fecha de ingreso '+d.ingreso+'. ¿Reemplazar sus datos por los del formulario?';abrirV2('vRepet');return}
   m.style.color='var(--ac)';m.textContent='Guardado en Trabajadores.';
 };
 // @@datos-adicionales
@@ -1277,6 +1290,7 @@ function fmtTel(v){let d=v.replace(/\D/g,'');if(d.length>9&&d.startsWith('56'))d
 $('f').elements.isapre.oninput=e=>e.target.value=e.target.value.replace(/[#,<>"'`\\{}]/g,'').toUpperCase();   // sin símbolos de código
 $('f').elements.telefono.oninput=e=>e.target.value=fmtTel(e.target.value);
 $('bLimpiar').onclick=()=>{
+  editId=null;
   $('dosNom').checked=false;
   ['nombre','rut','nacimiento','telefono','isapre'].forEach(k=>$('f').elements[k].value='');
   ['afp','salud','saludGrupo'].forEach(k=>$('f').elements[k].value='');alternaSalud();verNombre();
@@ -1300,7 +1314,7 @@ document.querySelectorAll('[data-pdf]').forEach(b=>b.onclick=()=>{
   desdeHist=false;accion='guardar';const d=leer();if(!d)return;
   const m=$('msg'),k=b.dataset.pdf;
   try{const {lista,carpeta}=archivosTrab(d,k==='zip'?['docs','irl','ficha']:[k]);
-    registrarDeForm();
+    registrarDeForm(editId?'editar':undefined);
     if(k==='zip')bajar(hacerZip(lista.map(x=>({nombre:carpeta+'/'+x.ruta,datos:x.datos}))),carpeta+'.zip');
     else bajar(new Blob([lista[0].datos],{type:'application/pdf'}),lista[0].ruta);
     m.style.color='var(--ac)';m.textContent=k==='zip'?'ZIP listo con '+lista.length+' archivos.':'Descargado: '+lista[0].ruta}
