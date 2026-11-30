@@ -314,8 +314,8 @@ main{max-width:868px;width:auto;margin:18px auto 36px;padding:20px;}
 /* ===== Tema Obra (por defecto): misma paleta de la pantalla de carga, sobrio y plano ===== */
 /* Modo claro / oscuro / automático: fondo liso igual al panel de cerámica (solo el tema "obra" y Halloween conservan su fondo propio) */
 :root:not([data-tema="obra"]):not(.halloween), :root:not([data-tema="obra"]):not(.halloween) body{background:var(--bg);}
-:root:not([data-tema="obra"]):not(.halloween) main{background:color-mix(in srgb,var(--panel) 55%,var(--bg));border:1px solid var(--border);border-top:2px solid var(--text);box-shadow:none;}
-:root:not([data-tema="obra"]):not(.halloween) .toolbar{border-top:2px solid var(--text);}
+:root:not([data-tema="obra"]):not(.halloween) main{background:var(--cuerpo-fondo);border:var(--cuerpo-borde);box-shadow:none;}   /* @@cuerpo-claro: igual que el Panel de Cerámica */
+:root:not([data-tema="obra"]):not(.halloween) .toolbar{border-top:var(--cuerpo-borde);}
 :root:not([data-tema="obra"]):not(.halloween) .titles h1{color:var(--text);}
 :root:not([data-tema="obra"]):not(.halloween) .titles p{color:var(--sub);}
 :root:not([data-tema="obra"]):not(.halloween) .brand-logo.lt{display:block !important;}
