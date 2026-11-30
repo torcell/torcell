@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><title>Generador de documentos · v7-html.37</title>
+<html lang="es"><head><meta charset="utf-8"><title>Generador de documentos · v7-html.38</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* @@corredera-reservada: lugar de la barra siempre reservado, invisible si no hace falta (misma regla que carga.css) */
 html{overflow-y:scroll;scrollbar-gutter:stable}
 html::-webkit-scrollbar{width:10px}html::-webkit-scrollbar-track{background:transparent}html::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--texto,#444) 34%,transparent)}
-/* ===== Generador de documentos · v7-html.37 · 2026-11-11 ===== */
+/* ===== Generador de documentos · v7-html.38 · 2026-11-11 ===== */
 /* ===== colores ===== */
 :root{--fondo:#0d1b24;--caja:#16262f;--campo:#112029;--linea:#3b5666;--texto:#f2f6f8;--suave:#9fb3bd;--ac:#6ec6e8;--ac2:#1f5a78;--err:#e8707f}
 [data-c=dorado]{--ac:#e0b45a;--ac2:#6b5320}[data-c=esmeralda]{--ac:#5fd3a0;--ac2:#1f6a4c}
@@ -174,7 +174,7 @@ body{padding:0}
  <nav>
   <a class="on" data-v="nuevo">Nuevo trabajador</a><a data-v="anexos">Anexos</a><a data-v="obra">Empresas y obras</a><a data-v="hist">Trabajadores</a><a data-v="fini">Finiquitos</a>
   <hr><a data-v="emp">Empresa</a><a data-v="apa">Apariencia</a>
-  <span class="ver">Versión v7-html.37</span><span id="nuevoMov" style="display:block;margin:6px 22px 0;width:max-content;background:var(--ac);color:var(--fondo);font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px">Nuevo: datos adicionales y ficha</span>
+  <span class="ver">Versión v7-html.38</span><span id="nuevoMov" style="display:block;margin:6px 22px 0;width:max-content;background:var(--ac);color:var(--fondo);font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px">Nuevo: descarga por separado</span>
  </nav>
  <div class="cuerpo">
   <!-- ===== nuevo trabajador ===== -->
@@ -205,9 +205,13 @@ body{padding:0}
     <div><label>Sueldo mínimo ($) *</label><div class="fila"><input id="sueldo" value="553.553" readonly style="flex:1"><button type="button" class="btn" id="bSueldo">Cambiar sueldo</button></div></div>
     <div><label>Fecha de ingreso * <span id="nuevoCal" style="background:var(--ac);color:var(--fondo);font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;margin-left:6px">Nuevo: calendario</span></label><div class="fila"><select id="dia" style="flex:none;width:76px"></select>de<select id="mes" style="flex:1" data-corto="1"></select>de<div class="fa"><input id="anio" readonly><button type="button" class="calbtn" id="calIng" aria-label="Abrir calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button></div></div></div>
    </div>
+   <div class="sec">DESCARGAR POR SEPARADO</div><div class="g"><div class="full acciones" style="grid-template-columns:1fr 1fr 1fr">
+    <button type="button" class="btn" data-pdf="contrato">CONTRATO</button><button type="button" class="btn" data-pdf="epp">ENTREGA DE EPP</button><button type="button" class="btn" data-pdf="reglamento">REGLAMENTO INTERNO</button>
+    <button type="button" class="btn" data-pdf="derecho">DERECHO A SABER</button><button type="button" class="btn" data-pdf="irl">IRL</button><button type="button" class="btn" data-pdf="ficha">FICHA CONTADORA</button>
+    <button type="button" class="btn ok" data-pdf="zip" style="grid-column:1/-1">ZIP CON TODO</button></div></div>
    <div class="sec">DESTINO</div><div class="g"><input id="carpeta" type="hidden"><div class="full hint" id="hintDest">Los PDF se bajan en un ZIP con la carpeta del trabajador (si eliges un solo documento, baja el PDF solo).</div>
    <div class="full"><label class="chk"><input type="checkbox" id="sepPdf"><span>Separar en un PDF por documento <span id="nuevoPdf" style="background:var(--ac);color:var(--fondo);font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;margin-left:6px">Nuevo</span></span></label><div class="hint" style="margin:0">Sin marcar sale un solo PDF con todos los documentos (el contrato va dos veces).</div></div>
-    <div class="full acciones" style="grid-template-columns:1fr 1fr 1fr"><button type="button" class="btn ok" id="bGuardar">GUARDAR</button><button type="button" class="btn" id="bLimpiar">LIMPIAR</button><button type="button" class="btn" id="bFicha">PDF PARA LA CONTADORA</button><button type="button" class="btn ok" data-acc="descargar" data-tipo="trab">DESCARGAR DOCUMENTOS</button><button type="button" class="btn ok gris" data-acc="imprimir" data-tipo="trab">IMPRIMIR</button></div><div class="full" id="msg"></div></div>
+    <div class="full acciones" style="grid-template-columns:1fr 1fr 1fr"><button type="button" class="btn ok" id="bGuardar">GUARDAR</button><button type="button" class="btn" id="bLimpiar">LIMPIAR</button><button type="button" class="btn ok" data-acc="descargar" data-tipo="trab">ELEGIR DOCUMENTOS</button><button type="button" class="btn ok gris" data-acc="imprimir" data-tipo="trab">IMPRIMIR</button></div><div class="full" id="msg"></div></div>
    </form>
   </section>
   <!-- ===== anexos ===== -->
@@ -308,7 +312,7 @@ body{padding:0}
  <div class="pie"><button type="button" class="btn ok" id="vOk" style="height:42px"></button><button type="button" class="btn" id="vNo">Cancelar</button></div>
 </div></div>
 <script>
-/* ===== generador.js · v7-html.37 · 2026-11-11 ===== */
+/* ===== generador.js · v7-html.38 · 2026-11-11 ===== */
 (function (root) {
 "use strict";
 var A = null;                       // fuentes, firma, derecho e irl (base64)
@@ -1265,14 +1269,24 @@ $('bLimpiar').onclick=()=>{
   $('calle').value='';$('num').value='';$('comuna').value='';$('cUser').value='';
   document.querySelectorAll('#f .mal').forEach(x=>x.classList.remove('mal'));
   $('msg').style.color='var(--ac)';$('msg').textContent='Formulario limpio.'};
-$('bFicha').onclick=()=>{
+// ===== @@descarga-separada: cada documento baja solo (sin ZIP) o todos juntos en un ZIP =====
+function archivosTrab(d,claves){
+  const cfg=cfgDe(d.obra),dat=datosGen(d,cfg),nom=seguro(dat.nombre),meta=t=>({title:t,author:EMPRESA.empleador_nombre}),lista=[];
+  claves.forEach(k=>{
+    if(k==='irl')lista.push({ruta:'IRL_ISRAEL_SEPULVEDA.pdf',datos:Gen.irl()});
+    else if(k==='ficha'){const t='Ficha contadora - '+dat.nombre_completo;lista.push({ruta:t+'.pdf',datos:Gen.unir([Gen.generarFicha(dat,cfg,true)],meta(t))})}
+    else{const p=FGEN[k](dat,cfg,true),t=(ORDEN.indexOf(k)+1)+' - '+ETQ[k]+' - '+nom;   // el contrato va dos veces
+      lista.push({ruta:t+'.pdf',datos:Gen.unir(k==='contrato'?[p,p]:[p],meta(t))})}});
+  return{lista,carpeta:nom+' - '+dat.rut}}
+document.querySelectorAll('[data-pdf]').forEach(b=>b.onclick=()=>{
   desdeHist=false;accion='guardar';const d=leer();if(!d)return;
-  const m=$('msg');
-  try{const cfg=cfgDe(d.obra),dat=datosGen(d,cfg);
-    const pdf=Gen.generarFicha(dat,cfg,true),t='Ficha - '+dat.nombre_completo;
-    bajar(new Blob([Gen.unir([pdf],{title:t,author:EMPRESA.empleador_nombre})],{type:'application/pdf'}),t+'.pdf');
-    m.style.color='var(--ac)';m.textContent='Ficha para la contadora lista.'}
-  catch(e){m.style.color='var(--err)';m.textContent='No se pudo crear la ficha: '+e.message}};
+  const m=$('msg'),k=b.dataset.pdf;
+  try{const {lista,carpeta}=archivosTrab(d,k==='zip'?[...ORDEN,'irl','ficha']:[k]);
+    registrarDeForm();
+    if(k==='zip')bajar(hacerZip(lista.map(x=>({nombre:carpeta+'/'+x.ruta,datos:x.datos}))),carpeta+'.zip');
+    else bajar(new Blob([lista[0].datos],{type:'application/pdf'}),lista[0].ruta);
+    m.style.color='var(--ac)';m.textContent=k==='zip'?'ZIP listo con '+lista.length+' archivos.':'Descargado: '+lista[0].ruta}
+  catch(e){m.style.color='var(--err)';m.textContent='No se pudo generar: '+e.message}});
 function registrarDeForm(reemp){const f=$('f');
   return agregarTrab({nombre:nombreContrato(limpio(f.elements.nombre.value).toUpperCase(),$('dosNom').checked),
     nombreCompleto:limpio(f.elements.nombre.value).toUpperCase(),dosNombres:$('dosNom').checked?'1':'0',
