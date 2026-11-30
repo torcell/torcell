@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><title>Generador de documentos · v7-html.34</title>
+<html lang="es"><head><meta charset="utf-8"><title>Generador de documentos · v7-html.35</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* @@corredera-reservada: lugar de la barra siempre reservado, invisible si no hace falta (misma regla que carga.css) */
 html{overflow-y:scroll;scrollbar-gutter:stable}
 html::-webkit-scrollbar{width:10px}html::-webkit-scrollbar-track{background:transparent}html::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--texto,#444) 34%,transparent)}
-/* ===== Generador de documentos · v7-html.34 · 2026-11-11 ===== */
+/* ===== Generador de documentos · v7-html.35 · 2026-11-11 ===== */
 /* ===== colores ===== */
 :root{--fondo:#0d1b24;--caja:#16262f;--campo:#112029;--linea:#3b5666;--texto:#f2f6f8;--suave:#9fb3bd;--ac:#6ec6e8;--ac2:#1f5a78;--err:#e8707f}
 [data-c=dorado]{--ac:#e0b45a;--ac2:#6b5320}[data-c=esmeralda]{--ac:#5fd3a0;--ac2:#1f6a4c}
@@ -174,7 +174,7 @@ body{padding:0}
  <nav>
   <a class="on" data-v="nuevo">Nuevo trabajador</a><a data-v="anexos">Anexos</a><a data-v="obra">Empresas y obras</a><a data-v="hist">Trabajadores</a><a data-v="fini">Finiquitos</a>
   <hr><a data-v="emp">Empresa</a><a data-v="apa">Apariencia</a>
-  <span class="ver">Versión v7-html.34</span><span id="nuevoMov" style="display:block;margin:6px 22px 0;width:max-content;background:var(--ac);color:var(--fondo);font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px">Nuevo: datos adicionales y ficha</span>
+  <span class="ver">Versión v7-html.35</span><span id="nuevoMov" style="display:block;margin:6px 22px 0;width:max-content;background:var(--ac);color:var(--fondo);font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px">Nuevo: datos adicionales y ficha</span>
  </nav>
  <div class="cuerpo">
   <!-- ===== nuevo trabajador ===== -->
@@ -290,6 +290,10 @@ body{padding:0}
   <div id="cMsg" class="hint" style="min-height:18px;margin-top:10px"></div>
   <div class="pie"><button type="button" class="btn ok" id="cOk" style="height:42px">Guardar y cerrar</button><button type="button" class="btn" id="cNo">Cancelar</button></div>
  </div>
+ <div class="ven" id="vRepet" role="dialog" aria-modal="true" style="display:none">
+  <h3>Trabajador ya guardado</h3><p class="sub" id="rpTxt"></p>
+  <div class="pie"><button type="button" class="btn ok" id="rpOk" style="height:42px">Reemplazar</button><button type="button" class="btn" id="rpNo">Cancelar</button></div>
+ </div>
  <div class="ven ancha" id="vElegir" role="dialog" aria-modal="true" style="display:none">
   <h3>Seleccionar trabajador</h3><p class="sub">Elige uno de los registrados.</p>
   <input id="e_buscar" placeholder="Buscar por nombre o RUT" style="margin:12px 0">
@@ -306,7 +310,7 @@ body{padding:0}
  <div class="pie"><button type="button" class="btn ok" id="vOk" style="height:42px"></button><button type="button" class="btn" id="vNo">Cancelar</button></div>
 </div></div>
 <script>
-/* ===== generador.js · v7-html.34 · 2026-11-11 ===== */
+/* ===== generador.js · v7-html.35 · 2026-11-11 ===== */
 (function (root) {
 "use strict";
 var A = null;                       // fuentes, firma, derecho e irl (base64)
@@ -821,6 +825,11 @@ function generarDerecho(d, cfg, raw) {
 }
 
 // ===== ficha para la contadora (solo datos del trabajador, sin texto de contrato) =====
+function fnacEdad(t) {                                           // dd/mm/aaaa (NN años)
+  var f = parsearFecha(t), h = new Date(), e = h.getFullYear() - f.y;
+  if (h.getMonth() + 1 < f.m || (h.getMonth() + 1 === f.m && h.getDate() < f.d)) e--;
+  return p2(f.d) + "/" + p2(f.m) + "/" + f.y + " (" + e + " años)";
+}
 function generarFicha(d, cfg, raw) {
   hoja(cfg);
   var pdf = new Pdf({ title: "Ficha de nuevo trabajador - " + d.nombre_completo, author: cfg.empleador_nombre || "" });
@@ -850,7 +859,7 @@ function generarFicha(d, cfg, raw) {
     y += 10;
   }
   var salud = d.salud ? d.salud + (d.salud === "Fonasa" && d.salud_grupo ? " · Grupo " + d.salud_grupo : "") : "";
-  bloque("Identificación", [["Nombre completo", d.nombre_completo], ["RUT", d.rut], ["Fecha de nacimiento", p2(parsearFecha(d.nac_corta).d) + "/" + p2(parsearFecha(d.nac_corta).m) + "/" + parsearFecha(d.nac_corta).y],
+  bloque("Identificación", [["Nombre completo", d.nombre_completo], ["RUT", d.rut], ["Fecha de nacimiento", fnacEdad(d.nac_corta)],
     ["Nacionalidad", d.nacionalidad], ["Estado civil", d.estado_civil]]);
   bloque("Contacto", [["Domicilio", d.domicilio], ["Correo electrónico", d.correo_trab], ["Teléfono", d.telefono]]);
   bloque("Previsión", [["AFP", d.afp], ["Salud", salud]]);
@@ -1109,8 +1118,9 @@ TRAB.forEach(t=>{if(t&&typeof t==='object'){t.ingreso=normFecha(t.ingreso);t.nac
 try{localStorage.setItem(CLAVE,JSON.stringify(TRAB))}catch(e){}
 function guardarTrab(){try{localStorage.setItem(CLAVE,JSON.stringify(TRAB))}catch(e){}
   if(typeof window.alGuardarTrabajadores==='function')window.alGuardarTrabajadores(TRAB)}
-function agregarTrab(t){
-  if(TRAB.some(x=>x.rut===t.rut&&x.ingreso===t.ingreso))return false;
+function agregarTrab(t,reemp){
+  const k=TRAB.findIndex(x=>x.rut===t.rut&&x.ingreso===t.ingreso);
+  if(k>=0){if(!reemp)return false;t.id=TRAB[k].id;TRAB[k]=t;guardarTrab();pintarHist();return true}
   t.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);TRAB.push(t);guardarTrab();pintarHist();return true}
 // ===== sincronización (la hace el Panel de Admin; solo no hace nada) =====
 // genLista: lo que hay en este aparato. genMezclar: agrega lo que llegó de la base de datos
@@ -1193,9 +1203,10 @@ $('hArch').onchange=e=>{
 
 // ===== ventanas: crear y elegir =====
 const velo2=$('velo2');
-function abrirV2(id){['vCrear','vElegir'].forEach(i=>$(i).style.display=i===id?'block':'none');velo2.classList.add('on')}
+function abrirV2(id){['vCrear','vElegir','vRepet'].forEach(i=>$(i).style.display=i===id?'block':'none');velo2.classList.add('on')}
 function cerrarV2(){velo2.classList.remove('on')}
-$('cNo').onclick=$('eNo').onclick=cerrarV2;velo2.onmousedown=e=>{if(e.target===velo2)cerrarV2()};
+$('cNo').onclick=$('eNo').onclick=$('rpNo').onclick=cerrarV2;
+$('rpOk').onclick=()=>{registrarDeForm(true);cerrarV2();$('msg').style.color='var(--ac)';$('msg').textContent='Datos reemplazados en Trabajadores.'};velo2.onmousedown=e=>{if(e.target===velo2)cerrarV2()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')cerrarV2()});
 montarFecha('c_ing');
 ['c_nombre','c_nac','c_calle','c_comuna'].forEach(i=>$(i).oninput=e=>e.target.value=e.target.value.replace(/[#,<>"'`\\{}]/g,''));
@@ -1230,7 +1241,8 @@ $('e_buscar').oninput=pintarElegir;
 $('bGuardar').onclick=()=>{
   desdeHist=false;soloGuardar=true;accion='guardar';const d=leer();soloGuardar=false;if(!d)return;
   const m=$('msg');
-  if(registrarDeForm()===false){m.style.color='var(--err)';m.textContent='Ya está guardado ese RUT con esa fecha de ingreso.';return}
+  if(registrarDeForm()===false){const o=TRAB.find(x=>x.rut===rutFmt($('f').elements.rut.value)&&x.ingreso===d.ingreso);
+    $('rpTxt').textContent=(o?o.nombre:'Ese trabajador')+' ya está guardado con el RUT '+d.rut+' y la fecha de ingreso '+d.ingreso+'. ¿Reemplazar sus datos por los del formulario?';abrirV2('vRepet');return}
   m.style.color='var(--ac)';m.textContent='Guardado en Trabajadores.';
 };
 function alternaSalud(){const v=$('f').elements.salud.value;$('gSalud').style.display=v==='Fonasa'?'':'none';$('gIsapre').style.display=v==='Isapre'?'':'none'}
@@ -1251,13 +1263,13 @@ $('bFicha').onclick=()=>{
     bajar(new Blob([Gen.unir([pdf],{title:t,author:EMPRESA.empleador_nombre})],{type:'application/pdf'}),t+'.pdf');
     m.style.color='var(--ac)';m.textContent='Ficha para la contadora lista.'}
   catch(e){m.style.color='var(--err)';m.textContent='No se pudo crear la ficha: '+e.message}};
-function registrarDeForm(){const f=$('f');
+function registrarDeForm(reemp){const f=$('f');
   return agregarTrab({nombre:[limpio(f.elements.nombres.value).split(' ')[0],limpio(f.elements.apPat.value),limpio(f.elements.apMat.value)].filter(Boolean).join(' ').toUpperCase(),
     nombres:limpio(f.elements.nombres.value).toUpperCase(),apPat:limpio(f.elements.apPat.value).toUpperCase(),apMat:limpio(f.elements.apMat.value).toUpperCase(),
     afp:f.elements.afp.value,salud:f.elements.salud.value,isapre:limpio(f.elements.isapre.value),saludGrupo:f.elements.saludGrupo.value,telefono:limpio(f.elements.telefono.value),rut:rutFmt(f.elements.rut.value),nacimiento:limpio(f.elements.nacimiento.value),
     nacionalidad:f.elements.nacionalidad.value,civil:f.elements.civil.value,rol:f.elements.rol.value,calle:limpio($('calle').value),num:$('num').value,
     comuna:limpio($('comuna').value),user:limpio($('cUser').value),prov:$('cProv').value,suf:$('cSuf').value,obra:f.elements.obra.value,
-    ingreso:fechaNum(dia.value,mes.value,$('anio').value),creado:new Date().toLocaleString('es-CL')})}
+    ingreso:fechaNum(dia.value,mes.value,$('anio').value),creado:new Date().toLocaleString('es-CL')},reemp)}
 
 // ===== obras registradas =====
 // se guardan en el navegador (gancho: window.alGuardarObras)
