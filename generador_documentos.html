@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><title>Generador de documentos · v7-html.35</title>
+<html lang="es"><head><meta charset="utf-8"><title>Generador de documentos · v7-html.36</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* @@corredera-reservada: lugar de la barra siempre reservado, invisible si no hace falta (misma regla que carga.css) */
 html{overflow-y:scroll;scrollbar-gutter:stable}
 html::-webkit-scrollbar{width:10px}html::-webkit-scrollbar-track{background:transparent}html::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--texto,#444) 34%,transparent)}
-/* ===== Generador de documentos · v7-html.35 · 2026-11-11 ===== */
+/* ===== Generador de documentos · v7-html.36 · 2026-11-11 ===== */
 /* ===== colores ===== */
 :root{--fondo:#0d1b24;--caja:#16262f;--campo:#112029;--linea:#3b5666;--texto:#f2f6f8;--suave:#9fb3bd;--ac:#6ec6e8;--ac2:#1f5a78;--err:#e8707f}
 [data-c=dorado]{--ac:#e0b45a;--ac2:#6b5320}[data-c=esmeralda]{--ac:#5fd3a0;--ac2:#1f6a4c}
@@ -174,7 +174,7 @@ body{padding:0}
  <nav>
   <a class="on" data-v="nuevo">Nuevo trabajador</a><a data-v="anexos">Anexos</a><a data-v="obra">Empresas y obras</a><a data-v="hist">Trabajadores</a><a data-v="fini">Finiquitos</a>
   <hr><a data-v="emp">Empresa</a><a data-v="apa">Apariencia</a>
-  <span class="ver">Versión v7-html.35</span><span id="nuevoMov" style="display:block;margin:6px 22px 0;width:max-content;background:var(--ac);color:var(--fondo);font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px">Nuevo: datos adicionales y ficha</span>
+  <span class="ver">Versión v7-html.36</span><span id="nuevoMov" style="display:block;margin:6px 22px 0;width:max-content;background:var(--ac);color:var(--fondo);font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px">Nuevo: datos adicionales y ficha</span>
  </nav>
  <div class="cuerpo">
   <!-- ===== nuevo trabajador ===== -->
@@ -182,9 +182,7 @@ body{padding:0}
    <div class="cab"><div><h1>Generador de documentos de contratación</h1><p class="sub">Contrato · EPP · Reglamento Interno · Derecho a Saber</p></div></div>
    <form id="f" autocomplete="off" novalidate>
    <div class="sec p">DATOS PERSONALES</div><div class="g">
-    <div class="full"><label>Nombres * <span style="font-weight:400;opacity:.7">(en el contrato sale solo el primero)</span></label><input name="nombres" placeholder="JUAN CARLOS"></div>
-    <div><label>Apellido paterno *</label><input name="apPat"></div>
-    <div><label>Apellido materno *</label><input name="apMat"></div>
+    <div class="full"><label>Nombre completo * <span style="font-weight:400;opacity:.7">(nombres y los dos apellidos)</span></label><input name="nombre" placeholder="JUAN CARLOS PÉREZ GONZÁLEZ" style="text-transform:uppercase"><label class="chk" style="margin-top:8px"><input type="checkbox" id="dosNom"><span>Poner los dos nombres en el contrato</span></label><div class="hint" id="nomPrev"></div></div>
     <div><label>RUT *</label><input name="rut" placeholder="12.345.678-5"></div>
     <div><label>Fecha de nacimiento * (dd/mm/aaaa)</label><div class="fa fw"><input name="nacimiento" placeholder="15/06/1981"><button type="button" class="calbtn" id="calNac" aria-label="Abrir calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button></div></div>
     <div><label>Nacionalidad *</label><select name="nacionalidad"><option>CHILENA</option><option>HAITIANA</option><option>VENEZOLANA</option><option>PERUANA</option><option>COLOMBIANA</option><option>BOLIVIANA</option></select></div>
@@ -310,7 +308,7 @@ body{padding:0}
  <div class="pie"><button type="button" class="btn ok" id="vOk" style="height:42px"></button><button type="button" class="btn" id="vNo">Cancelar</button></div>
 </div></div>
 <script>
-/* ===== generador.js · v7-html.35 · 2026-11-11 ===== */
+/* ===== generador.js · v7-html.36 · 2026-11-11 ===== */
 (function (root) {
 "use strict";
 var A = null;                       // fuentes, firma, derecho e irl (base64)
@@ -1028,18 +1026,25 @@ const velo=$('velo');let accion='',datosForm=null,soloGuardar=false;
 function casillas(el,lista){el.innerHTML='';lista.forEach(([k,t])=>{const l=document.createElement('label');l.className='chk';
   l.innerHTML='<input type="checkbox" checked>';const sp=document.createElement('span');sp.textContent=t;l.appendChild(sp);l.firstChild.dataset.k=k;el.appendChild(l)})}
 function juntar(){const g=el=>[...el.querySelectorAll('input:checked')].map(i=>i.dataset.k);return{docs:g($('vDocs')),fijos:g($('vFijos'))}}
+// ===== nombre completo -> nombre del contrato =====
+// apellidos = las dos últimas palabras (junta partículas: DE, DE LA, DEL, SAN...)
+const PART=['DE','DEL','LA','LAS','LOS','SAN','SANTA','Y','VAN','VON','DA','DI','MC'];
+function partirNombre(t){
+  const w=limpio(t).toUpperCase().split(' ').filter(Boolean),ap=[];
+  for(let k=0;k<2&&w.length>1;k++){let a=[w.pop()];while(w.length>1&&PART.includes(w[w.length-1]))a.unshift(w.pop());ap.unshift(a.join(' '))}
+  const nm=[];let pend=[];w.forEach(x=>{pend.push(x);if(!PART.includes(x)||pend.length>3){nm.push(pend.join(' '));pend=[]}});if(pend.length)nm.push(pend.join(' '));   // MARÍA DE LOS ÁNGELES = un nombre
+  return{nombres:nm,apellidos:ap}}
+function nombreContrato(t,dos){const p=partirNombre(t);return p.nombres.slice(0,dos?2:1).concat(p.apellidos).join(' ')}
+function verNombre(){const t=limpio($('f').elements.nombre.value);$('nomPrev').textContent=t?'En el contrato: '+nombreContrato(t.toUpperCase(),$('dosNom').checked):''}
 function leer(){
   const f=$('f'),d={};['rut','nacimiento','nacionalidad','civil','obra','rol'].forEach(k=>d[k]=limpio(f.elements[k].value));
-  d.nombres=limpio(f.elements.nombres.value);d.apPat=limpio(f.elements.apPat.value);d.apMat=limpio(f.elements.apMat.value);
-  d.nombre=[d.nombres.split(' ')[0],d.apPat,d.apMat].filter(Boolean).join(' ');d.nombreCompleto=[d.nombres,d.apPat,d.apMat].filter(Boolean).join(' ');
+  d.nombreCompleto=limpio(f.elements.nombre.value).toUpperCase();d.nombre=nombreContrato(d.nombreCompleto,$('dosNom').checked);
   const sa=f.elements.salud.value;d.afp=f.elements.afp.value;d.salud=sa==='Isapre'&&limpio(f.elements.isapre.value)?'Isapre '+limpio(f.elements.isapre.value):sa;d.saludGrupo=sa==='Fonasa'?f.elements.saludGrupo.value:'';d.telefono=limpio(f.elements.telefono.value);if(d.telefono)d.telefono='+56 '+d.telefono.replace(/^\+?56\s*/,'');
   d.domicilio=dom();d.correo=limpio($('cUser').value)+'@'+$('cProv').value+'.'+$('cSuf').value;
   d.sueldo=limpio($('sueldo').value);d.ingreso=fechaNum(dia.value,mes.value,$('anio').value);d.carpeta='';
   const falta=[];document.querySelectorAll('.mal').forEach(x=>x.classList.remove('mal'));
   const marca=(el,t)=>{(el.closest('.sel')||el).classList.add('mal');falta.push(t)};
-  if(!d.nombres)marca(f.elements.nombres,'nombres');
-  if(!d.apPat)marca(f.elements.apPat,'apellido paterno');
-  if(!d.apMat)marca(f.elements.apMat,'apellido materno');
+  if(d.nombreCompleto.split(' ').length<2)marca(f.elements.nombre,'nombre completo (nombre y apellidos)');
   if(!rutOk(d.rut))marca(f.elements.rut,'RUT válido');
   if(!/^\d{2}\/\d{2}\/\d{4}$/.test(d.nacimiento))marca(f.elements.nacimiento,'fecha de nacimiento');
   if(!d.domicilio)marca($('calle'),'domicilio');
@@ -1065,7 +1070,7 @@ function abrirDialogo(acc,tp){
 document.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>{desdeHist=false;abrirDialogo(b.dataset.acc,b.dataset.tipo||'trab')});
 $('f').onsubmit=e=>e.preventDefault();
 const cerrarVen=()=>velo.classList.remove('on');
-$('vNo').onclick=cerrarVen;velo.onmousedown=e=>{if(e.target===velo)cerrarVen()};
+$('vNo').onclick=cerrarVen;velo.addEventListener('wheel',e=>{if(e.target===velo)e.preventDefault()},{passive:false});   // fuera de la ventana: no se cierra ni se mueve la página
 document.addEventListener('keydown',e=>{if(e.key==='Escape')cerrarVen()});
 $('vOk').onclick=()=>{const s=juntar(),m=$(tipo==='anexo'?'msgA':desdeHist?'hMsg':'msg');s.tipo=tipo;
   if(!s.docs.length&&!s.fijos.length){m.style.color='var(--err)';m.textContent='Marca al menos un documento.';cerrarVen();return}
@@ -1148,9 +1153,7 @@ function pintarHist(){
 const elegido=()=>TRAB.find(t=>t.id===selId);
 function cargarEnForm(t,quedarse){
   const f=$('f');
-  let nn=t.nombres,ap=t.apPat,am=t.apMat;
-  if(!nn){const w=limpio(t.nombre).split(' ').filter(Boolean);if(w.length>=3){am=w.pop();ap=w.pop();nn=w.join(' ')}else if(w.length===2){nn=w[0];ap=w[1];am=''}else{nn=w[0]||'';ap='';am=''}}
-  f.elements.nombres.value=nn||'';f.elements.apPat.value=ap||'';f.elements.apMat.value=am||'';
+  f.elements.nombre.value=t.nombreCompleto||t.nombre;$('dosNom').checked=t.dosNombres==='1';verNombre();
   f.elements.afp.value=t.afp||'';f.elements.salud.value=t.salud||'';f.elements.saludGrupo.value=t.saludGrupo||'';f.elements.isapre.value=t.isapre||'';f.elements.telefono.value=t.telefono||'';alternaSalud();
   f.elements.rut.value=t.rut;f.elements.nacimiento.value=t.nacimiento;
   f.elements.nacionalidad.value=t.nacionalidad;f.elements.civil.value=t.civil;f.elements.rol.value=t.rol;
@@ -1170,7 +1173,7 @@ function pasarAAnexo(t){poner('a_nombre',t.nombre);poner('a_rut',t.rut);const c=
   if(![...$('a_cargo').options].some(o=>o.text===c))$('a_cargo').add(new Option(c));$('a_cargo').value=c;poner('a_func',c);$('a_cargo').refrescar&&$('a_cargo').refrescar()}
 
 // ===== exportar e importar historial =====
-const CAMPOS_T=['nombres','apPat','apMat','afp','salud','isapre','saludGrupo','telefono','nombre','rut','nacimiento','nacionalidad','civil','rol','calle','num','comuna','user','prov','suf','obra','ingreso','creado'];
+const CAMPOS_T=['nombreCompleto','dosNombres','afp','salud','isapre','saludGrupo','telefono','nombre','rut','nacimiento','nacionalidad','civil','rol','calle','num','comuna','user','prov','suf','obra','ingreso','creado'];
 $('hExp').onclick=()=>{
   if(!TRAB.length){$('hMsg').style.color='var(--err)';$('hMsg').textContent='No hay trabajadores para exportar.';return}
   const d=new Date(),f=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -1203,10 +1206,11 @@ $('hArch').onchange=e=>{
 
 // ===== ventanas: crear y elegir =====
 const velo2=$('velo2');
+velo2.addEventListener('wheel',e=>{if(e.target===velo2)e.preventDefault()},{passive:false});
 function abrirV2(id){['vCrear','vElegir','vRepet'].forEach(i=>$(i).style.display=i===id?'block':'none');velo2.classList.add('on')}
 function cerrarV2(){velo2.classList.remove('on')}
 $('cNo').onclick=$('eNo').onclick=$('rpNo').onclick=cerrarV2;
-$('rpOk').onclick=()=>{registrarDeForm(true);cerrarV2();$('msg').style.color='var(--ac)';$('msg').textContent='Datos reemplazados en Trabajadores.'};velo2.onmousedown=e=>{if(e.target===velo2)cerrarV2()};
+$('rpOk').onclick=()=>{registrarDeForm(true);cerrarV2();$('msg').style.color='var(--ac)';$('msg').textContent='Datos reemplazados en Trabajadores.'};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')cerrarV2()});
 montarFecha('c_ing');
 ['c_nombre','c_nac','c_calle','c_comuna'].forEach(i=>$(i).oninput=e=>e.target.value=e.target.value.replace(/[#,<>"'`\\{}]/g,''));
@@ -1247,10 +1251,12 @@ $('bGuardar').onclick=()=>{
 };
 function alternaSalud(){const v=$('f').elements.salud.value;$('gSalud').style.display=v==='Fonasa'?'':'none';$('gIsapre').style.display=v==='Isapre'?'':'none'}
 $('f').elements.salud.onchange=alternaSalud;
+$('f').elements.nombre.oninput=e=>{e.target.value=e.target.value.replace(/[#,<>"'`\\{}]/g,'').toUpperCase();verNombre()};$('dosNom').onchange=verNombre;
 $('f').elements.telefono.oninput=e=>e.target.value=e.target.value.replace(/[^\d+\s]/g,'');
 $('bLimpiar').onclick=()=>{
-  ['nombres','apPat','apMat','rut','nacimiento','telefono','isapre'].forEach(k=>$('f').elements[k].value='');
-  ['afp','salud','saludGrupo'].forEach(k=>$('f').elements[k].value='');alternaSalud();
+  $('dosNom').checked=false;
+  ['nombre','rut','nacimiento','telefono','isapre'].forEach(k=>$('f').elements[k].value='');
+  ['afp','salud','saludGrupo'].forEach(k=>$('f').elements[k].value='');alternaSalud();verNombre();
   $('calle').value='';$('num').value='';$('comuna').value='';$('cUser').value='';
   document.querySelectorAll('#f .mal').forEach(x=>x.classList.remove('mal'));
   $('msg').style.color='var(--ac)';$('msg').textContent='Formulario limpio.'};
@@ -1264,8 +1270,8 @@ $('bFicha').onclick=()=>{
     m.style.color='var(--ac)';m.textContent='Ficha para la contadora lista.'}
   catch(e){m.style.color='var(--err)';m.textContent='No se pudo crear la ficha: '+e.message}};
 function registrarDeForm(reemp){const f=$('f');
-  return agregarTrab({nombre:[limpio(f.elements.nombres.value).split(' ')[0],limpio(f.elements.apPat.value),limpio(f.elements.apMat.value)].filter(Boolean).join(' ').toUpperCase(),
-    nombres:limpio(f.elements.nombres.value).toUpperCase(),apPat:limpio(f.elements.apPat.value).toUpperCase(),apMat:limpio(f.elements.apMat.value).toUpperCase(),
+  return agregarTrab({nombre:nombreContrato(limpio(f.elements.nombre.value).toUpperCase(),$('dosNom').checked),
+    nombreCompleto:limpio(f.elements.nombre.value).toUpperCase(),dosNombres:$('dosNom').checked?'1':'0',
     afp:f.elements.afp.value,salud:f.elements.salud.value,isapre:limpio(f.elements.isapre.value),saludGrupo:f.elements.saludGrupo.value,telefono:limpio(f.elements.telefono.value),rut:rutFmt(f.elements.rut.value),nacimiento:limpio(f.elements.nacimiento.value),
     nacionalidad:f.elements.nacionalidad.value,civil:f.elements.civil.value,rol:f.elements.rol.value,calle:limpio($('calle').value),num:$('num').value,
     comuna:limpio($('comuna').value),user:limpio($('cUser').value),prov:$('cProv').value,suf:$('cSuf').value,obra:f.elements.obra.value,
