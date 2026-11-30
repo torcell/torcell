@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><title>Generador de documentos · v7-html.40</title>
+<html lang="es"><head><meta charset="utf-8"><title>Generador de documentos · v7-html.41</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* @@corredera-reservada: lugar de la barra siempre reservado, invisible si no hace falta (misma regla que carga.css) */
 html{overflow-y:scroll;scrollbar-gutter:stable}
 html::-webkit-scrollbar{width:10px}html::-webkit-scrollbar-track{background:transparent}html::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--texto,#444) 34%,transparent)}
-/* ===== Generador de documentos · v7-html.40 · 2026-11-11 ===== */
+/* ===== Generador de documentos · v7-html.41 · 2026-11-11 ===== */
 /* ===== colores ===== */
 :root{--fondo:#0d1b24;--caja:#16262f;--campo:#112029;--linea:#3b5666;--texto:#f2f6f8;--suave:#9fb3bd;--ac:#6ec6e8;--ac2:#1f5a78;--err:#e8707f}
 [data-c=dorado]{--ac:#e0b45a;--ac2:#6b5320}[data-c=esmeralda]{--ac:#5fd3a0;--ac2:#1f6a4c}
@@ -174,7 +174,7 @@ body{padding:0}
  <nav>
   <a class="on" data-v="nuevo">Nuevo trabajador</a><a data-v="anexos">Anexos</a><a data-v="obra">Empresas y obras</a><a data-v="hist">Trabajadores</a><a data-v="fini">Finiquitos</a>
   <hr><a data-v="emp">Empresa</a><a data-v="apa">Apariencia</a>
-  <span class="ver">Versión v7-html.40</span><span id="nuevoMov" style="display:block;margin:6px 22px 0;width:max-content;background:var(--ac);color:var(--fondo);font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px">Nuevo: descarga por separado</span>
+  <span class="ver">Versión v7-html.41</span><span id="nuevoMov" style="display:block;margin:6px 22px 0;width:max-content;background:var(--ac);color:var(--fondo);font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px">Nuevo: descarga por separado</span>
  </nav>
  <div class="cuerpo">
   <!-- ===== nuevo trabajador ===== -->
@@ -314,7 +314,7 @@ body{padding:0}
  <div class="pie"><button type="button" class="btn ok" id="vOk" style="height:42px"></button><button type="button" class="btn" id="vNo">Cancelar</button></div>
 </div></div>
 <script>
-/* ===== generador.js · v7-html.40 · 2026-11-11 ===== */
+/* ===== generador.js · v7-html.41 · 2026-11-11 ===== */
 (function (root) {
 "use strict";
 var A = null;                       // fuentes, firma, derecho e irl (base64)
@@ -1269,6 +1269,7 @@ $('f').elements.nombre.oninput=e=>{e.target.value=e.target.value.replace(/[#,<>"
 // @@telefono: 9 6214 9633 (un dígito, espacio, 4, espacio, 4)
 function fmtTel(v){let d=v.replace(/\D/g,'');if(d.length>9&&d.startsWith('56'))d=d.slice(2);d=d.slice(0,9);
   return[d.slice(0,1),d.slice(1,5),d.slice(5,9)].filter(Boolean).join(' ')}
+$('f').elements.isapre.oninput=e=>e.target.value=e.target.value.replace(/[#,<>"'`\\{}]/g,'').toUpperCase();   // sin símbolos de código
 $('f').elements.telefono.oninput=e=>e.target.value=fmtTel(e.target.value);
 $('bLimpiar').onclick=()=>{
   $('dosNom').checked=false;
