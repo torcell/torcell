@@ -92,3 +92,9 @@ html{overflow-y:scroll;scrollbar-gutter:stable;}
 :where(html)::-webkit-scrollbar{width:10px;height:10px;}
 :where(html)::-webkit-scrollbar-track,:where(html)::-webkit-scrollbar-corner{background:transparent;}
 :where(html)::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--text,#444) 34%,transparent);}
+
+/* @@corredera-cajas: lo mismo para las ventanas y cajas con scroll propio: el lugar de la barra queda reservado y la pista invisible, así al cambiar de pestaña o de contenido el ancho no se corre. Una sola lista para todas las páginas */
+.sg-lista,.vel .ven.ancha,.ven.ancha,.modal,.dlgc,#sugC,#e_lista,.lg-cuerpo{scrollbar-gutter:stable;}
+:where(.sg-lista,.ven.ancha,.modal,.dlgc,#sugC,#e_lista,.lg-cuerpo)::-webkit-scrollbar{width:10px;height:10px;}
+:where(.sg-lista,.ven.ancha,.modal,.dlgc,#sugC,#e_lista,.lg-cuerpo)::-webkit-scrollbar-track,:where(.sg-lista,.ven.ancha,.modal,.dlgc,#sugC,#e_lista,.lg-cuerpo)::-webkit-scrollbar-corner{background:transparent;}
+:where(.sg-lista,.ven.ancha,.modal,.dlgc,#sugC,#e_lista,.lg-cuerpo)::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--text,#444) 34%,transparent);}
