@@ -8,9 +8,9 @@
 <link rel="stylesheet" href="carga.css?v=8">
 <title>Proyección Lógica · Obra Bellavista</title>
 <!-- Proyección Lógica v0.4.3 -->
-<script id="temasComun">(function(){var K='obraTemaComun',L=[["claro", "Claro"], ["oscuro", "Oscuro"], ["obra", "Obra"], ["azul-proy", "Azul Proyección"]],D='sistema';
+<script id="temasComun">(function(){var K='obraTemaComun',L=[["claro", "Claro"], ["oscuro", "Oscuro"], ["obra", "Obra"], ["pareja", "Cuadrícula Pareja"], ["azul-proy", "Azul Proyección"]],D='sistema';
 function ok(v){for(var i=0;i<L.length;i++)if(L[i][0]===v)return true;return false;}
-function pon(t){document.documentElement.setAttribute('data-tema',t);}
+function pon(t){/*@@fondo-pareja-temporal*/var p=t==='pareja';document.documentElement.setAttribute('data-tema',p?'obra':t);if(p)document.documentElement.setAttribute('data-fondo','pareja');else document.documentElement.removeAttribute('data-fondo');}
 var t='';try{t=localStorage.getItem(K)||'';}catch(e){}
 if(!ok(t))t=D==='sistema'?(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'oscuro':'claro'):D;
 pon(t);
