@@ -1263,7 +1263,10 @@ function estado(reg, t = CORTE){
 const EST = { nd: ["Sin datos", "sindatos"], ok: ["Terminado", "terminado"], run: ["En curso", "encurso"], free: ["Liberado", "liberado"], wait: ["Pendiente", "pendiente"], block: ["Bloqueado", "bloqueado"] };
 REG.forEach(r => { r.est = r.sinDatos ? "nd" : estado(r); if (CONFIG.modoReal && r.est === "free" && !r.preds.length) r.est = "wait"; });
 if (CONFIG.modoReal) { EST.wait = ["Sin empezar", "pendiente"]; EST.free = ["Listo para empezar", "liberado"]; }
-const regsDe = c => REG.filter(r => r.p === c);
+// @@eficiencia-regs: el índice se arma una sola vez (antes se filtraba todo REG en cada llamada)
+const REG_POR_P = {};
+REG.forEach(r => (REG_POR_P[r.p] = REG_POR_P[r.p] || []).push(r));
+const regsDe = c => REG_POR_P[c] || [];
 const regDeRecinto = (c, rec) => regBy[key(c, PBY[c].unidad === "nivel" ? nivelLabel(rec.nivel) : rec.codigo)];
 const MR = !!CONFIG.modoReal;
 const m2De = (c, rec) => { const g = regDeRecinto(c, rec); return g && g.areas ? g.areas.reduce((s, a) => s + a.m2, 0) : 0; };
@@ -2457,4 +2460,4 @@ iniciar();
   document.addEventListener('touchmove', e => { if(abierta() && !puedeMover(e.target, y0 - e.touches[0].clientY)) e.preventDefault(); }, {passive: false});
 })();
 </script>
-<!-- ==== VERSION: Avance de obra · v1.0.27 · 01-12-2026 ==== -->
+<!-- ==== VERSION: Avance de obra · v1.0.28 · 01-12-2026 ==== -->

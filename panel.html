@@ -2126,7 +2126,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.73.251';
+const APP_VERSION = '0.73.252';
 const BACKEND_REQUERIDO = 151;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -8622,7 +8622,7 @@ function generarLiquidacionInterna(){
     if(rowsConNota.length){
       document.getElementById('liqObsIntro').textContent = `${worker} tiene ${rowsConNota.length} partida(s) con una observación registrada:`;
       document.getElementById('liqObsLista').innerHTML = rowsConNota.map(r =>
-        `<div style="font-size:12px;margin-bottom:6px;"><b>${r.label} — ${r.area}</b> (${r.piso}): <i>${r.nota}</i></div>`).join('');
+        `<div style="font-size:12px;margin-bottom:6px;"><b>${esc(r.label)} — ${esc(r.area)}</b> (${esc(r.piso)}): <i>${esc(r.nota)}</i></div>`).join('');
       liqObsOverlay.classList.add('show');
     } else {
       pendingLiqFinalize(false);
@@ -8699,7 +8699,7 @@ function liqRebuildDoc(){
   const obsHtml = (m.observaciones && m.observaciones.length) ? `
       <div class="liq-obs-block">
         <h4 style="margin:14px 0 6px;font-size:12.5px;">Observaciones</h4>
-        ${m.observaciones.map(o => `<div style="font-size:11.5px;margin-bottom:4px;"><b>${o.label} — ${o.area}</b> (${o.piso}): <i>${o.nota}</i></div>`).join('')}
+        ${m.observaciones.map(o => `<div style="font-size:11.5px;margin-bottom:4px;"><b>${esc(o.label)} — ${esc(o.area)}</b> (${esc(o.piso)}): <i>${esc(o.nota)}</i></div>`).join('')}
       </div>` : '';
   const cierreHtml = (m.excluidosPorCierre > 0) ? `
       <div class="liq-fuera-cierre">
