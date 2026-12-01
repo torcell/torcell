@@ -2082,13 +2082,13 @@ function renderElev(){
         const d = deptos.find(x => x.nivel === n && x.col === c);
         if (!d) { h += `<span class="gap" title="No existe ${n * 100 + c}"></span>`; continue; }
         const k = claseRec(d);
-        h += `<button class="cell ${k.cls}" style="${k.style}" data-cod="${d.codigo}" data-tipfn="rec" aria-label="${d.nombre}">${n * 100 + c}</button>`;
+        h += `<button class="cell ${k.cls}" style="${k.style}" data-cod="${d.codigo}" data-tipfn="rec" aria-label="${esc(d.nombre)}">${n * 100 + c}</button>`;
       }
       const pa = pasillos.find(x => x.nivel === n), kp = claseRec(pa);
-      h += `<button class="cell pas ${kp.cls}" style="${kp.style}" data-cod="${pa.codigo}" data-tipfn="rec" aria-label="${pa.nombre}">PAS</button>`;
+      h += `<button class="cell pas ${kp.cls}" style="${kp.style}" data-cod="${pa.codigo}" data-tipfn="rec" aria-label="${esc(pa.nombre)}">PAS</button>`;
     }
     h += `<span></span>` + ascensores.filter(x => x.nivel === n).map(a => { const k = claseRec(a);
-      return `<button class="cell ${k.cls}" style="${k.style}" data-cod="${a.codigo}" data-tipfn="rec" aria-label="${a.nombre}">A${a.asc}</button>`; }).join("");
+      return `<button class="cell ${k.cls}" style="${k.style}" data-cod="${a.codigo}" data-tipfn="rec" aria-label="${esc(a.nombre)}">A${a.asc}</button>`; }).join("");
     h += `</div>`;
     if (n === 1) h += `<div class="ground" aria-hidden="true"></div>`;
   });
@@ -2290,7 +2290,7 @@ function renderTipos(){
   const pc = (t, k, v) => t.conf.includes(k) ? `${v} <span class="pill soft">por confirmar</span>` : v;
   const rows = Object.entries(CONFIG.tipologias).map(([k, t]) => {
     const ds = deptos.filter(d => d.tipologia === k);
-    return `<tr><td style="white-space:nowrap"><b>${t.nombre}</b></td><td class="mono" style="white-space:nowrap">${t.cols}</td><td>${pc(t, "dorm", t.dorm)}</td><td class="num mono">${t.cant.puertas}</td><td class="num mono">${t.cant.ventanas}</td><td class="num mono">${t.cant.ventanales}</td><td>${pc(t, "banoTipo", t.cant.banos + " · " + t.banoTipo.toLowerCase())}</td><td>Sí</td><td class="num mono">${ds.length}</td><td class="muted">${esc(t.detalle)}</td></tr>`;
+    return `<tr><td style="white-space:nowrap"><b>${esc(t.nombre)}</b></td><td class="mono" style="white-space:nowrap">${t.cols}</td><td>${pc(t, "dorm", t.dorm)}</td><td class="num mono">${t.cant.puertas}</td><td class="num mono">${t.cant.ventanas}</td><td class="num mono">${t.cant.ventanales}</td><td>${pc(t, "banoTipo", t.cant.banos + " · " + t.banoTipo.toLowerCase())}</td><td>Sí</td><td class="num mono">${ds.length}</td><td class="muted">${esc(t.detalle)}</td></tr>`;
   }).join("");
   const tot = k => deptos.reduce((s, d) => s + cantRec(d)[k], 0);
   $("tblTipos").innerHTML = `<thead><tr><th>Tipo</th><th>Deptos</th><th>Dormitorios</th><th class="num">Puertas</th><th class="num">Ventanas</th><th class="num">${T("ventanal", "Ventanales")}</th><th>${T("tina", "Baño")}</th><th>${T("terraza")}</th><th class="num">Cantidad</th><th>Detalle</th></tr></thead><tbody>${rows}
@@ -2369,7 +2369,7 @@ function abrirFicha(cod){
   const ok = ps.filter(p => regDeRecinto(p.cod, r).est === "ok").length;
   const q = cantRec(r), ex = CONFIG.excepciones[r.codigo];
   const cantHtml = q ? `<dt>Puertas</dt><dd>${q.puertas}</dd><dt>${T("ventanal", "Ventanas")}</dt><dd>${q.ventanas} ventana${q.ventanas === 1 ? "" : "s"} + ${q.ventanales} ventanal${q.ventanales === 1 ? "" : "es"}</dd><dt>${T("tina", "Baño")}</dt><dd>${q.banos} · con ${tip.banoTipo.toLowerCase()}</dd><dt>${T("terraza")}</dt><dd>${q.terrazas ? "Sí" : "No"}</dd>` : "";
-  $("mBody").innerHTML = `${ex ? `<span class="pill late" style="align-self:flex-start">${esc(ex.nota)}</span>` : ""}<dl class="facts"><dt>Tipo</dt><dd>${r.tipo}</dd>${tip ? `<dt>${T("tipologia")}</dt><dd>${tip.nombre} · ${tip.desc}</dd>` : ""}${cantHtml}<dt>Terminadas</dt><dd>${ok} de ${ps.length} partidas</dd></dl>
+  $("mBody").innerHTML = `${ex ? `<span class="pill late" style="align-self:flex-start">${esc(ex.nota)}</span>` : ""}<dl class="facts"><dt>Tipo</dt><dd>${r.tipo}</dd>${tip ? `<dt>${T("tipologia")}</dt><dd>${esc(tip.nombre)} · ${esc(tip.desc)}</dd>` : ""}${cantHtml}<dt>Terminadas</dt><dd>${ok} de ${ps.length} partidas</dd></dl>
     <div class="tbl-wrap"><table><thead><tr><th>Partida</th><th>Estado</th><th>Término prog.</th><th>Término real</th></tr></thead><tbody>` +
     ps.map(p => { const g = regDeRecinto(p.cod, r);
       return `<tr><td>${T(p.cod, esc(p.nom))}</td><td>${pill(g.est)}</td><td class="mono">${fmtC(wdDate(g.pf))}</td><td class="mono">${g.est === "ok" ? fmtC(wdDate(g.rf)) : "—"}</td></tr>`; }).join("") + `</tbody></table></div>`;
@@ -2460,4 +2460,4 @@ iniciar();
   document.addEventListener('touchmove', e => { if(abierta() && !puedeMover(e.target, y0 - e.touches[0].clientY)) e.preventDefault(); }, {passive: false});
 })();
 </script>
-<!-- ==== VERSION: Avance de obra · v1.0.28 · 01-12-2026 ==== -->
+<!-- ==== VERSION: Avance de obra · v1.0.29 · 01-12-2026 ==== -->

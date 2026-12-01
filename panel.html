@@ -2126,7 +2126,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.73.252';
+const APP_VERSION = '0.73.253';
 const BACKEND_REQUERIDO = 151;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -4773,10 +4773,10 @@ function priceLinesHtml(cell, st, sinBoton){
 
 function notaHtml(cell, st){
   if(puede('notas')){
-    const label = st.nota ? ('Observación: ' + st.nota) : '+ Observación';
-    return `<button class="nota-btn-single" data-id="${cell.id}" title="${st.nota ? st.nota.replace(/"/g,'&quot;') : 'Agregar observación'}">${label}</button>`;
+    const label = st.nota ? ('Observación: ' + esc(st.nota)) : '+ Observación';
+    return `<button class="nota-btn-single" data-id="${cell.id}" title="${st.nota ? esc(st.nota) : 'Agregar observación'}">${label}</button>`;
   }
-  const text = st.nota ? st.nota : 'No hay observaciones';
+  const text = st.nota ? esc(st.nota) : 'No hay observaciones';
   const emptyCls = st.nota ? '' : ' nota-empty';
   return `<div class="nota-row"><div class="nota-line${emptyCls}">${text}</div></div>`;
 }
