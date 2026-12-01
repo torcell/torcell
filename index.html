@@ -451,7 +451,7 @@
 </style>
 </head>
 <body>
-<script src="carga.js?v=11"></script>
+<script src="carga.js?v=12"></script>
 <script>
 // ===== carga que viene de otra página: llega llena y se cierra acá =====
 (function(){
@@ -688,6 +688,7 @@ function resultado(res, recordar, via){
     if(res.error === 'dispositivo_ocupado'){ sacudir(); gate.pin = ''; gatePintar(); gateMensaje(res.tipo === 'unico' ? 'Esta cuenta ya está abierta en otro aparato. Por defecto solo se permite 1 aparato por cuenta. Cierra la sesión allá o pídele al administrador que te autorice un celular/tablet.' : 'Esta cuenta ya está abierta en otro ' + (res.tipo === 'pc' ? 'computador' : 'celular o tablet') + '. Cierra la sesión allá o pídele al administrador que libere el cupo.', true); return; }
     if(res.error === 'ocupado'){ gateMensaje('El servidor sigue ocupado. Tu PIN no se contó como error; toca Entrar de nuevo en unos segundos.', true); return; }
     if(res.error === 'bloqueado'){ gate.pin = ''; gatePintar(); bloqueadoFlujo(res); return; }
+    if(res.error === 'fuera_horario'){ gate.pin = ''; gatePintar(); fueraHorarioFlujo(res); return; }
     if(res.error === 'demasiados_intentos'){ sacudir(); gate.pin = ''; gatePintar(); gateBloquear(30, 'Demasiados intentos seguidos.'); return; }
     if(via === 'google'){ gateMensaje('Ese Gmail no está autorizado. Pídele al administrador que lo agregue.', true); return; }
     gate.fallos++; sacudir(); gate.pin = ''; gatePintar();
@@ -698,7 +699,7 @@ function resultado(res, recordar, via){
   if(!SECC_BASE[res.rol]){ gateMensaje('Esa cuenta no tiene un cargo válido en la pestaña "Usuarios".', true); return; }
   gate.pin = ''; gate.fallos = 0; gatePintar();
   if(!Array.isArray(res.secciones)) res.secciones = SECC_BASE[res.rol].slice();
-  guardarHub({token: res.token || '', nombre: res.nombre || '', rol: res.rol, secciones: res.secciones, recordar: !!recordar});
+  guardarHub({token: res.token || '', nombre: res.nombre || '', rol: res.rol, secciones: res.secciones, recordar: !!recordar, proximoCambioHorario: res.proximoCambioHorario || null});
   bienvenida(res).then(() => elegir(res, recordar));
 }
 const CARGO_TXT = {1: 'Administrador', 2: 'Supervisor', 3: 'Trabajador', 4: 'Jefe de Terreno', 5: 'Calidad', 6: 'Oficina Técnica', 7: 'Jefe de Bodega'};
@@ -734,6 +735,12 @@ async function bloqueadoFlujo(res){
   gate.bloqueado = true; gatePintar();
   const txt = res.permanente ? 'Usuario bloqueado. Comunícate conmigo (Ismael) para desbloquear.' : 'Usuario bloqueado hasta el ' + new Date(res.hasta).toLocaleDateString('es-CL') + '.';
   await bienvenida(res, txt);
+  gate.bloqueado = false; gate.pin = ''; gate.fallos = 0; gateMensaje(''); gatePintar();
+  pantalla('lgPin');
+}
+async function fueraHorarioFlujo(res){
+  gate.bloqueado = true; gatePintar();
+  await bienvenida(res, res.mensaje || 'Fuera de horario de conexión (08:00 a 18:00, lunes a viernes).');
   gate.bloqueado = false; gate.pin = ''; gate.fallos = 0; gateMensaje(''); gatePintar();
   pantalla('lgPin');
 }
@@ -903,4 +910,4 @@ function iniciarGoogle(){
 </script>
 </body>
 </html>
-<!-- ==== VERSION: Inicio / login · v1.1.23 · 29-11-2026 ==== -->
+<!-- ==== VERSION: Inicio / login · v1.1.24 · 01-12-2026 ==== -->

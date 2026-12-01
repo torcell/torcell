@@ -333,7 +333,7 @@ header.top .cs-btn{height:34px;width:170px;padding:0 10px;}
 <body>
 <div id="cargaGlobal" role="status" aria-live="polite"><div class="cg3 cgabre" id="cgV3"><div class="cgbd cgt"></div><div class="cgbd cgbt"></div><div class="cgfondo"></div><div class="cgin" id="cgIn"><small>Obra Bellavista, La Florida</small><b id="cgTit">Cargando Panel de Admin</b><div class="cgcarga"><div class="cgpista" role="progressbar" aria-label="Cargando" id="cgPista"><div class="cgrell" id="cgRell"></div></div><div class="cgest" id="cgEst">0%</div><div class="cgscan" id="cgScan" aria-hidden="true"></div></div><div class="cgmsg" id="cgMsg"></div><div class="cgerr" id="cgErr" aria-live="assertive"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3 22 20.5H2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter"/><path d="M12 9.5v5.2" stroke="currentColor" stroke-width="2.2"/><rect x="11" y="16.4" width="2" height="2" fill="currentColor"/></svg><span id="cgErrTxt"></span></div></div></div></div>
 <script>try{if(sessionStorage.getItem('cargaEntrando')==='1')document.getElementById('cgV3').className='cg3 cgquieta';}catch(e){}</script>
-<script src="carga.js?v=11"></script>
+<script src="carga.js?v=12"></script>
 <script src="rendimiento.js?v=27"></script><!-- @@rendimiento-comun -->
 <script>if(!window.CargaPagina){var o=document.getElementById('cargaGlobal');if(o)o.style.display='none';window.CargaPagina={el:null,cortar:function(){},espera:function(){},hecho:function(){},mensaje:function(){},fin:function(){return Promise.resolve();},error:function(d){if(d)location.replace(d);return Promise.resolve();},salir:function(d){if(d)location.replace(d);return Promise.resolve();}};window.salirConError=function(d){if(d)location.replace(d);};}</script>
 
@@ -382,13 +382,13 @@ const H = hub(), TOKEN = H && H.token || '', DB_URL = ls('progresoObraDbUrl') ||
 const BD = (function(){
   const g = () => { try{ return JSON.parse(ls('pruebaAdminHtml')); }catch(e){ return null; } };
   const estado = g() || {
-    usuarios:[{fila:2,nombre:'Silvia Gonzalez',cargo:'Calidad',rol:5,bloqueo:null,base:['calidad'],extra:[],doble:true,dobleBase:true},
-      {fila:3,nombre:'Alejandro Sandoval',cargo:'Jefe de Terreno',rol:4,bloqueo:null,base:['terreno','calidad','avance'],extra:[],doble:false},
-      {fila:4,nombre:'Edwin Carroz',cargo:'Oficina Técnica',rol:6,bloqueo:null,base:['oficina','avance'],extra:[],doble:false},
-      {fila:8,nombre:'Jefe de Bodega',cargo:'Jefe de Bodega',rol:7,bloqueo:null,base:['bodega'],extra:[],doble:false},
-      {fila:5,nombre:'Rafael',cargo:'Trabajador',rol:3,bloqueo:{permanente:false,hasta:Date.now()+3*86400000,motivo:'Vacaciones'},base:['panel'],extra:[],doble:false},
-      {fila:6,nombre:'Ignacio',cargo:'Supervisor',rol:2,bloqueo:null,base:['panel'],extra:[],doble:false},
-      {fila:7,nombre:'Ismael S.',cargo:'Admin',rol:1,bloqueo:null,base:['panel','calidad','preentrega','avance','terreno','oficina','bodega','admin'],extra:[],doble:false}],
+    usuarios:[{fila:2,nombre:'Silvia Gonzalez',cargo:'Calidad',rol:5,bloqueo:null,horario:null,base:['calidad'],extra:[],doble:true,dobleBase:true},
+      {fila:3,nombre:'Alejandro Sandoval',cargo:'Jefe de Terreno',rol:4,bloqueo:null,horario:null,base:['terreno','calidad','avance'],extra:[],doble:false},
+      {fila:4,nombre:'Edwin Carroz',cargo:'Oficina Técnica',rol:6,bloqueo:null,horario:null,base:['oficina','avance'],extra:[],doble:false},
+      {fila:8,nombre:'Jefe de Bodega',cargo:'Jefe de Bodega',rol:7,bloqueo:null,horario:null,base:['bodega'],extra:[],doble:false},
+      {fila:5,nombre:'Rafael',cargo:'Trabajador',rol:3,bloqueo:{permanente:false,hasta:Date.now()+3*86400000,motivo:'Vacaciones'},horario:null,base:['panel'],extra:[],doble:false},
+      {fila:6,nombre:'Ignacio',cargo:'Supervisor',rol:2,bloqueo:null,horario:{tipo:'permanente'},base:['panel'],extra:[],doble:false},
+      {fila:7,nombre:'Ismael S.',cargo:'Admin',rol:1,bloqueo:null,horario:null,base:['panel','calidad','preentrega','avance','terreno','oficina','bodega','admin'],extra:[],doble:false}],
     encargados:{panel:'Ismael S.',calidad:'Silvia Gonzalez',preentrega:'Ismael S.',avance:'Alejandro Sandoval',terreno:'Alejandro Sandoval',oficina:'Edwin Carroz',bodega:'Jefe de Bodega',admin:'Ismael S.'}};
   const guardar = () => { try{ localStorage.setItem('pruebaAdminHtml', JSON.stringify(estado)); }catch(e){} };
   const CARGO = Object.fromEntries(CARGOS_ADMIN);
@@ -405,7 +405,14 @@ const BD = (function(){
     if(a === 'respaldoRestaurar') return x.confirmar === true ? {ok:true} : {ok:false,error:'datos_invalidos'};
     if(a === 'quitadosListar'){ estado.qui = estado.qui || [{n:2,fecha:'2026-11-14 09:10',cuenta:'Dev',motivo:'Automático: sin asistencia',nombre:'Pedro Soto',restaurado:'',existe:false},{n:3,fecha:'2026-11-13 18:02',cuenta:'Dev',motivo:'Botón Quitar',nombre:'Luis Mora',restaurado:'',existe:false}]; return {ok:true, lista:estado.qui}; }
     if(a === 'quitadoRestaurar'){ const q = (estado.qui || []).find(r => r.n === x.n); if(!q || q.restaurado) return {ok:false, error:'ya_restaurado'}; q.restaurado = '2026-11-15 21:00 · Dev'; return {ok:true}; }
-    if(a === 'adminUsuarios') return {ok:true, usuarios:estado.usuarios, encargados:estado.encargados, ajustes:estado.ajustes || {halloween:false}, pinsRenovados:estado.pinsRenovados || 0};
+    if(a === 'adminUsuarios') return {ok:true, usuarios:estado.usuarios, encargados:estado.encargados, ajustes:estado.ajustes || {halloween:false}, pinsRenovados:estado.pinsRenovados || 0, horarioVentana:{desde:8,hasta:18,dias:[1,2,3,4,5]}};
+    if(a === 'adminHorarioExcepcion'){
+      const perm = !!x.permanente; let h;
+      if(perm) h = {tipo:'permanente'};
+      else { if(!x.desde || !x.hasta || x.hasta < x.desde) return {ok:false,error:'fecha_invalida'}; h = {tipo:'fecha', desde:x.desde, hasta:x.hasta}; }
+      por(x.fila).horario = h; guardar(); return {ok:true, excepcion:h};
+    }
+    if(a === 'adminHorarioQuitar'){ por(x.fila).horario = null; guardar(); return {ok:true}; }
     if(a === 'contratoSync'){
       estado.hist = estado.hist || [{id:'demo1',nombre:'ALEX EJEMPLO',rut:'12.345.678-5',nacimiento:'15/06/1990',nacionalidad:'CHILENA',civil:'SOLTERO',rol:'CERAMISTA',calle:'Calle de ejemplo',num:'123',comuna:'La Florida',user:'alex',prov:'gmail',suf:'com',obra:'Obra Bellavista',ingreso:'03/11/2026',creado:'03/11/2026'}];
       (x.lote || []).forEach(o => { if(!estado.hist.some(h => h.rut === o.rut && h.ingreso === o.ingreso)) estado.hist.push(o); });
@@ -644,7 +651,8 @@ const fmtH = ms => new Date(ms).toLocaleString('es-CL', {day:'2-digit', month:'2
 async function vistaSeguridad(){
   main.innerHTML = '<h2>Seguridad</h2><p class="nota">Aquí ves los movimientos fuera de lo normal y puedes volver atrás con un respaldo. Se guarda un respaldo todos los días entre las 7:00 y las 8:00.</p>'
     + '<div class="tarjeta"><b>Alertas</b><div id="sgAl" style="margin-top:10px;">Cargando…</div></div>'
-    + '<div class="tarjeta"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;"><b style="flex:1;">Respaldos</b><button class="btn" id="sgAhora" type="button">Hacer respaldo ahora</button></div><div id="sgRe" style="margin-top:10px;">Cargando…</div></div>';
+    + '<div class="tarjeta"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;"><b style="flex:1;">Respaldos</b><button class="btn" id="sgAhora" type="button">Hacer respaldo ahora</button></div><div id="sgRe" style="margin-top:10px;">Cargando…</div></div>'
+    + pintaHorarioCard();
   const [al, re] = await Promise.all([api('alertasListar'), api('respaldosListar')]);
   const eAl = $('sgAl'), eRe = $('sgRe'); if(!eAl) return;
   if(!al || !al.ok) eAl.textContent = 'No se pudieron cargar las alertas.';
@@ -655,6 +663,40 @@ async function vistaSeguridad(){
   }
   pintaRespaldos(re);
   $('sgAhora').addEventListener('click', async () => { const j = await accion('respaldoAhora'); if(j){ toast(j.ok ? 'Respaldo guardado.' : 'No se guardó: no hay datos que respaldar.', !j.ok); pintaRespaldos(await api('respaldosListar')); } });
+  prepararHorarioCard();
+}
+const fmtFecha = s => { const p = String(s || '').split('-'); return p.length === 3 ? p[2] + '-' + p[1] + '-' + p[0] : s; };
+function pintaHorarioCard(){
+  const v = datos.horarioVentana || {desde:8, hasta:18, dias:[1,2,3,4,5]};
+  const horas = v.desde + ':00 a ' + v.hasta + ':00';
+  const filas = datos.usuarios.filter(u => u.rol !== 1).map((u, i) => {
+    const h = u.horario;
+    const est = !h ? '<span class="pildora">Sin permiso especial</span>'
+      : h.tipo === 'permanente' ? '<span class="pildora ok">Permiso permanente</span>'
+      : '<span class="pildora ok">Permiso del ' + fmtFecha(h.desde) + ' al ' + fmtFecha(h.hasta) + '</span>';
+    const acc = '<button class="btn" data-ha="dar" data-hi="' + i + '" type="button">Dar permiso</button>' + (h ? '<button class="btn bad btn-bd" data-ha="quitar" data-hi="' + i + '" type="button">Quitar permiso</button>' : '');
+    return '<div class="fila"><div class="quien2"><b>' + esc(u.nombre || '(sin nombre)') + '</b><small>' + esc(u.cargo) + '</small></div>' + est + '<div class="acc">' + acc + '</div><div class="extra" id="hzex' + i + '" hidden></div></div>';
+  }).join('');
+  return '<div class="tarjeta"><b>Horario de conexión</b><p class="nota" style="margin:6px 0 10px;">Nadie puede ingresar fuera de ' + horas + ', lunes a viernes (hora de Chile), salvo Dev y Admin. Si alguien queda conectado al llegar la hora de cierre, el panel lo saca solo a la pantalla de inicio. Acá das un permiso especial para que alguien entre igual fuera de ese horario.</p>' + filas + '</div>';
+}
+function prepararHorarioCard(){
+  main.querySelectorAll('button[data-ha]').forEach(btn => btn.addEventListener('click', async () => {
+    const no_exentos = datos.usuarios.filter(u => u.rol !== 1), u = no_exentos[Number(btn.dataset.hi)], a = btn.dataset.ha, ex = $('hzex' + btn.dataset.hi), base = {fila:u.fila, nombre:u.nombre};
+    if(a === 'quitar'){ const j = await accion('adminHorarioQuitar', base); if(!j) return; u.horario = null; toast('Permiso quitado.'); vistaSeguridad(); return; }
+    if(!ex.hidden){ ex.hidden = true; return; }
+    ex.hidden = false;
+    const man = new Date().toISOString().substring(0, 10);
+    ex.innerHTML = '<div class="fila-f"><select id="hzT"><option value="f">Por fecha (desde/hasta)</option><option value="p">Permanente (hasta que yo lo quite)</option></select><input type="date" id="hzD" value="' + man + '" min="' + man + '" style="flex:0 0 auto;"><input type="date" id="hzH" value="' + man + '" min="' + man + '" style="flex:0 0 auto;"><button class="btn primary" id="hzG" type="button">Dar permiso</button></div>';
+    const act = () => { const p = $('hzT').value === 'p'; $('hzD').style.display = p ? 'none' : ''; $('hzH').style.display = p ? 'none' : ''; };
+    $('hzT').addEventListener('change', act); act();
+    $('hzG').addEventListener('click', async () => {
+      const perm = $('hzT').value === 'p';
+      const datosEnv = perm ? {...base, permanente:true} : {...base, permanente:false, desde:$('hzD').value, hasta:$('hzH').value};
+      if(!perm && (!datosEnv.desde || !datosEnv.hasta || datosEnv.hasta < datosEnv.desde)){ toast(ERR.fecha_invalida, true); return; }
+      const j = await accion('adminHorarioExcepcion', datosEnv); if(!j) return;
+      u.horario = j.excepcion; toast('Permiso otorgado.'); vistaSeguridad();
+    });
+  }));
 }
 function pintaRespaldos(re){
   const e = $('sgRe'); if(!e) return;
@@ -904,7 +946,7 @@ async function iniciar(){
   if(!j || !j.ok){ main.innerHTML = '<div class="tarjeta">No se pudo cargar. Revisa la conexión y que el Apps Script esté publicado en la versión 64 o más nueva.</div>'; if(window.CargaPagina) await CargaPagina.fin(); return; }
   if(window.CargaPagina && CargaPagina.hecho) CargaPagina.hecho('datos');
   // ===== si el servidor manda la respuesta incompleta, no se cae =====
-  datos = {usuarios: Array.isArray(j.usuarios) ? j.usuarios : [], encargados: j.encargados || {}, ajustes: j.ajustes || {halloween:false}, pinsRenovados: Number(j.pinsRenovados) || 0};
+  datos = {usuarios: Array.isArray(j.usuarios) ? j.usuarios : [], encargados: j.encargados || {}, ajustes: j.ajustes || {halloween:false}, pinsRenovados: Number(j.pinsRenovados) || 0, horarioVentana: j.horarioVentana || {desde:8, hasta:18, dias:[1,2,3,4,5]}};
   await ir('usuarios');
   if(window.CargaPagina) await CargaPagina.fin();
 }
@@ -943,4 +985,4 @@ iniciar();
 </script>
 </body>
 </html>
-<!-- ==== VERSION: Admin · v1.0.60 · 30-11-2026 ==== -->
+<!-- ==== VERSION: Admin · v1.0.61 · 01-12-2026 ==== -->

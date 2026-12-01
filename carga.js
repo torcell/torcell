@@ -1,4 +1,4 @@
-/* ===== carga.js 1.3.0 · pantalla de carga compartida (Obra Bellavista, La Florida) =====
+/* ===== carga.js 1.3.1 · pantalla de carga compartida (Obra Bellavista, La Florida) =====
    Un solo archivo para todas las páginas: estilos + motor de la carga.
    Si se cambia algo de la pantalla de carga, se cambia SOLO acá. */
 
@@ -257,5 +257,22 @@ if(document.getElementById('cargaGlobal') && document.getElementById('cgV3') && 
   if(window.__gateErr) window.CargaPagina.error(window.__gateErr.d, window.__gateErr.t);
   setTimeout(function(){ if(window.CargaPagina) window.CargaPagina.fin(); }, 25000);
   window.addEventListener('pageshow', function(e){ if(e.persisted) location.reload(); });
+
+  /* ===== horario de conexión: agenda un solo aviso para el momento en que cambia, sin encuestar ===== */
+  (function(){
+    var h = null; try{ h = JSON.parse(sessionStorage.getItem('hubSesion') || localStorage.getItem('hubSesion') || 'null'); }catch(e){}
+    if(!h || !h.token || !h.proximoCambioHorario) return;
+    var falta = Number(h.proximoCambioHorario) - Date.now();
+    if(!(falta > 0) || falta > 2147000000) return;
+    setTimeout(function(){
+      fetch('https://script.google.com/macros/s/AKfycbyYlsRuk-ptv1FPIQFy4bMoffTfoa39ujpH6CF9isJAdh_Y6zfwfBNyJmTMxcmcJ1LX/exec', {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({action:'revisarHorario', token:h.token})})
+        .then(function(r){ return r.json(); })
+        .then(function(j){
+          if(j && j.ok) return;
+          try{ sessionStorage.setItem('progresoObraAvisoGate', (j && j.mensaje) || 'Fuera de horario de conexión (08:00 a 18:00, lunes a viernes).'); }catch(e){}
+          window.salirConError('index.html?s=1', 'caduco');
+        }).catch(function(){});
+    }, falta);
+  })();
 })();
 }
