@@ -25,7 +25,7 @@ Bloquear el ingreso al panel fuera de 08:00-18:00, lunes a viernes (hora de Chil
 | PIN real | No se usó ninguno; no se provocó ningún bloqueo de cuenta real |
 
 | Expulsión del conectado (simulada) | Con una sesión de prueba (ninguna cuenta real) y la hora agendada 1,2 s en el futuro: al llegar la hora, pide `revisarHorario`, muestra la pantalla de error con el mensaje exacto y el botón "Entendido" (igual que cualquier otra sesión vencida), y al apretarlo manda a index.html. Cero errores de JS |
+| Bloqueo en producción (en vivo, 01-12-2026 ~19:50, fuera de horario) | Ismael lo probó directamente en torcell.vercel.app: salió la pantalla de "fuera de horario" con el botón "Entendido", y al apretarlo funcionó correctamente |
 
 ## Pendiente
-- La prueba de expulsión fue simulada (servidor y hora agendada controlados); falta verla una vez en el momento real de cierre (18:00) con alguna cuenta real conectada, para confirmarla en producción.
 - No se cambió el PIN de Ismael S. (se deja para el final, como se pidió).
