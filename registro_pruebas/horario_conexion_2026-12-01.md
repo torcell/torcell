@@ -24,6 +24,8 @@ Bloquear el ingreso al panel fuera de 08:00-18:00, lunes a viernes (hora de Chil
 | Copia de prueba sin login de admin.html (tarjeta nueva) | Se ve la tarjeta, con la fila de ejemplo con permiso permanente y las demás sin permiso; se probó dar permiso por fecha, dar permiso permanente y quitar permiso: los tres cambian el estado correctamente y sin errores |
 | PIN real | No se usó ninguno; no se provocó ningún bloqueo de cuenta real |
 
+| Expulsión del conectado (simulada) | Con una sesión de prueba (ninguna cuenta real) y la hora agendada 1,2 s en el futuro: al llegar la hora, pide `revisarHorario`, muestra la pantalla de error con el mensaje exacto y el botón "Entendido" (igual que cualquier otra sesión vencida), y al apretarlo manda a index.html. Cero errores de JS |
+
 ## Pendiente
-- Falta probar el "sacar al index" con una sesión real conectada justo al cruzar las 18:00 o las 08:00 (la prueba automática confirmó la lógica y el agendado, pero no una expulsión en vivo con datos reales).
+- La prueba de expulsión fue simulada (servidor y hora agendada controlados); falta verla una vez en el momento real de cierre (18:00) con alguna cuenta real conectada, para confirmarla en producción.
 - No se cambió el PIN de Ismael S. (se deja para el final, como se pidió).
