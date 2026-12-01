@@ -1366,7 +1366,6 @@ function calcMaterial(m){
     if (quiebre == null && st <= 0 && porDia > 0) quiebre = D_HOY + d;
     st = Math.max(0, st - porDia);
   }
-  const consumidoHasta = d => porDia * (d - D_HOY);
   const cubierto = m.stock + enCamino >= falta - 0.01;
   if (quiebre == null && porDia > 0 && !cubierto) {
     const disp = m.stock + enCamino;
@@ -2458,4 +2457,4 @@ iniciar();
   document.addEventListener('touchmove', e => { if(abierta() && !puedeMover(e.target, y0 - e.touches[0].clientY)) e.preventDefault(); }, {passive: false});
 })();
 </script>
-<!-- ==== VERSION: Avance de obra · v1.0.26 · 30-11-2026 ==== -->
+<!-- ==== VERSION: Avance de obra · v1.0.27 · 01-12-2026 ==== -->

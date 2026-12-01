@@ -2277,7 +2277,6 @@ function crearZip(archivos){
 }
 function b64Bytes(b64){ const bin = atob(b64), u = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
 const limpiarNombre = t => String(t).replace(/[\\/:*?"<>|]+/g, '-').trim() || 'x';
-function fechaArchivo(ts){ const d = new Date(ts || Date.now()), dos = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + dos(d.getMonth() + 1) + '-' + dos(d.getDate()) + '_' + dos(d.getHours()) + dos(d.getMinutes()); }
 // Nombre: Dpto X - Ceramista ... - Fraguador ... - fecha de la observación - quien subió la foto
 function quienesDeFoto(base, z){
   const q = base.split('|'), d = LAYOUT.find(x => x.p === q[0] && String(x.d) === q[1]), f = AREAS_DE[z];
@@ -3659,4 +3658,4 @@ limpiarNuevos();
 </script>
 </body>
 </html>
-<!-- ==== VERSION: Calidad · v1.40.3 · 30-11-2026 ==== -->
+<!-- ==== VERSION: Calidad · v1.40.4 · 01-12-2026 ==== -->
