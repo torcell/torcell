@@ -920,6 +920,10 @@ const hoy=new Date(),mes=$('mes'),dia=$('dia');
 for(let i=1;i<=31;i++)dia.add(new Option(f2(i),i));
 MESES.forEach((m,i)=>mes.add(new Option(m+' ('+f2(i+1)+')',i+1)));
 dia.value=hoy.getDate();mes.value=hoy.getMonth()+1;$('anio').value=hoy.getFullYear();
+// @@fecha-dias: si el día no existe en ese mes (31 de noviembre, 30 de febrero) baja solo al último día del mes, así no sale "Fecha inválida" al generar
+function ajustarDia(d,m,a){const n=new Date(+a.value||hoy.getFullYear(),+m.value,0).getDate();if(+d.value>n)d.value=n}
+[dia,mes].forEach(e=>e.addEventListener('change',()=>ajustarDia(dia,mes,$('anio'))));
+$('anio').addEventListener('input',()=>ajustarDia(dia,mes,$('anio')));
 
 
 // ===== listas desplegables =====
@@ -1103,6 +1107,7 @@ function montarFecha(id){
   MESES.forEach((n,i)=>m.add(new Option(n+' ('+f2(i+1)+')',i+1)));
   d.value=hoy.getDate();m.value=hoy.getMonth()+1;a.value=hoy.getFullYear();
   [d,m].forEach(lista);FECHAS[id]=[d,m,a];
+  [d,m].forEach(e=>e.addEventListener('change',()=>ajustarDia(d,m,a)));   // @@fecha-dias
   b.onclick=a.onclick=()=>calAbrir(b,{sinFinde:true,get:()=>new Date(+a.value,m.value-1,+d.value),min:hoy.getFullYear()-1,max:hoy.getFullYear()+1,
     set:f=>{d.value=f.getDate();m.value=f.getMonth()+1;a.value=f.getFullYear()}});
 }
