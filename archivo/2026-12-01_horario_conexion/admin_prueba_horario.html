@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/png" sizes="16x16" href="img/icono-16.png?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="img/icono-32.png?v=1">
+<link rel="icon" type="image/png" sizes="48x48" href="img/icono-48.png?v=1">
+<link rel="apple-touch-icon" href="img/apple-touch.png?v=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<script>(function(){try{var t=sessionStorage.getItem('hubSesion')||localStorage.getItem('hubSesion');var h=t?JSON.parse(t):null;var d,ty;if(!h||!h.token){d='index.html?s=1';ty='nosesion';try{sessionStorage.setItem('progresoObraAvisoGate','');}catch(e){}}else if(h.rol!==1){d='index.html?menu=1';ty='permiso';try{sessionStorage.setItem('progresoObraAvisoGate','Esa sección es solo para el administrador.');}catch(e){}}if(d){window.__gateErr={d:d,t:ty};}}catch(e){}})();</script>
+<title>Panel de Admin · Obra Bellavista</title>
+<link rel="stylesheet" href="carga.css?v=8">
+<script id="temasComun">(function(){var K='obraTemaComun',L=[["claro", "Claro"], ["oscuro", "Oscuro"], ["obra", "Obra"], ["pareja", "Cuadrícula Pareja"], ["pareja-dia", "Cuadrícula Pareja Día"]],D='obra';
+function ok(v){for(var i=0;i<L.length;i++)if(L[i][0]===v)return true;return false;}
+function pon(t){/*@@fondo-pareja-temporal*/var m=t==='pareja'?['obra','pareja']:t==='pareja-dia'?['claro','pareja-dia']:[t,''];document.documentElement.setAttribute('data-tema',m[0]);if(m[1])document.documentElement.setAttribute('data-fondo',m[1]);else document.documentElement.removeAttribute('data-fondo');}
+var t='';try{t=localStorage.getItem(K)||'';}catch(e){}
+if(!ok(t))t=D==='sistema'?(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'oscuro':'claro'):D;
+pon(t);
+document.addEventListener('DOMContentLoaded',function(){var b=document.getElementById('temaComun');if(!b)return;
+function pinta(){for(var i=0;i<L.length;i++)if(L[i][0]===t)b.textContent='Tema: '+L[i][1];}
+pinta();b.addEventListener('click',function(){var i=0;for(;i<L.length;i++)if(L[i][0]===t)break;t=L[(i+1)%L.length][0];pon(t);try{localStorage.setItem(K,t);}catch(e){}pinta();});});
+})();</script>
+<style>
+:root{--bg:#0b2b36;--panel:#10384a;--soft:#0d3242;--border:#24505f;--strong:#3d6d7e;--text:#eef4f6;--sub:#a3bcc6;--ok:#43b97f;--warn:#f0a23a;--bad:#ef6a5e;--accent:#4f8fd6;--accent2:#2f6f8f;color-scheme:dark;}
+*{box-sizing:border-box;}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:14px;}
+body{min-height:100vh;}
+button,input,select{font:inherit;color:inherit;}
+.btn{background:transparent;border:1px solid var(--strong);padding:7px 12px;cursor:pointer;border-radius:0;transition:background .15s,border-color .15s;}
+.btn:hover{border-color:#fff;background:rgba(255,255,255,.06);}
+.btn:active{transform:translateY(1px);}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+.btn.primary:hover{filter:brightness(1.1);}
+.btn.bad{border-color:var(--bad);color:var(--bad);}
+.btn:disabled{opacity:.5;cursor:default;}
+input,select{background:var(--soft);border:1px solid var(--strong);padding:7px 9px;border-radius:0;min-width:0;}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px;}
+header.top{border-bottom:2px solid #fff;background:var(--bg);padding:14px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+header.top h1{font-size:18px;margin:0;flex:1;min-width:200px;}
+header.top h1 small{display:block;font-size:11.5px;font-weight:400;color:var(--sub);letter-spacing:1px;text-transform:uppercase;margin-bottom:2px;}
+.quien{font-size:12px;color:var(--sub);}
+.cuerpo{display:grid;grid-template-columns:210px 1fr;gap:0;max-width:1100px;margin:0 auto;}
+nav.lado{border-right:1px solid var(--border);padding:14px 0;}
+nav.lado button{display:block;width:100%;text-align:left;background:none;border:0;border-left:3px solid transparent;padding:11px 16px;cursor:pointer;color:var(--sub);}
+nav.lado button:hover{color:#fff;background:rgba(255,255,255,.04);}
+nav.lado button.on{color:#fff;border-left-color:var(--accent);background:rgba(79,143,214,.12);}
+nav.lado button small{display:block;font-size:11px;opacity:.8;margin-top:1px;}
+main{padding:18px;min-width:0;}
+.sg-al{border-left:4px solid var(--sub);padding:6px 10px;margin:0 0 8px;background:var(--soft);}
+.sg-al.alta{border-left-color:var(--bad);}.sg-al.media{border-left-color:var(--warn);}
+.sg-al .cab{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;}.sg-al small{color:var(--sub);}.sg-via{border:1px solid var(--sub);padding:0 5px;font-size:11px;}
+.sg-lista{max-height:340px;overflow-y:auto;overscroll-behavior:contain;}
+.vel{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;display:flex;align-items:center;justify-content:center;padding:14px;}
+.vel .ven{background:var(--panel);border:1px solid var(--strong);max-width:440px;width:100%;padding:18px;animation:abreV .18s ease;transform-origin:top;}
+@keyframes abreV{from{opacity:0;transform:scaleY(.94);}to{opacity:1;transform:none;}}
+.vel .acc2{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;}
+.gen-bar{display:flex;justify-content:flex-end;margin:0 0 8px;}
+.gen-bar .btn{display:inline-flex;align-items:center;gap:8px;}
+.nuevo{background:var(--ac);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;letter-spacing:.3px;}
+.vel .ven.ancha{max-width:780px;max-height:86vh;overflow-y:auto;overscroll-behavior:contain;}
+.er-it{border:1px solid var(--strong);padding:10px;margin:0 0 10px;}
+.er-it .cab{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;margin-bottom:8px;}
+.er-it .cab small{color:var(--sub);}
+.er-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;}
+.er-g label{display:flex;flex-direction:column;font-size:11px;color:var(--sub);gap:3px;}
+.er-g input{padding:6px 8px;border:1px solid var(--strong);background:transparent;color:var(--text);border-radius:0;font:inherit;font-size:13px;min-width:0;}
+.er-g input.mal{border-color:var(--bad);}
+.er-msg{font-size:12.5px;min-height:16px;margin-top:6px;color:var(--bad);}
+.er-raw{font-size:12px;word-break:break-all;color:var(--sub);background:var(--soft);padding:6px 8px;}
+.gen-fr{display:block;width:100%;height:600px;overflow:hidden;border:0;background:#0d1b24;opacity:0;transition:opacity .25s ease;}
+.gen-fr.listo{opacity:1;}
+main h2{margin:0 0 4px;font-size:17px;}
+.nota{color:var(--sub);font-size:12.5px;margin:0 0 14px;}
+.tarjeta{background:var(--panel);border:1px solid var(--border);border-top:2px solid #fff;padding:14px;margin-bottom:14px;}
+.fila{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--border);flex-wrap:wrap;}
+.fila:first-child{border-top:0;}
+.fila .quien2{flex:1;min-width:160px;}
+.fila .quien2 b{display:block;}
+.fila .quien2 small{color:var(--sub);font-size:11.5px;}
+.acc{display:flex;gap:6px;flex-wrap:wrap;}
+.pildora{display:inline-block;border-radius:999px;padding:2px 10px;font-size:11.5px;border:1px solid var(--strong);color:var(--sub);}
+.pildora.bad{border-color:var(--bad);color:var(--bad);}
+.pildora.ok{border-color:var(--ok);color:var(--ok);}
+.extra{flex-basis:100%;background:var(--soft);border:1px solid var(--border);padding:10px;}
+.extra[hidden]{display:none;}
+.fila-f{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.fila-f input{flex:1;min-width:150px;}
+.pinbox{text-align:center;padding:18px 10px;}
+.lista-pins{width:100%;border-collapse:collapse;margin:10px 0 14px;}
+.lista-pins th,.lista-pins td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--strong);font-size:13.5px;}
+.lista-pins th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--sub);}
+.lista-pins td.p{font-size:17px;font-weight:700;letter-spacing:3px;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.ren-aviso{border:1px solid var(--bad);color:var(--bad);padding:8px 10px;font-size:12.5px;margin:0 0 12px;}
+.tnuevo-a{display:inline-block;border-radius:999px;background:var(--ok);color:#111;font-size:9px;font-weight:700;padding:1px 6px;margin-left:6px;vertical-align:1px;font-style:normal;}
+@media print{body *{visibility:hidden !important;} #listaPins,#listaPins *{visibility:visible !important;} #listaPins{position:absolute;left:0;top:0;width:100%;background:#fff;color:#000;border:0;} #listaPins .no-imp{display:none !important;} .lista-pins th,.lista-pins td{color:#000;border-color:#999;}}
+.pinbox .pin{font-size:38px;font-weight:700;letter-spacing:8px;margin:10px 0;font-variant-numeric:tabular-nums;}
+.matriz{width:100%;border-collapse:collapse;}
+.matriz th{font-size:11.5px;color:var(--sub);font-weight:600;padding:6px;text-align:center;}
+.matriz th:first-child,.matriz td:first-child{text-align:left;}
+.matriz td{padding:9px 6px;border-top:1px solid var(--border);text-align:center;}
+.matriz td small{color:var(--sub);font-size:11px;}
+.matriz input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);padding:0;}
+.proximo{border:1px dashed var(--strong);padding:16px;color:var(--sub);}
+.demo{background:#6b3fa0;color:#fff;text-align:center;padding:7px;font-size:12.5px;}
+@media(max-width:760px){
+  .cuerpo{grid-template-columns:1fr;}
+  nav.lado{display:flex;border-right:0;border-bottom:1px solid var(--border);padding:0;overflow-x:auto;}
+  nav.lado button{border-left:0;border-bottom:3px solid transparent;white-space:nowrap;width:auto;}
+  nav.lado button.on{border-bottom-color:var(--accent);}
+  nav.lado button small{display:none;}
+  main{padding:14px 12px;}
+}
+
+@media(prefers-reduced-motion:reduce){*{transition:none !important;}}
+
+#cargaGlobal{position:fixed;inset:0;width:100vw;z-index:99990;background:linear-gradient(135deg,#0b2b36 0%,#13505f 55%,#2f6f8f 100%);}
+
+.brand-logo{height:38px;width:auto;flex:none;display:block;padding-right:14px;border-right:1px solid rgba(255,255,255,.35);}
+.foot-logo{display:block;height:32px;width:auto;margin:26px auto 14px;opacity:.9;}
+.btn-marcado{background:#2f6f8f !important;color:#fff !important;border-color:#2f6f8f !important;pointer-events:none;}
+[data-a="blq"].btn-bd,[data-a="des"].btn-bd{min-width:116px;text-align:center;}
+  /* ===== Cambiar de sección: botón igual en todas las páginas (valores de «Selectores de opciones», azul) ===== */
+  .cs-btn{
+    --caja-fondo:rgba(33,52,64,.88); --caja-linea:rgba(214,226,232,.8); --sel-borde:rgba(240,250,252,.95); --sel-claro:#74d1e0; --sel-brillo:rgba(90,200,225,.25);
+    --m:transparent 0%, rgba(0,0,0,.12) 5%, rgba(0,0,0,.27) 10%, rgba(0,0,0,.42) 15%, rgba(0,0,0,.56) 20%, rgba(0,0,0,.69) 25%, rgba(0,0,0,.80) 30%, rgba(0,0,0,.89) 35%, rgba(0,0,0,.95) 40%, rgba(0,0,0,.99) 45%, #000 50%, rgba(0,0,0,.99) 55%, rgba(0,0,0,.95) 60%, rgba(0,0,0,.89) 65%, rgba(0,0,0,.80) 70%, rgba(0,0,0,.69) 75%, rgba(0,0,0,.56) 80%, rgba(0,0,0,.42) 85%, rgba(0,0,0,.27) 90%, rgba(0,0,0,.12) 95%, transparent 100%;
+    position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:200px;min-width:0;padding:.42em 18px;
+    border-radius:0;cursor:pointer;font-weight:600;font-size:12px;line-height:1.25;font-family:inherit;color:#f2f6f8;text-shadow:0 1px 2px rgba(0,0,0,.7);
+    background:var(--caja-fondo);border:2px solid var(--caja-linea);box-shadow:none;
+    transition:background .3s ease,border-color .3s ease,text-shadow .2s ease;}
+  .cs-btn span,.cs-btn svg{position:relative;z-index:1;}
+  .cs-btn svg{color:#9aa5a8;flex:none;}
+  .cs-btn::before{content:"";position:absolute;inset:0;z-index:0;opacity:0;transition:opacity .2s ease;pointer-events:none;
+    background:linear-gradient(to bottom,var(--sel-borde) 0 1px,var(--sel-claro) 1px,color-mix(in srgb,var(--sel-claro) 20%,transparent) 50%,var(--sel-claro) calc(100% - 1px),var(--sel-borde) calc(100% - 1px));
+    -webkit-mask:linear-gradient(to right,var(--m));mask:linear-gradient(to right,var(--m));}
+  .cs-btn::after{content:"";position:absolute;left:25%;right:25%;top:-4px;bottom:-4px;z-index:0;opacity:0;transition:opacity .2s ease;pointer-events:none;
+    background:radial-gradient(ellipse at center,var(--sel-brillo),transparent 70%);filter:blur(4px);}
+  .cs-btn:hover::before,.cs-btn:hover::after,.cs-btn:focus-visible::before,.cs-btn:focus-visible::after{opacity:1;}
+  .cs-btn:hover,.cs-btn:focus-visible{text-shadow:0 0 .4em rgba(255,255,255,.55),0 1px 2px rgba(0,0,0,.6);}
+  .cs-btn:focus-visible{outline:2px solid var(--sel-claro);outline-offset:2px;}
+  .cs-btn:active{transform:translateY(1px);}
+  .cs-btn.btn-marcado{border-color:var(--sel-claro);}
+  /* ===== botones de la barra: misma altura, centrados y mismo ancho ===== */
+  header.top{align-items:center;}
+  header.top .btn,header.top .cs-btn,header.top .btn-menu{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;height:34px !important;min-height:34px !important;width:170px !important;min-width:0 !important;margin:0 !important;padding:0 10px !important;font-size:12px !important;line-height:1.2;text-align:center;white-space:nowrap;}
+  header.top .cs-btn{gap:6px;}
+  
+
+/* ===== Aviso lateral · v1 ===== */
+/* se abre del centro hacia los lados y se cierra igual */
+
+/* ===== colores por tipo ===== */
+.avl         { --av: #2fa3b8; }   /* info */
+.avl.exito   { --av: #34a874; }
+.avl.alerta  { --av: #d99a1c; }
+.avl.error   { --av: #d6455a; }
+
+/* ===== contenedor (arriba al centro) ===== */
+.avls {
+  position: fixed; left: 50%; top: calc(10px + env(safe-area-inset-top, 0px));   /* @@cartel-arriba */
+  transform: translateX(-50%); z-index: 9999;
+  width: min(440px, calc(100vw - 32px));
+  display: grid; gap: 10px; pointer-events: none;
+}
+
+/* ===== aviso ===== */
+.avl {
+  position: relative; pointer-events: auto;
+  display: grid; grid-template-columns: 26px 1fr 26px; align-items: center; gap: 12px;   /* el relleno de 26px iguala a la X: lo del medio queda centrado */
+  padding: 12px 12px 14px 16px;
+  background: var(--panel, #fff); color: var(--text, #2c302c);
+  border: 1px solid var(--border-strong, var(--strong, #b9bdb3)); border-radius: 0;
+  box-shadow: 0 8px 24px rgba(0,0,0,.18);
+  font: 500 14px/1.4 "Noto Sans", "Segoe UI", system-ui, sans-serif;
+}
+/* líneas de arriba y abajo que se apagan hacia los lados */
+.avl::before, .avl::after {
+  content: ""; position: absolute; left: 0; right: 0; height: 1px;
+  background: linear-gradient(to right, transparent, var(--av) 30%, var(--av) 50%, var(--av) 70%, transparent);
+}
+.avl::before { top: -1px; }
+.avl::after  { bottom: -1px; }
+
+.avl .icono { width: 22px; height: 22px; display: grid; place-items: center; color: var(--av); }
+.avl .icono svg { width: 20px; height: 20px; }
+.avl .cont { display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 0; text-align: center; }
+.avl .icono { flex: 0 0 auto; }
+.avl .texto { min-width: 0; overflow-wrap: anywhere; line-height: 22px; }
+.avl .cerrar {
+  width: 26px; height: 26px; display: grid; place-items: center;
+  background: transparent; color: var(--sub, #6c716a); border: 1px solid var(--border-strong, var(--strong, #b9bdb3)); border-radius: 0; cursor: pointer;
+  transition: color .2s, border-color .2s;
+}
+.avl .cerrar:hover { color: var(--text, #2c302c); border-color: var(--av); }
+.avl .cerrar:focus-visible { outline: 2px solid var(--av); outline-offset: 2px; }
+.avl .cerrar svg { width: 12px; height: 12px; }
+
+/* barrita de tiempo: se achica hacia el centro */
+.avl .tiempo {
+  position: absolute; left: 0; right: 0; bottom: 2px; height: 2px;
+  background: linear-gradient(to right, transparent, var(--av) 20%, var(--av) 80%, transparent);
+  opacity: .7; transform-origin: center;
+  animation: aviso-tiempo var(--dur, 4s) linear forwards;
+}
+.avl:hover .tiempo { animation-play-state: paused; }
+@keyframes aviso-tiempo { to { transform: scaleX(0); } }
+
+/* contenido aparece después de abrir */
+.avl > :not(.tiempo) { animation: aviso-contenido .25s ease .18s both; }
+@keyframes aviso-contenido { from { opacity: 0; } to { opacity: 1; } }
+
+/* ===== abre / cierra ===== */
+.avl        { animation: lateral-abre .32s cubic-bezier(.2,.7,.2,1) both; }
+.avl.sale   { animation: lateral-cierra .26s ease-in both; }
+@keyframes lateral-abre   { from { clip-path: inset(0 50% 0 50%); } to { clip-path: inset(0 0 0 0); } }
+@keyframes lateral-cierra { from { clip-path: inset(0 0 0 0); opacity: 1; } to { clip-path: inset(0 50% 0 50%); opacity: .4; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .avl, .avl > * { animation-duration: .01s !important; }
+}
+
+/* ===== Iconos (conjunto Lápiz) ===== */
+.ic:not(.ib):not(:only-child){margin-left:.1em;margin-right:.1em;}
+/* icono a la izquierda del botón, texto al medio */
+button:has(>.ic.ib){position:relative;padding-left:34px;padding-right:34px;text-align:center;}
+button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-align:baseline;}
+</style>
+<script>
+// ===== Avisos: al desaparecer uno, los de abajo suben con animación =====
+(() => {
+  const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let foto = new Map();
+  const tomar = c => { foto = new Map(); [...c.children].forEach(h => foto.set(h, h.getBoundingClientRect().top)); };
+  const vigilar = c => {
+    if (c.__sube) return; c.__sube = 1; tomar(c);
+    new MutationObserver(ms => {
+      const quitado = ms.some(m => m.removedNodes.length);
+      if (quitado && !reducido && c.animate) {
+        [...c.children].forEach(h => {
+          const antes = foto.get(h); if (antes == null) return;
+          const d = antes - h.getBoundingClientRect().top;
+          if (Math.abs(d) > 1) h.animate([{ translate: '0 ' + d + 'px' }, { translate: '0 0' }], { duration: 320, easing: 'cubic-bezier(.2,.7,.2,1)' });
+        });
+      }
+      tomar(c);
+    }).observe(c, { childList: true });
+    // al empezar a cerrarse uno, su lugar sigue ocupado: se guarda la posición de ese momento
+    new MutationObserver(() => tomar(c)).observe(c, { attributes: true, subtree: true, attributeFilter: ['class'] });
+  };
+  const buscar = () => { const c = document.querySelector('.avls'); if (c) vigilar(c); };
+  new MutationObserver(buscar).observe(document.documentElement, { childList: true, subtree: true });
+  buscar();
+})();
+</script>
+<script>
+// ===== Aviso lateral · v1 =====
+// uso: avisoLateral('Guardado', 'exito') · tipos: info / exito / alerta / error ('ok' = exito, sin tipo = lo deduce del texto)
+// el texto va con textContent, no se ejecuta nada que venga escrito
+(() => {
+  const iconos = {
+    info:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>',
+    exito:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    alerta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>',
+    error:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>'
+  };
+  const equis = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  const MAX = 4;   // si hay más, se cierra el más viejo
+
+  // ===== contenedor =====
+  const caja = () => {
+    let c = document.querySelector('.avls');
+    if (!c) { c = document.createElement('div'); c.className = 'avls'; c.setAttribute('role', 'status'); c.setAttribute('aria-live', 'polite'); document.body.appendChild(c); }
+    return c;
+  };
+  // ===== tipo según el texto, para los avisos que no lo traen =====
+  const deducir = t => /^(listo|guardad|cierre guardado|prueba enviada|copiad)/i.test(t) ? 'exito' : /^(no se pudo|no se encontr|error|sin conexi)/i.test(t) ? 'error' : 'info';
+
+  // ===== crear aviso =====
+  window.avisoLateral = (texto, tipo, op = {}) => {
+    texto = String(texto == null ? '' : texto);
+    if (tipo === 'ok') tipo = 'exito';
+    if (!iconos[tipo]) tipo = deducir(texto);
+    const dur = op.dur || Math.min(12000, Math.max(tipo === 'error' ? 6000 : 4000, texto.length * 70));
+    const caj = caja();
+    const vivos = [...caj.querySelectorAll('.avl:not(.sale)')];
+    if (vivos.some(v => v.dataset.k === tipo + '|' + texto)) return () => {};   // el mismo aviso ya está en pantalla
+    if (vivos.length >= MAX) vivos[0].classList.add('sale');
+
+    const el = document.createElement('div');
+    el.className = 'avl ' + tipo;
+    el.dataset.k = tipo + '|' + texto;
+    el.style.setProperty('--dur', dur + 'ms');
+    el.innerHTML = '<span class="relleno" aria-hidden="true"></span><span class="cont"><span class="icono" aria-hidden="true">' + iconos[tipo] + '</span><span class="texto"></span></span><button class="cerrar" type="button" aria-label="Cerrar">' + equis + '</button><span class="tiempo" aria-hidden="true"></span>';
+    el.querySelector('.texto').textContent = texto;   // sin html
+
+    const cerrar = () => {
+      if (el.classList.contains('sale')) return;
+      el.classList.add('sale');
+      el.addEventListener('animationend', e => { if (e.target === el) el.remove(); });
+    };
+    el.addEventListener('animationend', e => { if (e.target === el && el.classList.contains('sale')) el.remove(); });
+    el.querySelector('.cerrar').addEventListener('click', cerrar);
+    el.querySelector('.tiempo').addEventListener('animationend', cerrar);
+    caj.appendChild(el);
+    return cerrar;
+  };
+})();
+</script>
+<style id="temasComunCss">
+/* ===== Temas comunes: Claro, Oscuro, Obra ===== */
+:root{--c-bg:#f2f3f1;--c-panel:#fff;--c-soft:#f8f9f7;--c-border:#d7dad3;--c-strong:#b9bdb3;--c-text:#2c302c;--c-sub:#6c716a;--c-accent:#2f6f8f;--c-accent2:#7a3fa0;--c-ok:#2e8b3a;--c-warn:#f07c00;--c-bad:#c0392b;--c-okb:#e2f3e7;--c-warnb:#fbefd9;--c-badb:#fbe3e1;--c-head:#0f2f3b;}
+:root[data-tema="claro"]{color-scheme:light;}
+:root[data-tema="oscuro"]{color-scheme:dark;--c-bg:#14181a;--c-panel:#1d2326;--c-soft:#232a2d;--c-border:#333c40;--c-strong:#46525a;--c-text:#e6eaea;--c-sub:#9aa5a8;--c-accent:#4f8fd6;--c-ok:#4fb85b;--c-warn:#ff9a1f;--c-bad:#e5604f;--c-okb:#1d3a27;--c-warnb:#3d2e12;--c-badb:#43201d;--c-head:#1d2326;}
+:root[data-tema="obra"]{color-scheme:dark;--c-bg:#0b2b36;--c-panel:#10384a;--c-soft:#0d3242;--c-border:#24505f;--c-strong:#3d6d7e;--c-text:#eef4f6;--c-sub:#a3bcc6;--c-accent:#4f8fd6;--c-accent2:#2f6f8f;--c-ok:#43b97f;--c-warn:#f0a23a;--c-bad:#ef6a5e;--c-okb:#143f33;--c-warnb:#3d3416;--c-badb:#4a2523;--c-head:#0b2b36;}
+.cs-btn{box-shadow:none !important;}
+:root[data-tema="claro"],:root[data-tema="oscuro"],:root[data-tema="obra"]{--bg:var(--c-bg);--panel:var(--c-panel);--soft:var(--c-soft);--border:var(--c-border);--strong:var(--c-strong);--text:var(--c-text);--sub:var(--c-sub);--ok:var(--c-ok);--warn:var(--c-warn);--bad:var(--c-bad);--accent:var(--c-accent);--accent2:var(--c-accent2);}
+/* ===== Cabecera común ===== */
+header.top{border-bottom:1px solid var(--strong);}
+header.top .brand-logo{border-right:1px solid var(--strong);}
+header.top .brand-logo.lt{display:none;}
+:root[data-tema="claro"] header.top .brand-logo.lt{display:block;}
+:root[data-tema="claro"] header.top .brand-logo.dk{display:none;}
+header.top::after{content:"";order:5;flex-basis:100%;height:0;}
+header.top #temaComun{order:10;}
+header.top #irMenu{order:98;margin-left:auto !important;}
+header.top .quien{order:3;}
+header.top .btn{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;height:34px;width:170px;padding:0 10px;font-size:12px;font-weight:600;}
+header.top .cs-btn{height:34px;width:170px;padding:0 10px;}
+@media (max-width:520px){header.top #irMenu{margin-left:0 !important;}}
+</style>
+<link rel="stylesheet" href="iconos.css?v=1"><!-- @@iconos-lapiz -->
+</head>
+<body>
+<div id="cargaGlobal" role="status" aria-live="polite"><div class="cg3 cgabre" id="cgV3"><div class="cgbd cgt"></div><div class="cgbd cgbt"></div><div class="cgfondo"></div><div class="cgin" id="cgIn"><small>Obra Bellavista, La Florida</small><b id="cgTit">Cargando Panel de Admin</b><div class="cgcarga"><div class="cgpista" role="progressbar" aria-label="Cargando" id="cgPista"><div class="cgrell" id="cgRell"></div></div><div class="cgest" id="cgEst">0%</div><div class="cgscan" id="cgScan" aria-hidden="true"></div></div><div class="cgmsg" id="cgMsg"></div><div class="cgerr" id="cgErr" aria-live="assertive"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3 22 20.5H2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter"/><path d="M12 9.5v5.2" stroke="currentColor" stroke-width="2.2"/><rect x="11" y="16.4" width="2" height="2" fill="currentColor"/></svg><span id="cgErrTxt"></span></div></div></div></div>
+<script>try{if(sessionStorage.getItem('cargaEntrando')==='1')document.getElementById('cgV3').className='cg3 cgquieta';}catch(e){}</script>
+<script src="carga.js?v=12"></script>
+<script src="rendimiento.js?v=27"></script><!-- @@rendimiento-comun -->
+<script>if(!window.CargaPagina){var o=document.getElementById('cargaGlobal');if(o)o.style.display='none';window.CargaPagina={el:null,cortar:function(){},espera:function(){},hecho:function(){},mensaje:function(){},fin:function(){return Promise.resolve();},error:function(d){if(d)location.replace(d);return Promise.resolve();},salir:function(d){if(d)location.replace(d);return Promise.resolve();}};window.salirConError=function(d){if(d)location.replace(d);};}</script>
+
+<header class="top">
+  <img class="brand-logo lt" alt="Constructora Cerro Apoquindo" src="img/logo-claro.png?v=1"><img class="brand-logo dk" alt="Constructora Cerro Apoquindo" src="img/logo-oscuro.png?v=1">
+  <h1><small>Obra Bellavista, La Florida</small>Panel de Admin</h1>
+  <span class="quien" id="quien"></span>
+  <button class="btn" id="temaComun" type="button">Tema</button>
+  <button class="cs-btn" id="irMenu" type="button"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg><span>Cambiar de sección</span></button>
+</header>
+<div class="cuerpo">
+  <nav class="lado" id="lado">
+    <button type="button" data-t="usuarios" class="on">Usuarios<small>crear, renombrar, bloquear</small></button>
+    <button type="button" data-t="permisos">Permisos<small>secciones y aparatos</small></button>
+    <button type="button" data-t="encargados">Encargados<small>quién responde por cada página</small></button>
+    <button type="button" data-t="visual">Visual<small>botones y temas que se ven</small></button>
+    <button type="button" data-t="rendimiento">Rendimiento<small>m² y actividad por trabajador</small></button>
+    <button type="button" data-t="rendimiento2">Rendimiento 2<small>reparto 50/50, quincena y meta</small></button>
+    <button type="button" data-t="seguridad">Seguridad<small>alertas y respaldos</small></button>
+    <button type="button" data-t="ventanas">Ventanas<small>qué puede abrir cada uno</small></button>
+    <button type="button" data-t="generador">Generador<small>documentos de contratación</small></button>
+    <button type="button" data-t="quitados">Quitados<i class="tnuevo-a" id="quNuevo">Nuevo</i><small>trabajadores quitados del panel</small></button>
+  </nav>
+  <main id="main"></main>
+</div>
+<script>
+const DEMO = true;
+const DEFAULT_DB_URL = 'https://script.google.com/macros/s/AKfycbyYlsRuk-ptv1FPIQFy4bMoffTfoa39ujpH6CF9isJAdh_Y6zfwfBNyJmTMxcmcJ1LX/exec';
+const $ = id => document.getElementById(id);
+const dormir = ms => new Promise(r => setTimeout(r, ms));
+function ls(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function hub(){ try{ const t = sessionStorage.getItem('hubSesion') || localStorage.getItem('hubSesion'); return t ? JSON.parse(t) : null; }catch(e){ return null; } }
+const SECC = [['panel','Panel de Cerámica y Frague'],['calidad','Control de calidad'],['preentrega','Revisión Pre-Entrega'],['avance','Dashboard de avance'],['terreno','Jefe de Terreno'],['oficina','Oficina Técnica'],['obra','Administrador de obra'],['bodega','Bodega'],['admin','Panel de Admin']];
+const PROPIA_SECC = {'Calidad': 'calidad', 'Jefe de Terreno': 'terreno', 'Oficina Técnica': 'oficina', 'Administrador de obra': 'obra', 'Jefe de Bodega': 'bodega', 'Trabajador': 'panel', 'Supervisor': 'panel'};
+// @@cargo-obra: lista de cargos que se pueden crear (el número es el rol del .gs)
+const CARGOS_ADMIN = [[3,'Trabajador'],[2,'Supervisor'],[4,'Jefe de Terreno'],[5,'Calidad'],[6,'Oficina Técnica'],[7,'Jefe de Bodega'],[8,'Administrador de obra']];
+const seccionPropia = u => PROPIA_SECC[u.cargo] || (u.base && u.base[0]) || '';
+const SECC_INV = SECC.filter(x => x[0] !== 'admin');
+const ERR = {nombre_repetido:'Ya existe una persona con ese nombre.',nombre_invalido:'El nombre debe tener al menos 2 letras.',fecha_invalida:'Elige una fecha futura.',datos_invalidos:'Datos no válidos. Recarga la lista.',rol_invalido:'Cargo no válido.',sin_sesion:'Tu sesión venció. Vuelve a entrar desde el menú.',pin_incorrecto:'Ese no es tu PIN.',muchos_intentos:'Demasiados intentos. Espera 10 minutos.',ya_existe:'Ya hay un trabajador con ese nombre en el panel.',ya_restaurado:'Ese ya fue restaurado.'};
+const fmt = ms => new Date(ms).toLocaleDateString('es-CL',{day:'2-digit',month:'2-digit',year:'numeric'});
+let tTimer = 0;
+function toast(t, err){ avisoLateral(t, err ? 'error' : 'exito'); }
+
+/* ---------- acceso a datos: real (Apps Script) o demo ---------- */
+const H = hub(), TOKEN = H && H.token || '', DB_URL = ls('progresoObraDbUrl') || DEFAULT_DB_URL;
+const BD = (function(){
+  const g = () => { try{ return JSON.parse(ls('pruebaAdminHtml')); }catch(e){ return null; } };
+  const estado = g() || {
+    usuarios:[{fila:2,nombre:'Silvia Gonzalez',cargo:'Calidad',rol:5,bloqueo:null,horario:null,base:['calidad'],extra:[],doble:true,dobleBase:true},
+      {fila:3,nombre:'Alejandro Sandoval',cargo:'Jefe de Terreno',rol:4,bloqueo:null,horario:null,base:['terreno','calidad','avance'],extra:[],doble:false},
+      {fila:4,nombre:'Edwin Carroz',cargo:'Oficina Técnica',rol:6,bloqueo:null,horario:null,base:['oficina','avance'],extra:[],doble:false},
+      {fila:8,nombre:'Jefe de Bodega',cargo:'Jefe de Bodega',rol:7,bloqueo:null,horario:null,base:['bodega'],extra:[],doble:false},
+      {fila:5,nombre:'Rafael',cargo:'Trabajador',rol:3,bloqueo:{permanente:false,hasta:Date.now()+3*86400000,motivo:'Vacaciones'},horario:null,base:['panel'],extra:[],doble:false},
+      {fila:6,nombre:'Ignacio',cargo:'Supervisor',rol:2,bloqueo:null,horario:{tipo:'permanente'},base:['panel'],extra:[],doble:false},
+      {fila:7,nombre:'Ismael S.',cargo:'Admin',rol:1,bloqueo:null,horario:null,base:['panel','calidad','preentrega','avance','terreno','oficina','bodega','admin'],extra:[],doble:false}],
+    encargados:{panel:'Ismael S.',calidad:'Silvia Gonzalez',preentrega:'Ismael S.',avance:'Alejandro Sandoval',terreno:'Alejandro Sandoval',oficina:'Edwin Carroz',bodega:'Jefe de Bodega',admin:'Ismael S.'}};
+  const guardar = () => { try{ localStorage.setItem('pruebaAdminHtml', JSON.stringify(estado)); }catch(e){} };
+  const CARGO = Object.fromEntries(CARGOS_ADMIN);
+  const BASE = {2:['panel'],3:['panel'],4:['terreno','calidad','avance'],5:['calidad'],6:['oficina','avance'],7:['bodega']};
+  const pin = () => String(100000 + Math.floor(Math.random()*899999));
+  const por = f => estado.usuarios.find(u => u.fila === f);
+  return async function(a, x){
+    await dormir(120);
+    if(a === 'rendimientoDatos') return rendDemo();
+    if(a === 'ceramicaDatos') return rendDemoCer();
+    if(a === 'alertasListar') return {ok:true, correos:2, titulos:{baja_fuerte:'Bajada fuerte de datos en un guardado', guardado_bloqueado:'Se frenó un guardado que borraba datos', restauracion:'Se restauró un respaldo de los datos'}, alertas:[{f:'2026-10-31 19:40:12', t:'guardado_bloqueado', g:'alta', c:'Rafael', d:'Intentó guardar con 0 filas; antes había 1.240.', a:''},{f:'2026-10-31 11:02:45', t:'baja_fuerte', g:'media', c:'Ignacio', d:'Bajó de 1.240 a 980 filas terminadas.', a:''}]};
+    if(a === 'respaldosListar') return {ok:true, respaldos:(estado.resp = estado.resp || [{n:1,ts:Date.now()-3600000*3,motivo:'diario 7:00',filas:1240,terminadas:812},{n:2,ts:Date.now()-86400000,motivo:'diario 7:00',filas:1240,terminadas:790},{n:3,ts:Date.now()-86400000*2,motivo:'diario 7:00',filas:1240,terminadas:761}])};
+    if(a === 'respaldoAhora') return {ok:true};
+    if(a === 'respaldoRestaurar') return x.confirmar === true ? {ok:true} : {ok:false,error:'datos_invalidos'};
+    if(a === 'quitadosListar'){ estado.qui = estado.qui || [{n:2,fecha:'2026-11-14 09:10',cuenta:'Dev',motivo:'Automático: sin asistencia',nombre:'Pedro Soto',restaurado:'',existe:false},{n:3,fecha:'2026-11-13 18:02',cuenta:'Dev',motivo:'Botón Quitar',nombre:'Luis Mora',restaurado:'',existe:false}]; return {ok:true, lista:estado.qui}; }
+    if(a === 'quitadoRestaurar'){ const q = (estado.qui || []).find(r => r.n === x.n); if(!q || q.restaurado) return {ok:false, error:'ya_restaurado'}; q.restaurado = '2026-11-15 21:00 · Dev'; return {ok:true}; }
+    if(a === 'adminUsuarios') return {ok:true, usuarios:estado.usuarios, encargados:estado.encargados, ajustes:estado.ajustes || {halloween:false}, pinsRenovados:estado.pinsRenovados || 0, horarioVentana:{desde:8,hasta:18,dias:[1,2,3,4,5]}};
+    if(a === 'adminHorarioExcepcion'){
+      const perm = !!x.permanente; let h;
+      if(perm) h = {tipo:'permanente'};
+      else { if(!x.desde || !x.hasta || x.hasta < x.desde) return {ok:false,error:'fecha_invalida'}; h = {tipo:'fecha', desde:x.desde, hasta:x.hasta}; }
+      por(x.fila).horario = h; guardar(); return {ok:true, excepcion:h};
+    }
+    if(a === 'adminHorarioQuitar'){ por(x.fila).horario = null; guardar(); return {ok:true}; }
+    if(a === 'contratoSync'){
+      estado.hist = estado.hist || [{id:'demo1',nombre:'ALEX EJEMPLO',rut:'12.345.678-5',nacimiento:'15/06/1990',nacionalidad:'CHILENA',civil:'SOLTERO',rol:'CERAMISTA',calle:'Calle de ejemplo',num:'123',comuna:'La Florida',user:'alex',prov:'gmail',suf:'com',obra:'Obra Bellavista',ingreso:'03/11/2026',creado:'03/11/2026'}];
+      (x.lote || []).forEach(o => { if(!estado.hist.some(h => h.rut === o.rut && h.ingreso === o.ingreso)) estado.hist.push(o); });
+      guardar(); return {ok:true, nuevos:0, lista:estado.hist};
+    }
+    if(a === 'contratoGuardar'){ estado.hist = estado.hist || []; const t = x.t || {}; if(!t.rut || !t.nombre) return {ok:true, estado:'a_revision', enRevision:1}; if(estado.hist.some(h => h.rut === t.rut && h.ingreso === t.ingreso)) return {ok:true, estado:'ya_estaba', enRevision:0}; estado.hist.push(t); guardar(); return {ok:true, estado:'guardado', enRevision:0}; }
+    if(a === 'colaErroresListar'){
+      estado.errores = estado.errores || [
+        {fecha:'2026-11-10 17:12', origen:'Historial_contrato', registro:'Dev - Ismael S.', motivo:'Dato no válido (fecha de ingreso: 1/1/26)', dato:JSON.stringify({nombre:'EDGARDO PÉREZ JIMÉNEZ',rut:'23.577.356-2',nacimiento:'09/07/1979',nacionalidad:'PERUANA',civil:'SOLTERO',rol:'FRAGUADOR',calle:'Los Alerces',num:'7649',comuna:'La Florida',user:'marcelo456',prov:'gmail',suf:'com',obra:'La Florida – Bellavista #7122',ingreso:'1/1/26',creado:'01-11-2026',id:'mvxd2e8k6kij'})},
+        {fecha:'2026-11-10 17:30', origen:'Historial_contrato', registro:'Jefe de Terreno - Pedro', motivo:'Dato no válido (RUT)', dato:JSON.stringify({nombre:'MARIA EJEMPLO',rut:'12.345.678-9',nacimiento:'01/02/1990',nacionalidad:'CHILENA',civil:'CASADO',rol:'CERAMISTA',calle:'Calle 1',num:'10',comuna:'La Florida',user:'',prov:'',suf:'',obra:'Obra Bellavista',ingreso:'10/11/2026',creado:'10/11/2026',id:'e2'})}];
+      return {ok:true, errores:estado.errores.map((e, i) => ({n:i + 2, ...e})), total:estado.errores.length};
+    }
+    if(a === 'colaErroresResolver'){
+      const i = x.n - 2, e = (estado.errores || [])[i];
+      if(!e || e.motivo !== x.motivo || e.dato !== x.dato) return {ok:false, error:'cambio'};
+      let st = 'quitado';
+      if(x.accion === 'reenviar'){
+        const t = x.t || {};
+        if(!/^\d{1,2}-?\d{3}\.?\d{3}-[\dkK]$|^\d{1,2}\.\d{3}\.\d{3}-[\dkK]$/.test(t.rut || '') || t.rut === '12.345.678-9') return {ok:false, error:'dato_invalido', motivo:'Dato no válido (RUT)'};
+        if(!/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(t.ingreso || '')) return {ok:false, error:'dato_invalido', motivo:'Dato no válido (fecha de ingreso: ' + String(t.ingreso || '').slice(0, 20) + ')'};
+        estado.hist = estado.hist || []; estado.hist.push(t); st = 'guardado';
+      }
+      estado.errores.splice(i, 1); guardar();
+      return {ok:true, estado:st, enRevision:estado.errores.length};
+    }
+    if(a === 'contratoQuitar'){ estado.hist = (estado.hist || []).filter(h => !(h.rut === x.rut && h.ingreso === x.ingreso)); guardar(); return {ok:true}; }
+    if(a === 'adminAjustesGuardar'){ estado.ajustes = {halloween:x.ajustes.halloween === true, pagadoLibre:x.ajustes.pagadoLibre === true, ocultas:x.ajustes.ocultas || []}; guardar(); return {ok:true, ajustes:estado.ajustes}; }
+    if(a === 'seccionesListar') return {ok:true, usuarios:estado.usuarios.filter(u => u.rol !== 1)};
+    if(a === 'seccionesGuardar'){ const u = estado.usuarios.find(v => v.nombre === x.nombre); u.extra = x.extra; guardar(); return {ok:true, extra:u.extra}; }
+    if(a === 'dispositivoDobleGuardar'){ const u = estado.usuarios.find(v => v.nombre === x.nombre); u.doble = !!x.doble; guardar(); return {ok:true, doble:u.doble}; }
+    if(a === 'adminCrearUsuario'){
+      if(estado.usuarios.some(u => u.nombre.toLowerCase() === x.nombre.toLowerCase())) return {ok:false,error:'nombre_repetido'};
+      estado.usuarios.push({fila:estado.usuarios.length+2,nombre:x.nombre,cargo:CARGO[x.rol],rol:x.rol,bloqueo:null,base:BASE[x.rol]||['panel'],extra:[],doble:false}); guardar(); return {ok:true,pin:pin()};
+    }
+    if(a === 'adminCargo'){ const u = por(x.fila); u.rol = x.rol; u.cargo = CARGO[x.rol]; u.base = BASE[x.rol]; guardar(); return {ok:true,rol:x.rol,cargo:u.cargo}; }
+    if(a === 'adminRenombrar'){ por(x.fila).nombre = x.nuevo; guardar(); return {ok:true,nombre:x.nuevo}; }
+    if(a === 'adminPinNuevo') return {ok:true,pin:pin()};
+    if(a === 'adminRenovarPins'){ if(String(x.pin) !== '123456') return {ok:false,error:'pin_incorrecto'}; estado.pinsRenovados = Date.now(); guardar(); return {ok:true, ts:estado.pinsRenovados, lista:estado.usuarios.filter(u => u.rol !== 1).map(u => ({nombre:u.nombre, cargo:u.cargo, pin:pin()}))}; }
+    if(a === 'adminBloquear'){ const b = {permanente:!!x.permanente,hasta:x.hasta||0,motivo:x.motivo||''}; por(x.fila).bloqueo = b; guardar(); return {ok:true,bloqueo:b}; }
+    if(a === 'adminDesbloquear'){ por(x.fila).bloqueo = null; guardar(); return {ok:true}; }
+    if(a === 'adminEncargadosGuardar'){ Object.assign(estado.encargados, x.encargados); guardar(); return {ok:true,encargados:estado.encargados}; }
+    return {ok:false};
+  };
+})();
+async function api(a, x){
+  if(DEMO) return BD(a, x || {});
+  try{
+    const r = await fetch(DB_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action:a, token:TOKEN, ...(x||{})})});
+    const j = JSON.parse(await r.text());
+    if(j && j.error === 'sin_sesion'){ try{ sessionStorage.setItem('progresoObraAvisoGate','Tu sesión venció. Entra de nuevo.'); }catch(e){} if(window.salirConError) salirConError('index.html?s=1','caduco'); else location.replace('index.html?s=1'); }
+    return j;
+  }catch(e){ return null; }
+}
+async function accion(a, x){
+  const j = await api(a, x);
+  if(j && j.ok) return j;
+  toast((j && ERR[j.error]) || 'No se pudo guardar. ¿Está publicada la versión 64 del script?', true);
+  return null;
+}
+
+const ORD_USU = (a, b) => { const o = {1: 0, 2: 1, 4: 2, 6: 3, 5: 4, 3: 5}; return (o[a.rol] ?? 9) - (o[b.rol] ?? 9); }; // admins primero, trabajadores al final
+/* ---------- vistas ---------- */
+let datos = null, tab = 'usuarios';
+const main = $('main');
+function mostrarPin(nombre, pin, volver){
+  main.innerHTML = '<div class="tarjeta pinbox"><div style="color:var(--sub);">PIN de <b style="color:var(--text);">' + esc(nombre) + '</b></div><div class="pin">' + esc(pin) + '</div>'
+    + '<div style="font-size:12.5px;color:var(--sub);max-width:420px;margin:0 auto 14px;">Se muestra una sola vez; después queda protegido y nadie puede verlo. Entrégaselo en persona, sin enviarlo por mensaje.</div><button class="btn primary" id="pinOk" type="button">Listo, ya lo anoté</button></div>';
+  $('pinOk').addEventListener('click', volver);
+}
+// ===== renovar todos los PIN (los Admin no cambian) =====
+const REN_DIAS = 30;
+function renAvisoHtml(){
+  const u = datos.pinsRenovados || 0, dias = u ? Math.floor((Date.now() - u) / 86400000) : -1;
+  if(u && dias < REN_DIAS) return '<p class="nota">Último cambio de todos los PIN: ' + fmt(u) + ' (hace ' + dias + (dias === 1 ? ' día' : ' días') + ').</p>';
+  return '<p class="ren-aviso">' + (u ? 'Los PIN se cambiaron por última vez el ' + fmt(u) + ' (hace ' + dias + ' días). Ya toca renovarlos.' : 'Los PIN todavía no se han renovado nunca. Toca hacerlo una vez al mes.') + '</p>';
+}
+function renPreparar(){
+  const rf = $('renF');
+  $('renB').addEventListener('click', () => {
+    rf.hidden = !rf.hidden; if(rf.hidden) return;
+    const n = datos.usuarios.filter(u => u.rol !== 1).length;
+    rf.innerHTML = '<div style="font-size:13px;margin-bottom:10px;"><b>Se cambiará el PIN de ' + n + (n === 1 ? ' persona' : ' personas') + '</b> (las cuentas de administración no cambian). Todos salen de sus aparatos de inmediato y no podrán entrar hasta que les entregues el PIN nuevo. La lista se muestra una sola vez.</div>'
+      + '<div class="fila-f"><input id="renP" type="password" inputmode="numeric" autocomplete="off" maxlength="40" placeholder="Escribe tu PIN para confirmar"><button class="btn primary" id="renG" type="button">Renovar ahora</button><button class="btn" id="renC" type="button">Cancelar</button></div>';
+    $('renP').focus();
+    $('renC').addEventListener('click', () => { rf.hidden = true; rf.innerHTML = ''; });
+    const ir = async () => {
+      const pin = $('renP').value.trim(); if(!pin){ toast('Escribe tu PIN.', true); return; }
+      $('renG').disabled = true;
+      const j = await accion('adminRenovarPins', {pin});
+      if(!j){ if($('renG')){ $('renG').disabled = false; $('renP').value = ''; $('renP').focus(); } return; }
+      datos.pinsRenovados = j.ts || Date.now();
+      mostrarListaPins(j.lista || []);
+    };
+    $('renG').addEventListener('click', ir);
+    $('renP').addEventListener('keydown', e => { if(e.key === 'Enter') ir(); });
+  });
+}
+function mostrarListaPins(lista){
+  const avisoSalir = e => { e.preventDefault(); e.returnValue = ''; };
+  window.addEventListener('beforeunload', avisoSalir);
+  main.innerHTML = '<div class="tarjeta" id="listaPins"><h2 style="margin-top:0;">PIN nuevos · ' + fmt(Date.now()) + '</h2>'
+    + '<p class="nota no-imp">Se muestran una sola vez: al cerrar esta lista nadie puede volver a verlos. Anótalos o imprímelos, y entrégalos en persona.</p>'
+    + (lista.length ? '<table class="lista-pins"><thead><tr><th>Nombre</th><th>Cargo</th><th>PIN nuevo</th></tr></thead><tbody>'
+      + lista.map(u => '<tr><td>' + esc(u.nombre) + '</td><td>' + esc(u.cargo) + '</td><td class="p">' + esc(u.pin) + '</td></tr>').join('') + '</tbody></table>' : '<p class="nota">No había cuentas para cambiar.</p>')
+    + '<div class="no-imp" style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn" id="lpImp" type="button">Imprimir</button><button class="btn primary" id="lpOk" type="button">Listo, ya los anoté</button></div></div>';
+  $('lpImp').addEventListener('click', () => window.print());
+  let seguro = false;
+  $('lpOk').addEventListener('click', async () => {
+    if(!seguro){ seguro = true; $('lpOk').textContent = 'Confirmar: cerrar y no volver a verlos'; return; }
+    window.removeEventListener('beforeunload', avisoSalir);
+    const r = await api('adminUsuarios'); if(r && r.ok && Array.isArray(r.usuarios)) datos.usuarios = r.usuarios;
+    vistaUsuarios();
+  });
+}
+function vistaUsuarios(){
+  datos.usuarios.sort(ORD_USU);
+  const filas = datos.usuarios.map((u, i) => {
+    const b = u.bloqueo;
+    const est = b ? '<span class="pildora bad">Bloqueado ' + (b.permanente ? 'permanente' : 'hasta ' + fmt(b.hasta)) + '</span>' : '<span class="pildora ok">Activo</span>';
+    const acc = u.rol === 1 ? '<span class="nota" style="margin:0;">no se puede bloquear</span>'
+      : '<button class="btn" data-a="ren" data-i="' + i + '" type="button">Renombrar</button><button class="btn" data-a="car" data-i="' + i + '" type="button">Cargo</button><button class="btn" data-a="pin" data-i="' + i + '" type="button">PIN nuevo</button>' + (b ? '<button class="btn btn-bd" data-a="des" data-i="' + i + '" type="button">Desbloquear</button>' : '<button class="btn bad btn-bd" data-a="blq" data-i="' + i + '" type="button">Bloquear</button>');
+    return '<div class="fila"><div class="quien2"><b>' + esc(u.nombre || '(sin nombre)') + '</b><small>' + esc(u.cargo) + (b && b.motivo ? ' · ' + esc(b.motivo) : '') + '</small></div>' + est + '<div class="acc">' + acc + '</div><div class="extra" id="ex' + i + '" hidden></div></div>';
+  }).join('');
+  main.innerHTML = '<h2>Usuarios</h2><p class="nota">Al bloquear, renombrar o cambiar el PIN, la persona sale de inmediato de todos sus aparatos. Los PIN no se pueden ver: solo generar uno nuevo.</p>'
+    + renAvisoHtml()
+    + '<div style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;"><button class="btn primary" id="nuevoB" type="button">+ Crear usuario</button><button class="btn" id="renB" type="button">Renovar todos los PIN' + (Date.now() < new Date(2026, 10, 22).getTime() ? '<i class="tnuevo-a">Nuevo</i>' : '') + '</button></div><div class="tarjeta" id="nuevoF" hidden></div><div class="tarjeta" id="renF" hidden></div><div class="tarjeta">' + filas + '</div>';
+  renPreparar();
+  const nf = $('nuevoF');
+  $('nuevoB').addEventListener('click', () => {
+    nf.hidden = !nf.hidden; if(nf.hidden) return;
+    nf.innerHTML = '<div class="fila-f"><input id="nN" placeholder="Nombre y apellido" maxlength="60"><select id="nR">' + CARGOS_ADMIN.map(([v, n]) => '<option value="' + v + '">' + n + '</option>').join('') + '</select><button class="btn primary" id="nG" type="button">Crear y generar PIN</button></div>';
+    $('nG').addEventListener('click', async () => {
+      const nombre = $('nN').value.trim(), rol = Number($('nR').value);
+      if(nombre.length < 2){ toast(ERR.nombre_invalido, true); return; }
+      if(datos.usuarios.some(u => u.nombre.toLowerCase() === nombre.toLowerCase())){ toast(ERR.nombre_repetido, true); return; }
+      const j = await accion('adminCrearUsuario', {nombre, rol}); if(!j) return;
+      const r = await api('adminUsuarios'); if(r && r.ok) datos.usuarios = r.usuarios;
+      mostrarPin(nombre, j.pin, vistaUsuarios);
+    });
+  });
+  main.querySelectorAll('button[data-a]').forEach(btn => btn.addEventListener('click', () => {
+    const u = datos.usuarios[btn.dataset.i], a = btn.dataset.a, ex = $('ex' + btn.dataset.i), base = {fila:u.fila, nombre:u.nombre};
+    if(!ex.hidden && ex.dataset.a === a){ ex.hidden = true; return; }
+    ex.hidden = false; ex.dataset.a = a;
+    if(a === 'ren'){
+      ex.innerHTML = '<div class="fila-f"><input id="rN" value="' + esc(u.nombre) + '" maxlength="60"><button class="btn primary" id="rG" type="button">Guardar nombre</button></div><div class="nota" style="margin:6px 0 0;">Sus permisos y bloqueos se mantienen. Saldrá de sus aparatos y tendrá que volver a entrar.</div>';
+      $('rG').addEventListener('click', async () => {
+        const nuevo = $('rN').value.trim(); if(nuevo.length < 2 || nuevo === u.nombre) return;
+        if(datos.usuarios.some(x => x !== u && x.nombre.toLowerCase() === nuevo.toLowerCase())){ toast(ERR.nombre_repetido, true); return; }
+        const j = await accion('adminRenombrar', {...base, nuevo}); if(!j) return; u.nombre = nuevo; toast('Nombre cambiado.'); vistaUsuarios();
+      });
+    } else if(a === 'car'){
+      ex.innerHTML = '<div class="fila-f"><span>Cargo de <b>' + esc(u.nombre) + '</b>:</span><select id="cS">' + CARGOS_ADMIN.map(([v, n]) => '<option value="' + v + '"' + (v === u.rol ? ' selected' : '') + '>' + n + '</option>').join('') + '</select><button class="btn primary" id="cG" type="button">Guardar cargo</button></div><div class="nota" style="margin:6px 0 0;">Cambian sus secciones base y sale de sus aparatos para volver a entrar.</div>';
+      $('cG').addEventListener('click', async () => { const rol = Number($('cS').value); const j = await accion('adminCargo', {...base, rol}); if(!j) return; u.rol = rol; u.cargo = j.cargo; toast('Cargo cambiado.'); vistaUsuarios(); });
+    } else if(a === 'pin'){
+      ex.innerHTML = '<div class="fila-f"><span>¿Generar un PIN nuevo para <b>' + esc(u.nombre) + '</b>? El anterior deja de servir.</span><button class="btn primary" id="pG" type="button">Sí, generar</button></div>';
+      $('pG').addEventListener('click', async () => { const j = await accion('adminPinNuevo', base); if(j) mostrarPin(u.nombre, j.pin, vistaUsuarios); });
+    } else if(a === 'blq'){
+      const man = new Date(Date.now() + 86400000).toISOString().substring(0, 10);
+      ex.innerHTML = '<div class="fila-f"><select id="bT"><option value="t">Temporal, hasta la fecha</option><option value="p">Permanente (hasta que yo lo saque)</option></select><input type="date" id="bF" value="' + man + '" min="' + man + '" style="flex:0 0 auto;"><input id="bM" placeholder="Motivo (opcional)" maxlength="120"><button class="btn bad" id="bG" type="button">Bloquear</button></div>';
+      $('bT').addEventListener('change', () => { $('bF').style.display = $('bT').value === 't' ? '' : 'none'; });
+      $('bG').addEventListener('click', async () => {
+        const perm = $('bT').value === 'p'; let hasta = 0;
+        if(!perm){ const v = $('bF').value; if(!v){ toast(ERR.fecha_invalida, true); return; } const [y, m, d] = v.split('-').map(Number); hasta = new Date(y, m-1, d, 23, 59, 59).getTime(); if(hasta <= Date.now()){ toast(ERR.fecha_invalida, true); return; } }
+        const j = await accion('adminBloquear', {...base, permanente:perm, hasta, motivo:$('bM').value.trim()}); if(!j) return;
+        u.bloqueo = j.bloqueo; toast('Bloqueado.'); vistaUsuarios();
+      });
+    } else if(a === 'des'){
+      (async () => { const j = await accion('adminDesbloquear', base); if(!j) return; u.bloqueo = null; toast('Desbloqueado.'); vistaUsuarios(); })();
+    }
+  }));
+}
+async function vistaPermisos(){
+  main.innerHTML = '<h2>Permisos</h2><p class="nota">Marca a qué otras secciones puede entrar cada persona, además de las suyas. Los cambios se guardan al marcar.</p><div class="tarjeta" id="pc">Cargando…</div>';
+  const j = await api('seccionesListar');
+  if(!j || !j.ok){ $('pc').textContent = 'No se pudo cargar. Revisa la conexión y que el script esté publicado.'; return; }
+  const us = j.usuarios.filter(u => u.nombre);
+  $('pc').innerHTML = '<div style="overflow-x:auto;"><table class="matriz"><thead><tr><th>Persona</th>' + SECC_INV.map(s => '<th>' + s[1] + '</th>').join('') + '<th>Celular / tablet extra</th></tr></thead><tbody>'
+    + us.map((u, i) => '<tr><td><b>' + esc(u.nombre) + '</b><br><small>' + esc(u.cargo) + '</small></td>' + SECC_INV.map(([k]) => { const deCargo = u.base.indexOf(k) !== -1, quitada = (u.quitar || []).indexOf(k) !== -1, marcado = (deCargo && !quitada) || (!deCargo && (u.extra || []).indexOf(k) !== -1); return seccionPropia(u) === k ? '<td><small>incluido</small></td>' : '<td><input type="checkbox" data-u="' + i + '" data-s="' + k + '"' + (marcado ? ' checked' : '') + '></td>'; }).join('')
+      + (u.dobleBase ? '<td><small>incluido</small></td>' : '<td><input type="checkbox" data-u="' + i + '" data-d="1"' + (u.doble ? ' checked' : '') + '></td>') + '</tr>').join('') + '</tbody></table></div>';
+  $('pc').addEventListener('change', async e => {
+    const t = e.target; if(t.dataset.u === undefined) return; const u = us[t.dataset.u]; t.disabled = true;
+    if(t.dataset.d){ const r = await accion('dispositivoDobleGuardar', {nombre:u.nombre, doble:t.checked}); t.disabled = false; if(r){ u.doble = r.doble; toast('Permiso guardado.'); } else t.checked = !t.checked; return; }
+    const k = t.dataset.s, deCargo = u.base.indexOf(k) !== -1;
+    const nuevo = (u.extra || []).filter(x => x !== k); if(t.checked && !deCargo) nuevo.push(k);
+    const quitar = (u.quitar || []).filter(x => x !== k); if(!t.checked && deCargo) quitar.push(k);
+    const r = await accion('seccionesGuardar', {nombre:u.nombre, extra:nuevo, quitar:quitar}); t.disabled = false; if(r){ u.extra = r.extra; u.quitar = r.quitar || []; toast('Permiso guardado.'); } else t.checked = !t.checked;
+  });
+}
+function vistaEncargados(){
+  main.innerHTML = '<h2>Encargados</h2><p class="nota">Este nombre aparece en cada botón del menú de inicio.</p><div class="tarjeta">'
+    + SECC.map(([k, n]) => '<div class="fila"><label class="quien2" for="e_' + k + '"><b>' + n + '</b></label><input id="e_' + k + '" data-k="' + k + '" value="' + esc(datos.encargados[k] || '') + '" maxlength="60" style="flex:1;min-width:200px;"></div>').join('')
+    + '<div style="margin-top:12px;"><button class="btn" id="eGS" type="button">Guardar</button> <button class="btn primary" id="eG" type="button">Guardar y cerrar</button> <button class="btn" id="eC" type="button">Cerrar</button></div></div>';
+  $('eC').addEventListener('click', () => { location.href = 'index.html?menu=1'; });
+  const guardarEnc = async cerrar => {
+    const enc = {}; main.querySelectorAll('input[data-k]').forEach(i => enc[i.dataset.k] = i.value.trim());
+    const j = await accion('adminEncargadosGuardar', {encargados:enc}); if(j){ datos.encargados = j.encargados; toast('Encargados guardados.'); if(cerrar){ await dormir(700); location.href = 'index.html?menu=1'; } }
+  };
+  $('eG').addEventListener('click', () => guardarEnc(true));
+  $('eGS').addEventListener('click', () => guardarEnc(false));
+}
+function vistaVisual(){
+  const a = datos.ajustes || {halloween:false};
+  const oc = a.ocultas || [];
+  const SEC_OC = [['molde','Molde de secciones'],['proyeccion','Proyección Lógica'],['panel','Panel de Cerámica y Frague'],['calidad','Control de calidad'],['preentrega','Revisión Pre-Entrega'],['avance','Dashboard de avance'],['terreno','Jefe de Terreno'],['oficina','Oficina técnica'],['obra','Administrador de obra'],['bodega','Bodega']];
+  main.innerHTML = '<h2>Visual</h2><p class="nota">Botones y temas que ven los demás. Lo que dejes apagado no aparece.</p><div class="tarjeta">'
+    + '<div class="fila"><label class="quien2" for="vHal"><b>Botón Halloween en Calidad</b><small style="display:block;color:var(--sub);">Si está apagado, el botón no aparece y el tema queda desactivado.</small></label><input type="checkbox" id="vHal"' + (a.halloween ? ' checked' : '') + '></div>'
+    + '<div class="fila"><label class="quien2" for="vPag"><b>Dejar marcar "Pagado" a mano en el Panel de Cerámica y Frague' + (new Date() < new Date(2026, 10, 20) ? ' <span class="nuevo" style="display:inline-block;margin-left:6px;vertical-align:middle;">Nuevo</span>' : '') + '</b><small style="display:block;color:var(--sub);">Apagado: Pagado solo se marca o se quita desde las liquidaciones (nadie puede tocarlo en el panel, tampoco Dev). Prendido: se puede a mano. Vuelve a apagarlo al terminar.</small></label><input type="checkbox" id="vPag"' + (a.pagadoLibre ? ' checked' : '') + '></div>'
+    + '<div class="fila" style="display:block;"><b>Esconder secciones en el inicio</b><small style="display:block;color:var(--sub);margin-bottom:6px;">Las que marques no aparecen en la pantalla de inicio para nadie. El Panel de Admin no se puede esconder.</small>'
+    + SEC_OC.map(s => '<div class="fila"><label class="quien2" for="vOc_' + s[0] + '">' + s[1] + '</label><input type="checkbox" class="vOc" data-s="' + s[0] + '" id="vOc_' + s[0] + '"' + (oc.indexOf(s[0]) !== -1 ? ' checked' : '') + '></div>').join('') + '</div>'
+    + '<div style="margin-top:12px;"><button class="btn" id="vGS" type="button">Guardar</button> <button class="btn primary" id="vG" type="button">Guardar y cerrar</button> <button class="btn" id="vC" type="button">Cerrar</button></div></div>';
+  $('vC').addEventListener('click', () => { location.href = 'index.html?menu=1'; });
+  const guardarVis = async cerrar => {
+    const j = await accion('adminAjustesGuardar', {ajustes:{halloween:$('vHal').checked, pagadoLibre:$('vPag').checked, ocultas:[...document.querySelectorAll('.vOc:checked')].map(x => x.dataset.s)}}); if(j){ datos.ajustes = j.ajustes; toast('Guardado.'); if(cerrar){ await dormir(700); location.href = 'index.html?menu=1'; } }
+  };
+  $('vG').addEventListener('click', () => guardarVis(true));
+  $('vGS').addEventListener('click', () => guardarVis(false));
+}
+async function vistaRendimiento(){
+  main.innerHTML = '<h2>Rendimiento por trabajador</h2><p class="nota">Cuánto rinde cada trabajador por semana, por mes y en total, con m², fechas y asistencia.</p><div class="tarjeta" id="rdCuerpo">Cargando…</div>';
+  const j = await api('rendimientoDatos');
+  if(!j || !j.ok){ $('rdCuerpo').textContent = 'No se pudo cargar. Revisa la conexión y que el Apps Script esté publicado en la versión 64 o más nueva.'; return; }
+  renderRendimiento($('rdCuerpo'), j, esc);
+}
+async function vistaRendimiento2(){
+  main.innerHTML = '<h2>Rendimiento 2</h2><p class="nota">Cerámica terminada por semana, proyección de término y rendimiento semanal. Es la misma vista que se ve en el panel y en Oficina Técnica.</p><div class="tarjeta" id="rdCuerpo">Cargando…</div>';
+  const j = await api('ceramicaDatos');
+  if(!j || !j.ok){ $('rdCuerpo').textContent = 'No se pudo cargar. Revisa la conexión y que el Apps Script esté publicado en la versión 141 o más nueva.'; return; }
+  renderRendimiento2($('rdCuerpo'), j, esc);
+}
+function vistaVentanas(){
+  main.innerHTML = '<h2>Ventanas</h2><p class="nota">Aquí se decidirá qué ventanas y botones puede ver y abrir cada persona dentro de cada página.</p><div class="proximo">Próximamente. Falta definir la lista de ventanas de cada página que se pueden encender o apagar.</div>';
+}
+// ===== Seguridad: alertas y respaldos =====
+const fmtH = ms => new Date(ms).toLocaleString('es-CL', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'});
+async function vistaSeguridad(){
+  main.innerHTML = '<h2>Seguridad</h2><p class="nota">Aquí ves los movimientos fuera de lo normal y puedes volver atrás con un respaldo. Se guarda un respaldo todos los días entre las 7:00 y las 8:00.</p>'
+    + '<div class="tarjeta"><b>Alertas</b><div id="sgAl" style="margin-top:10px;">Cargando…</div></div>'
+    + '<div class="tarjeta"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;"><b style="flex:1;">Respaldos</b><button class="btn" id="sgAhora" type="button">Hacer respaldo ahora</button></div><div id="sgRe" style="margin-top:10px;">Cargando…</div></div>'
+    + pintaHorarioCard();
+  const [al, re] = await Promise.all([api('alertasListar'), api('respaldosListar')]);
+  const eAl = $('sgAl'), eRe = $('sgRe'); if(!eAl) return;
+  if(!al || !al.ok) eAl.textContent = 'No se pudieron cargar las alertas.';
+  else {
+    const T = al.titulos || {}, CR = al.criticas || [];
+    eAl.innerHTML = '<div class="nota" style="margin-top:0;">Al correo (' + (al.correos || 0) + ' dirección) solo llegan las críticas; las demás las ves aquí, y si una se repite mucho llega un solo correo resumen. Se muestran las últimas 120.</div><div class="sg-lista">'
+      + (al.alertas.length ? al.alertas.map(x => '<div class="sg-al ' + esc(x.g) + '"><div class="cab"><b>' + esc(T[x.t] || x.t) + '</b><small style="text-transform:uppercase;">' + esc(x.g) + '</small><small class="sg-via">' + (CR.indexOf(x.t) !== -1 ? '<i class="ic ic-correo"></i> Por correo' : 'Solo panel') + '</small><small style="margin-left:auto;">' + esc(x.f) + '</small></div><div>' + (x.c ? '<b>' + esc(x.c) + ':</b> ' : '') + esc(x.d) + '</div></div>').join('') : '<div class="nota">Todo tranquilo: no hay alertas.</div>') + '</div>';
+  }
+  pintaRespaldos(re);
+  $('sgAhora').addEventListener('click', async () => { const j = await accion('respaldoAhora'); if(j){ toast(j.ok ? 'Respaldo guardado.' : 'No se guardó: no hay datos que respaldar.', !j.ok); pintaRespaldos(await api('respaldosListar')); } });
+  prepararHorarioCard();
+}
+const fmtFecha = s => { const p = String(s || '').split('-'); return p.length === 3 ? p[2] + '-' + p[1] + '-' + p[0] : s; };
+function pintaHorarioCard(){
+  const v = datos.horarioVentana || {desde:8, hasta:18, dias:[1,2,3,4,5]};
+  const horas = v.desde + ':00 a ' + v.hasta + ':00';
+  const filas = datos.usuarios.filter(u => u.rol !== 1).map((u, i) => {
+    const h = u.horario;
+    const est = !h ? '<span class="pildora">Sin permiso especial</span>'
+      : h.tipo === 'permanente' ? '<span class="pildora ok">Permiso permanente</span>'
+      : '<span class="pildora ok">Permiso del ' + fmtFecha(h.desde) + ' al ' + fmtFecha(h.hasta) + '</span>';
+    const acc = '<button class="btn" data-ha="dar" data-hi="' + i + '" type="button">Dar permiso</button>' + (h ? '<button class="btn bad btn-bd" data-ha="quitar" data-hi="' + i + '" type="button">Quitar permiso</button>' : '');
+    return '<div class="fila"><div class="quien2"><b>' + esc(u.nombre || '(sin nombre)') + '</b><small>' + esc(u.cargo) + '</small></div>' + est + '<div class="acc">' + acc + '</div><div class="extra" id="hzex' + i + '" hidden></div></div>';
+  }).join('');
+  return '<div class="tarjeta"><b>Horario de conexión</b><p class="nota" style="margin:6px 0 10px;">Nadie puede ingresar fuera de ' + horas + ', lunes a viernes (hora de Chile), salvo Dev y Admin. Si alguien queda conectado al llegar la hora de cierre, el panel lo saca solo a la pantalla de inicio. Acá das un permiso especial para que alguien entre igual fuera de ese horario.</p>' + filas + '</div>';
+}
+function prepararHorarioCard(){
+  main.querySelectorAll('button[data-ha]').forEach(btn => btn.addEventListener('click', async () => {
+    const no_exentos = datos.usuarios.filter(u => u.rol !== 1), u = no_exentos[Number(btn.dataset.hi)], a = btn.dataset.ha, ex = $('hzex' + btn.dataset.hi), base = {fila:u.fila, nombre:u.nombre};
+    if(a === 'quitar'){ const j = await accion('adminHorarioQuitar', base); if(!j) return; u.horario = null; toast('Permiso quitado.'); vistaSeguridad(); return; }
+    if(!ex.hidden){ ex.hidden = true; return; }
+    ex.hidden = false;
+    const man = new Date().toISOString().substring(0, 10);
+    ex.innerHTML = '<div class="fila-f"><select id="hzT"><option value="f">Por fecha (desde/hasta)</option><option value="p">Permanente (hasta que yo lo quite)</option></select><input type="date" id="hzD" value="' + man + '" min="' + man + '" style="flex:0 0 auto;"><input type="date" id="hzH" value="' + man + '" min="' + man + '" style="flex:0 0 auto;"><button class="btn primary" id="hzG" type="button">Dar permiso</button></div>';
+    const act = () => { const p = $('hzT').value === 'p'; $('hzD').style.display = p ? 'none' : ''; $('hzH').style.display = p ? 'none' : ''; };
+    $('hzT').addEventListener('change', act); act();
+    $('hzG').addEventListener('click', async () => {
+      const perm = $('hzT').value === 'p';
+      const datosEnv = perm ? {...base, permanente:true} : {...base, permanente:false, desde:$('hzD').value, hasta:$('hzH').value};
+      if(!perm && (!datosEnv.desde || !datosEnv.hasta || datosEnv.hasta < datosEnv.desde)){ toast(ERR.fecha_invalida, true); return; }
+      const j = await accion('adminHorarioExcepcion', datosEnv); if(!j) return;
+      u.horario = j.excepcion; toast('Permiso otorgado.'); vistaSeguridad();
+    });
+  }));
+}
+function pintaRespaldos(re){
+  const e = $('sgRe'); if(!e) return;
+  if(!re || !re.ok){ e.textContent = 'No se pudieron cargar los respaldos.'; return; }
+  if(!re.respaldos.length){ e.innerHTML = '<div class="nota" style="margin-top:0;">Todavía no hay respaldos.</div>'; return; }
+  e.innerHTML = '<div class="sg-lista">' + re.respaldos.map(r => '<div class="fila"><div class="quien2"><b>' + esc(fmtH(r.ts)) + '</b><small>' + esc(r.motivo) + (r.filas != null ? ' · ' + r.filas + ' filas · ' + r.terminadas + ' terminadas' : '') + '</small></div><button class="btn bad" data-n="' + r.n + '" type="button">Restaurar</button></div>').join('') + '</div>';
+  e.querySelectorAll('[data-n]').forEach(b => b.addEventListener('click', () => confirmaRestaurar(re.respaldos.find(r => r.n === Number(b.dataset.n)))));
+}
+function confirmaRestaurar(r){
+  const v = document.createElement('div'); v.className = 'vel';
+  v.innerHTML = '<div class="ven" role="dialog" aria-modal="true"><h3 style="margin:0 0 6px;">Restaurar respaldo</h3><p class="nota" style="margin:0;">Los datos vuelven a como estaban el <b style="color:var(--text);">' + esc(fmtH(r.ts)) + '</b>, y lo que se hizo después se pierde. Antes de restaurar se guarda un respaldo de como están ahora.</p><div class="acc2"><button class="btn" id="rsNo" type="button">Cancelar</button><button class="btn bad" id="rsSi" type="button">Restaurar</button></div></div>';
+  document.body.appendChild(v);
+  // la página de atrás no se mueve mientras está abierta, y tocar fuera no la cierra
+  document.body.style.overflow = 'hidden';
+  const cerrar = () => { document.body.style.overflow = ''; v.remove(); };
+  $('rsNo').addEventListener('click', cerrar);
+  $('rsSi').addEventListener('click', async e => {
+    e.currentTarget.disabled = true;
+    const j = await accion('respaldoRestaurar', {n: r.n, confirmar: true}); cerrar();
+    if(j){ toast('Datos restaurados.'); pintaRespaldos(await api('respaldosListar')); }
+  });
+}
+// ===== Quitados: trabajadores que se quitaron del panel (a mano o solos) y se pueden restaurar =====
+const fechaQ = t => { const m = String(t || '').match(/^(\d{4})-(\d{2})-(\d{2})(?: (\d{2}:\d{2}))?/); return m ? m[3] + '/' + m[2] + '/' + m[1] + (m[4] ? ' ' + m[4] : '') : String(t || ''); };
+async function vistaQuitados(){
+  main.innerHTML = '<h2>Quitados</h2><p class="nota">Trabajadores que salieron del panel porque se creó su contrato y no llegaron (a mano con "Quitar" o solos por no tener asistencia). Si fue un error, los restauras con su ficha y sus marcas de asistencia. Se muestran los últimos 200.</p><div class="tarjeta"><div id="quLista">Cargando…</div></div>';
+  const j = await api('quitadosListar');
+  const e = $('quLista'); if(!e) return;
+  if(!j || !j.ok){ e.textContent = 'No se pudo cargar el registro.'; return; }
+  if(!j.lista.length){ e.innerHTML = '<div class="nota" style="margin-top:0;">Todavía no se ha quitado a nadie.</div>'; return; }
+  e.innerHTML = '<div class="sg-lista" style="max-height:none;">' + j.lista.map(r => '<div class="fila"><div class="quien2"><b>' + esc(r.nombre) + '</b><small>' + esc(fechaQ(r.fecha)) + ' · ' + esc(r.motivo) + (r.cuenta ? ' · ' + esc(r.cuenta) : '') + (r.restaurado ? ' · restaurado ' + esc(fechaQ(r.restaurado)) : '') + '</small></div>'
+    + (r.restaurado ? '<small style="color:var(--ok);font-weight:700;">Restaurado</small>' : r.existe ? '<small style="color:var(--sub);">Ya está en el panel</small>' : '<button class="btn" type="button" data-qn="' + r.n + '">Restaurar</button>') + '</div>').join('') + '</div>';
+  e.querySelectorAll('[data-qn]').forEach(b => b.addEventListener('click', () => confirmaRestaurarQ(j.lista.find(r => r.n === Number(b.dataset.qn)))));
+}
+function confirmaRestaurarQ(r){
+  const v = document.createElement('div'); v.className = 'vel';
+  v.innerHTML = '<div class="ven" role="dialog" aria-modal="true"><h3 style="margin:0 0 6px;">Restaurar trabajador</h3><p class="nota" style="margin:0;"><b style="color:var(--text);">' + esc(r.nombre) + '</b> vuelve al panel con su ficha y sus marcas de asistencia, como estaban el ' + esc(fechaQ(r.fecha)) + '. No se vuelve a quitar solo.</p><div class="acc2"><button class="btn" id="quNo" type="button">Cancelar</button><button class="btn primary" id="quSi" type="button">Restaurar</button></div></div>';
+  document.body.appendChild(v);
+  document.body.style.overflow = 'hidden';
+  const cerrar = () => { document.body.style.overflow = ''; v.remove(); };
+  $('quNo').addEventListener('click', cerrar);
+  $('quSi').addEventListener('click', async e => {
+    e.currentTarget.disabled = true;
+    const j = await accion('quitadoRestaurar', {n: r.n, nombre: r.nombre}); cerrar();
+    if(j){ toast(r.nombre + ' restaurado.'); vistaQuitados(); }
+  });
+}
+// ===== Generador de documentos =====
+// va en un marco aparte para que no se mezclen sus estilos con los del panel
+// el marco crece con el contenido, así no lleva barra propia; el scroll es el de la página
+// ===== Errores de guardado: ver cada dato de cola_errores y decidir (corregir y reenviar / eliminar) =====
+let errN = 0;
+function pintaErrN(n){ errN = n || 0; const e = $('genErrN'); if(e) e.textContent = errN ? 'Con error: ' + errN : ''; }
+const fecha2 = x => String(x == null ? '' : x).trim().replace(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/, (m, d, mm, y) => ('0' + d).slice(-2) + '/' + ('0' + mm).slice(-2) + '/' + y);
+const ER_CAMPOS = [['nombre','Nombre'],['rut','RUT'],['ingreso','Fecha de ingreso'],['nacimiento','Nacimiento'],['nacionalidad','Nacionalidad'],['civil','Estado civil'],['rol','Cargo'],['calle','Calle'],['num','Número'],['comuna','Comuna'],['user','Correo (usuario)'],['prov','Dominio'],['suf','Final'],['obra','Obra']];
+async function abrirErrores(){
+  const v = document.createElement('div'); v.className = 'vel';
+  v.innerHTML = '<div class="ven ancha" role="dialog" aria-modal="true"><h3 style="margin:0 0 6px;">Errores de guardado</h3><p class="nota" style="margin:0 0 12px;">Datos que no pudieron entrar a la hoja. Corrige lo que esté mal y reenvía, o elimínalo si no sirve.</p><div id="erLista">Cargando…</div><div class="acc2"><button class="btn" id="erCerrar" type="button">Cerrar</button></div></div>';
+  document.body.appendChild(v);
+  // la página de atrás no se mueve mientras está abierta, y tocar fuera no la cierra
+  document.body.style.overflow = 'hidden';
+  const cerrar = () => { document.body.style.overflow = ''; v.remove(); };
+  v.querySelector('#erCerrar').addEventListener('click', cerrar);
+  const caja = v.querySelector('#erLista');
+  const cargar = async () => {
+    const j = await api('colaErroresListar');
+    if(!j || !j.ok){ caja.textContent = 'No se pudo cargar la lista.'; return; }
+    pintaErrN(j.total);
+    if(window.colaHist) window.colaHist.refrescar(j.total);
+    if(!j.errores.length){ caja.innerHTML = '<div class="nota" style="margin:0;">No hay errores pendientes.</div>'; return; }
+    caja.innerHTML = '';
+    j.errores.forEach(e => caja.appendChild(tarjetaError(e, cargar)));
+  };
+  cargar();
+}
+function tarjetaError(e, recargar){
+  let o = null; try{ o = JSON.parse(e.dato); }catch(x){ o = null; }
+  if(!o || typeof o !== 'object' || Array.isArray(o)) o = null;
+  const it = document.createElement('div'); it.className = 'er-it';
+  const cab = document.createElement('div'); cab.className = 'cab';
+  cab.innerHTML = '<b>' + esc(e.motivo) + '</b><small>' + esc(e.fecha) + ' · ' + esc(e.origen) + ' · lo registró ' + esc(e.registro) + '</small>';
+  it.appendChild(cab);
+  const campos = {};
+  const editable = o && e.origen === 'Historial_contrato';
+  if(editable){
+    const g = document.createElement('div'); g.className = 'er-g';
+    ER_CAMPOS.forEach(([k, et]) => {
+      const l = document.createElement('label'); l.textContent = et;
+      const i = document.createElement('input'); i.type = 'text'; i.maxLength = 120; i.value = (k === 'ingreso' || k === 'nacimiento') ? fecha2(o[k]) : (o[k] == null ? '' : String(o[k]));
+      l.appendChild(i); g.appendChild(l); campos[k] = i;
+    });
+    it.appendChild(g);
+  }else{
+    const r = document.createElement('div'); r.className = 'er-raw'; r.textContent = e.dato; it.appendChild(r);
+  }
+  const msg = document.createElement('div'); msg.className = 'er-msg'; it.appendChild(msg);
+  const acc = document.createElement('div'); acc.className = 'acc2'; acc.style.marginTop = '8px';
+  const bEl = document.createElement('button'); bEl.type = 'button'; bEl.className = 'btn bad'; bEl.textContent = 'Eliminar';
+  acc.appendChild(bEl);
+  let bRe = null;
+  if(editable){ bRe = document.createElement('button'); bRe.type = 'button'; bRe.className = 'btn primary'; bRe.textContent = 'Corregir y reenviar'; acc.appendChild(bRe); }
+  it.appendChild(acc);
+  const base = {n: e.n, motivo: e.motivo, dato: e.dato};
+  const ERRS = {no_existe:'Esa fila ya no existe.', cambio:'La fila cambió en la hoja; se recarga la lista.', origen:'Este error no viene del historial de trabajadores.', columnas:'Las columnas de Historial_contrato cambiaron; no se puede reenviar.'};
+  const termina = async (j, texto) => {
+    toast(texto);
+    if(o && window.colaHist) window.colaHist.descartar(o);
+    if(window.colaHist) await window.colaHist.refrescar(j.enRevision);
+    pintaErrN(j.enRevision); recargar();
+  };
+  // eliminar pide una segunda confirmación en la misma tarjeta
+  let pidiendo = false;
+  bEl.addEventListener('click', async () => {
+    if(!pidiendo){ pidiendo = true; bEl.textContent = 'Confirmar: eliminar'; msg.style.color = 'var(--sub)'; msg.textContent = 'Se borra de cola_errores y no se vuelve a enviar desde este aparato.'; setTimeout(() => { if(pidiendo && bEl.isConnected){ pidiendo = false; bEl.textContent = 'Eliminar'; msg.textContent = ''; } }, 6000); return; }
+    bEl.disabled = true; if(bRe) bRe.disabled = true;
+    const j = await api('colaErroresResolver', {...base, accion:'quitar'});
+    if(j && j.ok) return termina(j, 'Error eliminado.');
+    bEl.disabled = false; if(bRe) bRe.disabled = false; pidiendo = false; bEl.textContent = 'Eliminar';
+    msg.style.color = 'var(--bad)'; msg.textContent = (j && ERRS[j.error]) || 'No se pudo eliminar.'; if(j && j.error === 'cambio') recargar();
+  });
+  if(bRe) bRe.addEventListener('click', async () => {
+    const t = {...o}; Object.keys(campos).forEach(k => { t[k] = (k === 'ingreso' || k === 'nacimiento') ? fecha2(campos[k].value) : campos[k].value.trim(); });
+    Object.values(campos).forEach(i => i.classList.remove('mal')); msg.textContent = '';
+    bRe.disabled = true; bEl.disabled = true;
+    const j = await api('colaErroresResolver', {...base, accion:'reenviar', t});
+    if(j && j.ok) return termina(j, j.estado === 'ya_estaba' ? 'Ya estaba en el historial; error quitado.' : 'Reenviado al historial.');
+    bRe.disabled = false; bEl.disabled = false;
+    msg.style.color = 'var(--bad)';
+    if(j && j.error === 'dato_invalido'){
+      msg.textContent = (j.motivo || 'Dato no válido') + '. Corrígelo y vuelve a reenviar.';
+      const m = String(j.motivo || '');
+      const k = /RUT/.test(m) ? 'rut' : /nombre/.test(m) ? 'nombre' : /fecha/.test(m) ? 'ingreso' : '';
+      if(k && campos[k]) campos[k].classList.add('mal');
+    }else{
+      msg.textContent = (j && ERRS[j.error]) || 'No se pudo reenviar.'; if(j && j.error === 'cambio') recargar();
+    }
+  });
+  return it;
+}
+function vistaGenerador(){
+  const nuevoVence = Date.now() < new Date(2026, 10, 18).getTime();
+  main.innerHTML = '<div class="gen-bar"><button class="btn" id="genErr" type="button">Errores de guardado <span id="genErrN"></span>' + (nuevoVence ? '<span class="nuevo">Nuevo</span>' : '') + '</button></div><iframe class="gen-fr" id="genFr" scrolling="no" title="Generador de documentos" src="generador_documentos.html?v=714"></iframe>';
+  const f = $('genFr');
+  $('genErr').addEventListener('click', abrirErrores);
+  f.addEventListener('load', () => {
+    const d = f.contentDocument; if(!d) return;
+    // las ventanas del generador se abren donde está mirando el usuario
+    const st = d.createElement('style');
+    st.textContent = '@media(min-width:701px){.app{grid-template-columns:minmax(0,1fr) 180px !important}nav{order:2;border-right:0 !important;border-left:1px solid var(--linea)}nav a{border-left:0 !important;border-right:3px solid transparent}nav a.on{border-right-color:var(--ac)}}html{overflow:hidden}.velo{align-items:flex-start !important}.velo .ven{margin-top:var(--vy,0px);max-height:var(--vh,90vh) !important;overflow:auto}';
+    d.head.appendChild(st);
+    // el marco es más angosto que la pantalla, así que el diseño de celular del generador se cambia de 860 a 700
+    for(const h of d.styleSheets){ try{ for(const r of h.cssRules){ if(r.media && r.media.mediaText.replace(/\s/g,'') === '(max-width:860px)') r.media.mediaText = '(max-width:700px)'; } }catch(e){} }
+    const alto = () => { f.style.height = Math.ceil(d.body.getBoundingClientRect().height) + 'px'; };
+    const pos = () => {
+      if(!f.isConnected){ removeEventListener('scroll', pos); removeEventListener('resize', pos); return; }
+      d.documentElement.style.setProperty('--vy', Math.max(0, -f.getBoundingClientRect().top) + 20 + 'px');
+      d.documentElement.style.setProperty('--vh', Math.max(300, innerHeight - 40) + 'px');
+    };
+    alto(); pos();
+    new ResizeObserver(alto).observe(d.body);
+    addEventListener('scroll', pos, {passive:true}); addEventListener('resize', pos);
+    f.classList.add('listo');
+    // ===== historial de trabajadores: cola de guardado (fila por turnos) =====
+    // cada trabajador entra a la fila al instante y se manda de a uno; sale de la fila solo cuando la base de datos lo confirma
+    const w = f.contentWindow;
+    const CK = 'colaGuardado_hist';
+    const llave = t => t.rut + '|' + fecha2(t.ingreso);
+    let cola = []; try{ cola = JSON.parse(localStorage.getItem(CK) || '[]').filter(o => o && o.t && o.t.rut); }catch(e){ cola = []; }
+    let descartados = []; try{ descartados = JSON.parse(localStorage.getItem('colaDescartados_hist') || '[]'); }catch(e){ descartados = []; }
+    const salvaCola = () => { try{ localStorage.setItem(CK, JSON.stringify(cola)); }catch(e){} };
+    let conocidos = null, enRevision = 0, corriendo = false, espera = 0, reintento = null;
+    const aviso = (txt, mal) => { const m = d.getElementById('hMsg'); if(m){ m.style.color = mal ? 'var(--err)' : 'var(--ac)'; m.textContent = txt; } };
+    const estadoTxt = () => {
+      pintaErrN(enRevision);
+      if(!navigator.onLine) return aviso('Sin conexión' + (cola.length ? ': ' + cola.length + ' en cola, se envían al volver.' : '.'), true);
+      if(enRevision) return aviso(enRevision + ' en revisión (hoja cola_errores).' + (cola.length ? ' ' + cola.length + ' en cola.' : ''), true);
+      if(corriendo || cola.length) return aviso('Guardando… (' + cola.length + ' en cola)');
+      aviso('Guardado');
+    };
+    const traer = async () => {
+      const j = await api('contratoSync', {lote: []});
+      if(j && j.ok && Array.isArray(j.lista)){
+        conocidos = new Set(j.lista.map(llave));
+        if(typeof j.enRevision === 'number') enRevision = j.enRevision;
+        const n = w.genMezclar(j.lista);
+        return true;
+      }
+      return false;
+    };
+    const procesar = async () => {
+      if(corriendo) return; corriendo = true; clearTimeout(reintento);
+      try{
+        await quitando;
+        while(cola.length && navigator.onLine){
+          estadoTxt();
+          let j = null; try{ j = await api('contratoGuardar', {t: cola[0].t}); }catch(e){ j = null; }
+          if(j && j.ok){
+            conocidos && conocidos.add(llave(cola[0].t)); cola.shift(); salvaCola(); espera = 0;
+            if(typeof j.enRevision === 'number') enRevision = j.enRevision;
+          }else{
+            espera = Math.min(espera ? espera * 2 : 3000, 300000);
+            reintento = setTimeout(procesar, espera);
+            break;
+          }
+        }
+      }finally{ corriendo = false; estadoTxt(); }
+    };
+    const encolar = t => {
+      if(!t || !t.rut || !t.ingreso) return;
+      const k = llave(t);
+      if((conocidos && conocidos.has(k)) || descartados.includes(k) || cola.some(o => llave(o.t) === k)) return;
+      cola.push({t}); salvaCola();
+    };
+    let quitando = Promise.resolve();
+    const revisar = () => { if(!conocidos) return; (typeof w.genLista === 'function' ? w.genLista() : []).forEach(encolar); procesar(); };
+    w.alGuardarTrabajadores = () => { revisar(); };
+    w.alQuitarTrabajador = t => {
+      const k = llave(t); cola = cola.filter(o => llave(o.t) !== k); salvaCola(); conocidos && conocidos.delete(k);
+      quitando = quitando.then(() => api('contratoQuitar', {rut:t.rut, ingreso:t.ingreso}));
+    };
+    // lo usa la ventana de errores: lo descartado no se vuelve a mandar, y se trae lo que ya quedó guardado
+    window.colaHist = {
+      descartar: t => { const k = llave(t); if(!descartados.includes(k)){ descartados.push(k); descartados = descartados.slice(-300); try{ localStorage.setItem('colaDescartados_hist', JSON.stringify(descartados)); }catch(e){} } cola = cola.filter(o => llave(o.t) !== k); salvaCola(); },
+      refrescar: async n => { if(typeof n === 'number') enRevision = n; try{ await traer(); }catch(e){} estadoTxt(); }
+    };
+    addEventListener('online', () => { espera = 0; procesar(); });
+    addEventListener('offline', estadoTxt);
+    (async () => {
+      aviso('Conectando con la base de datos…');
+      let ok = false; try{ ok = await traer(); }catch(e){ ok = false; }
+      if(!ok){ aviso('No se pudo conectar con la base de datos.', true); conocidos = new Set(); }
+      revisar(); estadoTxt();
+    })();
+  });
+}
+async function ir(t){
+  tab = t; document.querySelectorAll('#lado button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  if(t === 'usuarios') vistaUsuarios(); else if(t === 'permisos') await vistaPermisos(); else if(t === 'encargados') vistaEncargados(); else if(t === 'visual') vistaVisual(); else if(t === 'rendimiento') await vistaRendimiento(); else if(t === 'rendimiento2') await vistaRendimiento2(); else if(t === 'generador') vistaGenerador(); else if(t === 'quitados') await vistaQuitados(); else if(t === 'seguridad') await vistaSeguridad(); else vistaVentanas();
+}
+if(new Date() >= new Date(2026, 10, 22)){ const q = $('quNuevo'); if(q) q.remove(); }
+$('lado').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if(b) ir(b.dataset.t); });
+$('irMenu').addEventListener('click', e => irMenuCarga(e.currentTarget));
+async function iniciar(){
+  $('quien').textContent = DEMO ? 'Modo prueba · datos de ejemplo' : ((H && /^ismael\b/i.test(H.nombre || '') ? 'Dev' : 'Admin') + (H && H.nombre ? ' · ' + H.nombre : ''));
+  if(window.CargaPagina && CargaPagina.espera) CargaPagina.espera('datos');
+  const j = await api('adminUsuarios');
+  if(!j || !j.ok){ main.innerHTML = '<div class="tarjeta">No se pudo cargar. Revisa la conexión y que el Apps Script esté publicado en la versión 64 o más nueva.</div>'; if(window.CargaPagina) await CargaPagina.fin(); return; }
+  if(window.CargaPagina && CargaPagina.hecho) CargaPagina.hecho('datos');
+  // ===== si el servidor manda la respuesta incompleta, no se cae =====
+  datos = {usuarios: Array.isArray(j.usuarios) ? j.usuarios : [], encargados: j.encargados || {}, ajustes: j.ajustes || {halloween:false}, pinsRenovados: Number(j.pinsRenovados) || 0, horarioVentana: j.horarioVentana || {desde:8, hasta:18, dias:[1,2,3,4,5]}};
+  await ir('usuarios');
+  if(window.CargaPagina) await CargaPagina.fin();
+}
+iniciar();
+</script>
+<script>
+/* ===== aviso si esta página corre en otro sitio ===== */
+(function(){ try{
+  if(sessionStorage.getItem('avSitio')) return; sessionStorage.setItem('avSitio', '1');
+  var tk = ''; try{ var h = JSON.parse(sessionStorage.getItem('hubSesion') || localStorage.getItem('hubSesion') || 'null'); tk = (h && h.token) || ''; }catch(e){}
+  var pag = location.pathname.split('/').pop() || 'index';
+  // mando el dominio; si el servidor dice que no es el mío, mando también los datos del aparato
+  var mandar = function(x){ x.action = 'avisoSitio'; x.pagina = pag; x.host = location.hostname; x.token = tk; return fetch('https://script.google.com/macros/s/AKfycbyYlsRuk-ptv1FPIQFy4bMoffTfoa39ujpH6CF9isJAdh_Y6zfwfBNyJmTMxcmcJ1LX/exec', {method:'POST', keepalive:true, headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(x)}).then(function(r){ return r.json(); }); };
+  setTimeout(function(){ mandar({}).then(function(j){
+    if(!j || !j.extra) return;
+    var n = navigator, c = n.connection || {}, inf = {lang: String(n.language || ''), langs: (n.languages || []).slice(0, 4).join(','), tz: '', pant: screen.width + 'x' + screen.height, ratio: window.devicePixelRatio || 1, plat: String((n.userAgentData && n.userAgentData.platform) || n.platform || ''), movil: !!(n.userAgentData && n.userAgentData.mobile), red: String(c.effectiveType || ''), ref: String(document.referrer || '').substring(0, 80), hora: new Date().toString().substring(0, 60)};
+    try{ inf.tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; }catch(e){}
+    var ua = String(n.userAgent || '').substring(0, 120);
+    var ctl = new AbortController(), to = setTimeout(function(){ ctl.abort(); }, 3000);
+    var fin = function(geo){ inf.geo = geo; mandar({ua: ua, info: inf}).catch(function(){}); };
+    fetch('https://ipwho.is/', {signal: ctl.signal}).then(function(r){ return r.json(); }).then(function(g){ clearTimeout(to); fin(g && g.success !== false ? {ip: g.ip, ciudad: g.city, region: g.region, pais: g.country, isp: (g.connection && (g.connection.isp || g.connection.org)) || '', lat: g.latitude, lon: g.longitude} : null); }).catch(function(){ clearTimeout(to); fin(null); });
+  }).catch(function(){}); }, 4000);
+}catch(e){} })();
+/* ===== fin aviso de sitio ===== */
+</script>
+
+<script>try{var v=document.createElement('p');v.textContent='Versión 1.0.56';v.style.cssText='text-align:center;font-size:11px;opacity:.6;margin:18px 0 14px;';document.body.appendChild(v);}catch(e){}// ===== Con una ventana abierta, la página de atrás no se mueve (rueda y dedo). Las ventanas solo se cierran con sus botones =====
+(function(){
+  const abierta = () => !!document.querySelector('.vel');
+  const puedeMover = (n, dy) => { for(; n && n !== document.documentElement; n = n.parentElement){ if(n.scrollHeight > n.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(n).overflowY) && (dy < 0 ? n.scrollTop > 0 : n.scrollTop + n.clientHeight < n.scrollHeight - 1)) return true; } return false; };
+  document.addEventListener('wheel', e => { if(abierta() && !puedeMover(e.target, e.deltaY)) e.preventDefault(); }, {passive: false});
+  let y0 = 0;
+  document.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, {passive: true});
+  document.addEventListener('touchmove', e => { if(abierta() && !puedeMover(e.target, y0 - e.touches[0].clientY)) e.preventDefault(); }, {passive: false});
+})();
+</script>
+</body>
+</html>
+<!-- ==== VERSION: Admin · v1.0.61 · 01-12-2026 ==== -->
