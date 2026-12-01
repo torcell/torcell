@@ -1,0 +1,12 @@
+// Función temporal usada una vez (01-12-2026) en el Apps Script y borrada después.
+// Cambió "A. Sandoval" por "Alejandro Sandoval" en Alertas (4), accesos (11), accesos_secciones (24) y cambios (11).
+function renombrarSandovalTmp() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sal = {};
+  ['Alertas', 'accesos', 'accesos_secciones', 'cambios'].forEach(function(n){
+    const sh = ss.getSheetByName(n);
+    if (!sh) { sal[n] = 'no existe'; return; }
+    sal[n] = sh.createTextFinder('A. Sandoval').matchCase(true).replaceAllWith('Alejandro Sandoval');
+  });
+  Logger.log(JSON.stringify(sal));
+}
