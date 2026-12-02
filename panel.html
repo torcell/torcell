@@ -477,9 +477,22 @@
   #pedirBodegaBtn:active{transform:none;}
   .pb-tabla{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:8px;}
   .pb-tabla td{padding:6px 4px;border-bottom:1px solid var(--border);}
-  .tab{padding:12px 14px;min-width:0;text-align:center;background:var(--panel);color:var(--sub);font-size:14px;font-weight:600;cursor:pointer;border-right:1px solid var(--border-strong);}
+  .tab{display:flex;flex-direction:column;justify-content:center;gap:4px;padding:12px 14px;min-width:0;text-align:center;background:var(--panel);color:var(--sub);font-size:14px;font-weight:600;cursor:pointer;border-right:1px solid var(--border-strong);}
   .tab:last-child{border-right:none;}
   .tab.active{color:#fff;background:linear-gradient(90deg,var(--accent),var(--accent2));font-weight:600;}
+  /* ===== @@tag-tab-ceramistas: ceramistas/fraguadores, con partida y % de avance bajo el nombre de la pestaña ===== */
+  .tab-label{display:block;}
+  .tab-tags{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:9.5px;font-weight:700;}
+  .tab-tag{display:inline-flex;align-items:center;line-height:1.15;padding:2.5px 6px;border-radius:999px;border:1px solid currentColor;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+  .tab-tag-izq{flex:1 1 auto;justify-content:flex-start;}
+  .tab-tag-der{flex:0 0 auto;}
+  .tab-tag-izq .f-corto{display:none;}
+  @media (max-width:480px){
+    .tab-tag-izq .f-largo{display:none;}
+    .tab-tag-izq .f-corto{display:inline;}
+    .tab-tag{padding:2px 5px;}
+    .tab-tags{gap:3px;}
+  }
   @keyframes pestanaBrillo{0%,100%{box-shadow:0 0 5px 0 rgba(160,110,255,.45), inset 0 0 8px rgba(255,255,255,.12);}50%{box-shadow:0 0 14px 2px rgba(160,110,255,.85), inset 0 0 14px rgba(255,255,255,.28);}}
   @keyframes pestanaBarrido{0%{background-position:-120% 0;}60%,100%{background-position:220% 0;}}
   .tab.active,.stats-tab.activa{position:relative;z-index:1;animation:pestanaBrillo 2.8s ease-in-out infinite;}
@@ -974,6 +987,9 @@
     .toolbar select, .toolbar input[type=text]{width:100%;min-width:0;}
     .tabs{margin-left:0;width:75vw;}
     .tab{flex:1;text-align:center;padding:9px 6px;}
+    .tab-label{font-size:12.5px;}
+    .tab-tags{font-size:8.5px;gap:3px;}
+    .tab-tag{padding:2px 5px;}
     .stats-grid{grid-template-columns:repeat(2,1fr);}
     .stats-grid .cierre-box{grid-column:span 2;}
     .cell-block{min-width:0;padding:4px;}
@@ -2126,7 +2142,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.73.254';
+const APP_VERSION = '0.73.255';
 const BACKEND_REQUERIDO = 151;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -2640,6 +2656,7 @@ const dptosEnTrabajo = new Set();
 function markCellDirty(id){
   dirtyCellIds.add(id); refrescarBotonGuardar();
   const c = cellById[id]; if(c) dptosEnTrabajo.add(c.pisoNum + '|' + c.dpto);
+  solicitarTagsTab();   // @@tag-tab-ceramistas: cualquier cambio de celda puede mover el conteo o el % del tag
 }
 const seccionesSucias = new Set();
 // ===== pagos completos retenidos: trabajadores cuyo Terminado queda fuera de toda suma y liquidación =====
@@ -3913,12 +3930,17 @@ function poblarResto(){
 
   const cats = [...uniq(FLOOR_BLOCKS.map(f => f.categoria)), 'Pasillos'];
   const tabsEl = document.getElementById('catTabs');
-  tabsEl.innerHTML = cats.map(c => `<div class="tab ${c===activeCategoria?'active':''}" data-cat="${esc(c)}">${esc(c)}</div>`).join('');
+  // ===== @@tag-tab-ceramistas: Cerámica y Frague llevan debajo del nombre cuántos hay/con partida y el % de avance =====
+  tabsEl.innerHTML = cats.map(c => {
+    const tags = TAG_ESP[c] ? '<span class="tab-tags"><span class="tab-tag tab-tag-izq"></span><span class="tab-tag tab-tag-der"></span></span>' : '';
+    return `<div class="tab ${c===activeCategoria?'active':''}" data-cat="${esc(c)}"><span class="tab-label">${esc(c)}</span>${tags}</div>`;
+  }).join('');
   tabsEl.querySelectorAll('.tab').forEach(t => {
     t.addEventListener('click', () => {
       switchCategoria(t.getAttribute('data-cat'));
     });
   });
+  pintarTagsTab();
 }
 
 // ===== Renombrar trabajador (se hace desde Datos) =====
@@ -4218,7 +4240,7 @@ function money(n){ return (preciosOcultos() && n !== null && n !== undefined) ? 
 
 function statsDeCategoria(cat){
   const cells = ALL_CELLS.filter(c => c.categoria === cat);
-  const r = {counts:{pendiente:0, proceso:0, entregado:0, pagado:0}, total:0, pag:0, ter:0, dentro:0, nuevo:0, nDentro:0, nNuevo:0, pagDentro:0, pagFuera:0, nPagDentro:0, nPagFuera:0, refDentro:0, refNuevo:0, refTer:0, nRet:0, ret:0, refRet:0, nPR:0, pr:0, refPR:0};
+  const r = {counts:{pendiente:0, proceso:0, entregado:0, pagado:0}, trabProceso:new Set(), total:0, pag:0, ter:0, dentro:0, nuevo:0, nDentro:0, nNuevo:0, pagDentro:0, pagFuera:0, nPagDentro:0, nPagFuera:0, refDentro:0, refNuevo:0, refTer:0, nRet:0, ret:0, refRet:0, nPR:0, pr:0, refPR:0};
   cells.forEach(c => {
     const st = getState(c.id);
     const e = resolveEstado(st);
@@ -4228,6 +4250,7 @@ function statsDeCategoria(cat){
       return;
     }
     r.counts[e] = (r.counts[e]||0) + 1;
+    if(e === 'proceso' && st.trabajador) r.trabProceso.add(st.trabajador);   // @@tag-tab-ceramistas: quién tiene partida abierta ahora
     const nuevo = e === 'entregado' && !!cierreQuincena && !!st.terminadoTs && st.terminadoTs > cierreQuincena;
     const retenida = !!st.retenido && !st.pagado;
     if(e === 'entregado' && !retenida){ if(nuevo) r.nNuevo++; else r.nDentro++; }
@@ -4246,6 +4269,37 @@ function statsDeCategoria(cat){
   // ===== los ajustes de pago pendientes de los retenidos (de esta sección) también entran en la tarjeta =====
   if(isAdmin) pagosRetenidos.forEach(w => { pendientesDe(w).forEach(a => { if((a.seccion || 'Cerámica') === cat) r.pr += (a.tipo === 'resta' ? -1 : 1) * (Number(a.monto) || 0); }); });
   return r;
+}
+
+// ===== @@tag-tab-ceramistas: cuántos ceramistas/fraguadores hay, cuántos con partida abierta y el % de avance, para el tag de la pestaña =====
+const TAG_ESP = {Cerámica:{sing:'Ceramista', plur:'Ceramistas', abrev:'Cer'}, Frague:{sing:'Fraguador', plur:'Fraguadores', abrev:'Fra'}};
+function datosTagTab(cat){
+  const r = statsDeCategoria(cat);
+  const totalCeldas = r.counts.pendiente + r.counts.proceso + r.counts.entregado + r.counts.pagado;
+  const pct = totalCeldas ? Math.round((r.counts.entregado + r.counts.pagado) / totalCeldas * 100) : 0;
+  const totalTrab = activosDelArea(cat);
+  const conPartida = totalTrab.filter(w => r.trabProceso.has(w)).length;
+  return {total: totalTrab.length, conPartida, pct};
+}
+function pintarTagsTab(){
+  Object.keys(TAG_ESP).forEach(cat => {
+    const tab = document.querySelector(`#catTabs .tab[data-cat="${cat}"]`);
+    const tagsEl = tab && tab.querySelector('.tab-tags');
+    if(!tagsEl) return;
+    const d = datosTagTab(cat);
+    const esp = TAG_ESP[cat];
+    const nombre = d.total === 1 ? esp.sing : esp.plur;
+    const largo = `${d.total} ${nombre} · ${d.conPartida} con partida`;
+    const corto = `${d.total} ${esp.abrev} · ${d.conPartida} act`;   // en celular angosto no cabe el texto largo
+    tagsEl.querySelector('.tab-tag-izq').innerHTML = `<span class="f-largo">${esc(largo)}</span><span class="f-corto">${esc(corto)}</span>`;
+    tagsEl.querySelector('.tab-tag-der').textContent = d.pct + '%';
+  });
+}
+let tagsTabPendiente = false;
+function solicitarTagsTab(){   // junta varios cambios seguidos en un solo repintado, para no generar lag
+  if(tagsTabPendiente) return;
+  tagsTabPendiente = true;
+  requestAnimationFrame(() => { tagsTabPendiente = false; pintarTagsTab(); });
 }
 let statsCat = 'Cerámica';
 try{ const sc = localStorage.getItem('progresoObraStatsCat'); if(sc === 'Frague' || sc === 'Cerámica') statsCat = sc; }catch(err){}
