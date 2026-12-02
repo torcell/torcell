@@ -477,21 +477,27 @@
   #pedirBodegaBtn:active{transform:none;}
   .pb-tabla{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:8px;}
   .pb-tabla td{padding:6px 4px;border-bottom:1px solid var(--border);}
-  .tab{display:flex;flex-direction:column;justify-content:center;gap:4px;padding:12px 14px;min-width:0;text-align:center;background:var(--panel);color:var(--sub);font-size:14px;font-weight:600;cursor:pointer;border-right:1px solid var(--border-strong);}
+  .tab{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;row-gap:4px;column-gap:6px;padding:12px 14px;min-width:0;text-align:center;background:var(--panel);color:var(--sub);font-size:14px;font-weight:600;cursor:pointer;border-right:1px solid var(--border-strong);}
   .tab:last-child{border-right:none;}
   .tab.active{color:#fff;background:linear-gradient(90deg,var(--accent),var(--accent2));font-weight:600;}
-  /* ===== @@tag-tab-ceramistas: ceramistas/fraguadores, con partida y % de avance bajo el nombre de la pestaña ===== */
-  .tab-label{display:block;}
-  .tab-tags{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:9.5px;font-weight:700;}
-  .tab-tag{display:inline-flex;align-items:center;line-height:1.15;padding:2.5px 6px;border-radius:999px;border:1px solid currentColor;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
-  .tab-tag-izq{flex:1 1 auto;justify-content:flex-start;}
-  .tab-tag-der{flex:0 0 auto;}
+  /* ===== @@tag-tab-ceramistas: ceramistas/fraguadores, con partida y % de avance; apilado en tablet/celular, a la misma altura del nombre desde ancho de PC ===== */
+  .tab-label{flex-basis:100%;order:-1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .tab-tag{display:inline-flex;align-items:center;line-height:1.15;font-size:9.5px;font-weight:700;padding:2.5px 6px;border-radius:999px;border:1px solid currentColor;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+  .tab-tag-izq{order:1;flex:1 1 auto;justify-content:flex-start;}
+  .tab-tag-der{order:2;flex:0 0 auto;}
   .tab-tag-izq .f-corto{display:none;}
   @media (max-width:480px){
+    .tab-label{font-size:12.5px;}
+    .tab-tag{font-size:8.5px;padding:2px 5px;}
     .tab-tag-izq .f-largo{display:none;}
     .tab-tag-izq .f-corto{display:inline;}
-    .tab-tag{padding:2px 5px;}
-    .tab-tags{gap:3px;}
+  }
+  @media (min-width:1000px){
+    .tab{flex-wrap:nowrap;justify-content:space-between;}
+    .tab-label{flex:1 1 auto;order:0;}
+    .tab-tag{font-size:10.5px;padding:3px 8px;}
+    .tab-tag-izq{order:0;flex:0 1 auto;}
+    .tab-tag-der{order:0;}
   }
   @keyframes pestanaBrillo{0%,100%{box-shadow:0 0 5px 0 rgba(160,110,255,.45), inset 0 0 8px rgba(255,255,255,.12);}50%{box-shadow:0 0 14px 2px rgba(160,110,255,.85), inset 0 0 14px rgba(255,255,255,.28);}}
   @keyframes pestanaBarrido{0%{background-position:-120% 0;}60%,100%{background-position:220% 0;}}
@@ -988,7 +994,7 @@
     .tabs{margin-left:0;width:75vw;}
     .tab{flex:1;text-align:center;padding:9px 6px;}
     .tab-label{font-size:12.5px;}
-    .tab-tags{font-size:8.5px;gap:3px;}
+    .tab-tag{font-size:9px;padding:2.5px 6px;}
     .tab-tag{padding:2px 5px;}
     .stats-grid{grid-template-columns:repeat(2,1fr);}
     .stats-grid .cierre-box{grid-column:span 2;}
@@ -2142,7 +2148,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.73.255';
+const APP_VERSION = '0.73.256';
 const BACKEND_REQUERIDO = 151;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -3932,8 +3938,9 @@ function poblarResto(){
   const tabsEl = document.getElementById('catTabs');
   // ===== @@tag-tab-ceramistas: Cerámica y Frague llevan debajo del nombre cuántos hay/con partida y el % de avance =====
   tabsEl.innerHTML = cats.map(c => {
-    const tags = TAG_ESP[c] ? '<span class="tab-tags"><span class="tab-tag tab-tag-izq"></span><span class="tab-tag tab-tag-der"></span></span>' : '';
-    return `<div class="tab ${c===activeCategoria?'active':''}" data-cat="${esc(c)}"><span class="tab-label">${esc(c)}</span>${tags}</div>`;
+    const izq = TAG_ESP[c] ? '<span class="tab-tag tab-tag-izq"></span>' : '';
+    const der = TAG_ESP[c] ? '<span class="tab-tag tab-tag-der"></span>' : '';
+    return `<div class="tab ${c===activeCategoria?'active':''}" data-cat="${esc(c)}">${izq}<span class="tab-label">${esc(c)}</span>${der}</div>`;
   }).join('');
   tabsEl.querySelectorAll('.tab').forEach(t => {
     t.addEventListener('click', () => {
@@ -4284,15 +4291,16 @@ function datosTagTab(cat){
 function pintarTagsTab(){
   Object.keys(TAG_ESP).forEach(cat => {
     const tab = document.querySelector(`#catTabs .tab[data-cat="${cat}"]`);
-    const tagsEl = tab && tab.querySelector('.tab-tags');
-    if(!tagsEl) return;
+    const izqEl = tab && tab.querySelector('.tab-tag-izq');
+    const derEl = tab && tab.querySelector('.tab-tag-der');
+    if(!izqEl || !derEl) return;
     const d = datosTagTab(cat);
     const esp = TAG_ESP[cat];
     const nombre = d.total === 1 ? esp.sing : esp.plur;
     const largo = `${d.total} ${nombre} · ${d.conPartida} con partida`;
     const corto = `${d.total} ${esp.abrev} · ${d.conPartida} act`;   // en celular angosto no cabe el texto largo
-    tagsEl.querySelector('.tab-tag-izq').innerHTML = `<span class="f-largo">${esc(largo)}</span><span class="f-corto">${esc(corto)}</span>`;
-    tagsEl.querySelector('.tab-tag-der').textContent = d.pct + '%';
+    izqEl.innerHTML = `<span class="f-largo">${esc(largo)}</span><span class="f-corto">${esc(corto)}</span>`;
+    derEl.textContent = d.pct + '%';
   });
 }
 let tagsTabPendiente = false;
