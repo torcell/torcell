@@ -1575,7 +1575,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 <script>try{if(sessionStorage.getItem('cargaEntrando')==='1')document.getElementById('cgV3').className='cg3 cgquieta';}catch(e){}</script>
 <script src="carga.js?v=12"></script>
 <script src="comun.js?v=5"></script><!-- @@comun -->
-<script src="rendimiento.js?v=27" defer></script><!-- @@rendimiento-comun -->
+<script src="rendimiento.js?v=28" defer></script><!-- @@rendimiento-comun -->
 <script>if(!window.CargaPagina){var o=document.getElementById('cargaGlobal');if(o)o.style.display='none';window.CargaPagina={el:null,cortar:function(){},espera:function(){},hecho:function(){},mensaje:function(){},fin:function(){return Promise.resolve();},error:function(d){if(d)location.replace(d);return Promise.resolve();},salir:function(d){if(d)location.replace(d);return Promise.resolve();}};window.salirConError=function(d){if(d)location.replace(d);};}</script>
 <div id="cielo" aria-hidden="true"></div>
 <div id="ramas" aria-hidden="true"></div>
@@ -2148,7 +2148,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.73.256';
+const APP_VERSION = '0.73.257';
 const BACKEND_REQUERIDO = 151;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -6945,19 +6945,20 @@ async function abrirAdministracion(){
 document.getElementById('adminBtn').addEventListener('click', abrirAdministracion);
 // @@rendimiento-comun: arreglo de partidas de cerámica que lee rendimiento.js (el mismo formato que manda el servidor)
 function cerDatos(){
-  return ALL_CELLS.filter(c => c.categoria === 'Cerámica').map(c => { const st = getState(c.id); return {area: c.area, piso: c.pisoNum, m2: Number(st.m2) || 0, hecho: !!(st.terminado || st.pagado), dia: st.terminadoTs ? diaLocalDe(st.terminadoTs) : '', w: st.trabajador || ''}; });
+  return ALL_CELLS.filter(c => c.categoria === 'Cerámica').map(c => { const st = getState(c.id); return {area: c.area, piso: c.pisoNum, m2: Number(st.m2) || 0, hecho: !!(st.terminado || st.pagado), dia: st.terminadoTs ? diaLocalDe(st.terminadoTs) : '', ts: st.terminadoTs || null, w: st.trabajador || ''}; });   // @@fecha-efectiva: ts es la hora real, la usa Proyección 3 (prueba)
 }
 async function abrirRendimiento(){
   const demo = !DB_URL;
   const ov = nuevaVentanaDin(); // @@ventana-din
-  ov.innerHTML = '<div style="background:var(--panel);color:var(--text);border:1px solid var(--border-strong);max-width:980px;width:100%;max-height:92vh;overflow:auto;padding:16px;"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;"><b style="font-size:16px;flex:1;"><i class="ic ic-tendencia"></i> Rendimiento por trabajador' + (demo ? ' (prueba, datos de ejemplo)' : '') + '</b><button class="btn primary" id="rdT1" type="button">Rendimiento</button><button class="btn" id="rdT2" type="button">Rendimiento 2</button><button class="btn" id="rdCerrar" type="button">Cerrar</button></div><div id="rdCuerpo" style="font-size:13px;">Cargando…</div></div>';
+  ov.innerHTML = '<div style="background:var(--panel);color:var(--text);border:1px solid var(--border-strong);max-width:980px;width:100%;max-height:92vh;overflow:auto;padding:16px;"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;"><b style="font-size:16px;flex:1;"><i class="ic ic-tendencia"></i> Rendimiento por trabajador' + (demo ? ' (prueba, datos de ejemplo)' : '') + '</b><button class="btn primary" id="rdT1" type="button">Rendimiento</button><button class="btn" id="rdT2" type="button">Rendimiento 2</button><button class="btn" id="rdT3" type="button">Proyección 3</button><button class="btn" id="rdCerrar" type="button">Cerrar</button></div><div id="rdCuerpo" style="font-size:13px;">Cargando…</div></div>';
   autoAlto(ov.firstElementChild, ov.querySelector('#rdCuerpo'));
   ov.addEventListener('click', e => { if(e.target.id === 'rdCerrar') cerrarDin(ov); });
   const cuerpo = ov.querySelector('#rdCuerpo'), cache = {};
   async function ver(n){
-    ov.querySelector('#rdT1').classList.toggle('primary', n === 1); ov.querySelector('#rdT2').classList.toggle('primary', n === 2);
+    ov.querySelector('#rdT1').classList.toggle('primary', n === 1); ov.querySelector('#rdT2').classList.toggle('primary', n === 2); ov.querySelector('#rdT3').classList.toggle('primary', n === 3);
     cuerpo.textContent = 'Cargando…';
     if(n === 2){ cuerpo.textContent = ''; const c2 = document.createElement('div'); cuerpo.appendChild(c2); renderRendimiento2(c2, {cer: cerDatos(), ceramistas: activosDelArea('Cerámica').length}, esc); return; }   // @@rend2-semanal: sale de las partidas del panel, no pide nada al servidor
+    if(n === 3){ cuerpo.textContent = ''; const c3 = document.createElement('div'); cuerpo.appendChild(c3); renderRendimiento2(c3, {cer: cerDatos(), ceramistas: activosDelArea('Cerámica').length}, esc, {efectivo: true}); return; }   // @@fecha-efectiva: Proyección 3 (prueba), misma función con el día corregido
     if(!cache[n]){
       if(demo){ await new Promise(r => setTimeout(r, 250)); cache[n] = rendDemo(); }
       else { cache[n] = await llamarDb('rendimientoDatos'); }
@@ -6968,6 +6969,7 @@ async function abrirRendimiento(){
   }
   ov.querySelector('#rdT1').addEventListener('click', () => ver(1));
   ov.querySelector('#rdT2').addEventListener('click', () => ver(2));
+  ov.querySelector('#rdT3').addEventListener('click', () => ver(3));
   ver(1);
 }
 document.getElementById('rendBtn').addEventListener('click', abrirRendimiento);

@@ -38,6 +38,10 @@ function rdSoloHabiles(d){
   });
 }
 function rdHoy(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+// @@fecha-efectiva: Proyección 3 (prueba) · si se marcó antes del mediodía, lo más probable es que haya terminado el día hábil anterior
+function rdDiaYHora(ts){ const d = new Date(ts); return {dia: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), hora: d.getHours()}; }
+function rdHabilAntes(d){ let x = rdSuma(d, -1); while(!rdHabil(x)) x = rdSuma(x, -1); return x; }
+function rdDiaEfectivo(c){ if(!c.ts) return c.dia || ''; const {dia, hora} = rdDiaYHora(c.ts); return hora < 12 ? rdHabilAntes(dia) : dia; }
 // ===== @@tag-solo-freno: el tag del estado de la semana solo sale si hubo freno o parada; normal y en curso van sin tag =====
 const RD_TAG_FRENO = {parada: 'Parada', freno: 'Freno'};
 const rdTagFreno = est => RD_TAG_FRENO[est] ? '<i class="py-e ' + est + '">' + RD_TAG_FRENO[est] + '</i>' : '';
@@ -83,7 +87,8 @@ function rdBloques(S, n){
   }
   return out;
 }
-function renderRendimiento2(raiz, datos, esc){
+function renderRendimiento2(raiz, datos, esc, opts){
+  opts = opts || {};   // @@fecha-efectiva: opts.efectivo activa Proyección 3 (prueba); sin tocar las llamadas que no lo pasan
   datos = rdSoloHabiles(datos);   // @@ritmo-lunes-viernes
   const fmt = n => (Math.round(n * 10) / 10).toLocaleString('es-CL');
   const fF = d => d.substring(8, 10) + '/' + d.substring(5, 7) + '/' + d.substring(0, 4);
@@ -102,7 +107,7 @@ function renderRendimiento2(raiz, datos, esc){
       if(areas.indexOf(c.area) < 0) areas.push(c.area);
       if(E.solo ? !(R2_SOLO.indexOf(c.area) >= 0 && r2Grupo(c.piso) === 'm') : (E.off[c.area] || E.pOff[r2Grupo(c.piso)])) return;   // @@checks-pisos
       K += m; if(!c.hecho) return; hecho += m;
-      const d = c.dia || '';
+      const d = (opts.efectivo ? rdDiaEfectivo(c) : c.dia) || '';   // @@fecha-efectiva
       if(!/^\d{4}-\d{2}-\d{2}$/.test(d) || d > hoy){ sinF += m; return; }
       const l = rdLunes(d); sem[l] = (sem[l] || 0) + m;
       if(c.w){ const o = pt[l] || (pt[l] = {}); o[c.w] = (o[c.w] || 0) + m; }
@@ -115,7 +120,7 @@ function renderRendimiento2(raiz, datos, esc){
     const ar = orden.filter(a => areas.indexOf(a) >= 0).concat(areas.filter(a => orden.indexOf(a) < 0));
     const lab = a => a === 'Muro' ? 'Piso -1' : (RD_AREA[a] || a);
     const fuera = E.solo ? [] : ar.filter(a => E.off[a]).map(lab);
-    const cab = '<div class="rd-tit">Proyección · Cerámica por semana' + (E.solo ? ' · solo piso y muro baño, pisos 2 al 22' : '') + (fuera.length ? ' · sin ' + esc(fuera.join(', ')) : '') + nuevo + '</div>';
+    const cab = '<div class="rd-tit">Proyección · Cerámica por semana' + (opts.efectivo ? ' · Proyección 3 (prueba)' : '') + (E.solo ? ' · solo piso y muro baño, pisos 2 al 22' : '') + (fuera.length ? ' · sin ' + esc(fuera.join(', ')) : '') + nuevo + '</div>' + (opts.efectivo ? '<p class="py-aviso" style="margin:2px 0 8px">Prueba: lo marcado antes del mediodía se cuenta como del día hábil anterior (para que el viernes-a-lunes y el atraso de un día no desordenen el ritmo real).</p>' : '');
     const ctl = '<div class="py-caja"><div class="py-fc"><span class="py-cap">Filtro</span><div class="py-tabs" role="group" aria-label="Filtro de partidas"><button type="button" class="py-tab r2-tab' + (E.solo ? ' on' : '') + '" data-r2s="1" aria-pressed="' + E.solo + '">Solo piso y muro baño · pisos 2 al 22</button></div></div><div class="py-fc"><span class="py-cap">Partidas</span><div class="py-cks">' + ar.map(a => '<label class="py-ck"><input type="checkbox" data-r2a="' + esc(a) + '"' + (E.solo ? ' disabled' : '') + ((E.solo ? R2_SOLO.indexOf(a) >= 0 : !E.off[a]) ? ' checked' : '') + '><span>' + esc(lab(a)) + '</span></label>').join('') + '</div></div>'
       + '<div class="py-fc"><span class="py-cap">Pisos</span><div class="py-cks">' + ['b', 'm', 'a'].filter(g => gp[g].length).map(g => '<label class="py-ck"><input type="checkbox" data-r2pg="' + g + '"' + (E.solo ? ' disabled' : '') + ((E.solo ? g === 'm' : !E.pOff[g]) ? ' checked' : '') + '><span>' + esc(gpLab(g)) + '</span></label>').join('') + '</div></div>'
       + '<div class="py-fc"><span class="py-cap">Ritmo</span><div class="py-tabs" role="group" aria-label="Semanas para calcular el ritmo">' + [[1, 'Última semana <small>(si sigue como la última semana)</small>'], [4, '4 semanas'], [8, '8 semanas'], [0, 'Toda la obra']].map(t => '<button type="button" class="py-tab r2-tab' + (E.ritmo === t[0] ? ' on' : '') + '" data-r2r="' + t[0] + '" aria-pressed="' + (E.ritmo === t[0]) + '">' + t[1] + '</button>').join('') + '</div></div>%TRAB%</div>';
