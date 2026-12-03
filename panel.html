@@ -2148,7 +2148,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.74.0';
+const APP_VERSION = '0.74.1';
 const BACKEND_REQUERIDO = 151;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -2899,12 +2899,16 @@ let dbPrevStatus = null;
 // "cambio" sin datos; ahi se piden los avances y se redibujan solo las celdas
 // que cambiaron. lo sin guardar, lo que esta en la fila de este aparato y lo
 // recien enviado (20 s) no se toca. el pase dura 2 h y se pide otro cada 1 h.
+// @@vivo-cola (0.74.1): la fila de guardado es del navegador (dos ventanas con
+// la misma cuenta la comparten) y el aviso llega antes de que la otra ventana
+// saque su envio de la fila. si algo se salto solo por estar en la fila, se
+// vuelve a leer a los 2 s (hasta 15 veces) para no quedar atrasado.
 const VIVO_URL = 'https://xgbitllrwjjslcunquts.supabase.co';
 const VIVO_PUBLICA = 'sb_publishable_u_wPRsTqIvuPM0LMlSVXkg_a6yWpOXG';   // publica: sola no deja leer nada
 const VIVO_PASE_MS = 60 * 60 * 1000, VIVO_RECIEN_MS = 20000;
 const enVivoWeb = (() => {
   let pase = '', paseTs = 0, obra = '', ws = null, latido = null, ref = 0, espera = 2000;
-  let tPedir = null, pidiendo = false, otraVez = false, oculto = false, apagado = true, conectado = false;
+  let tPedir = null, pidiendo = false, otraVez = false, oculto = false, apagado = true, conectado = false, reintentos = 0;
   const recien = new Map();   // id -> hasta cuando no se toca
   async function pedirPase(){
     const j = await llamarDb('paseWeb').catch(() => null);
@@ -2919,11 +2923,12 @@ const enVivoWeb = (() => {
     if(!r || !r.ok) return null;
     try{ return await r.json(); }catch(e){ return null; }
   }
+  // lo que no se toca; enFila aparte para saber si conviene leer de nuevo
   function intocables(){
-    const s = new Set(dirtyCellIds), ahora = Date.now();
-    colaMia().forEach(e => (e.cuerpo.records || []).forEach(x => x && s.add(x.id)));
+    const s = new Set(dirtyCellIds), enFila = new Set(), ahora = Date.now();
+    colaMia().forEach(e => (e.cuerpo.records || []).forEach(x => x && enFila.add(x.id)));
     recien.forEach((hasta, id) => { if(hasta < ahora) recien.delete(id); else s.add(id); });
-    return s;
+    return {s, enFila};
   }
   const num = v => (v === null || v === undefined || v === '') ? null : Number(v);
   function mismo(a, b){
@@ -2942,9 +2947,16 @@ const enVivoWeb = (() => {
       if(!j || !j.items || typeof j.items !== 'object') return;
       if(j.obra && j.obra !== obra){ obra = String(j.obra); conectar(); }
       const no = intocables(), cambios = {};
-      Object.keys(j.items).forEach(id => { if(cellById[id] && !no.has(id) && !mismo(state[id], j.items[id])) cambios[id] = j.items[id]; });
+      let saltados = 0;
+      Object.keys(j.items).forEach(id => {
+        if(!cellById[id] || no.s.has(id) || mismo(state[id], j.items[id])) return;
+        if(no.enFila.has(id)){ saltados++; return; }
+        cambios[id] = j.items[id];
+      });
       const ids = aplicarFusion(cambios);
       if(ids.length){ refrescarCeldas(ids); ids.forEach(brillarCelda); }
+      // @@vivo-cola: algo quedo esperando solo por la fila
+      if(saltados && reintentos < 15){ reintentos++; setTimeout(programar, 2000); } else reintentos = 0;
     } finally {
       pidiendo = false;
       if(otraVez){ otraVez = false; programar(); }

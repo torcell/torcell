@@ -29,3 +29,9 @@ panel ◀── avances_web(pase) ◀────────┘
   ▲
   └── aviso "cambio" ◀── la base (web, programa o espejo de la hoja)
 ```
+
+## 0.74.1 · arreglo: dos ventanas con la misma cuenta (`@@vivo-cola`)
+Ismael probó con dos sesiones "Ismael S." y la otra no se actualizó.
+- Causa: la fila de guardado vive en el navegador y se filtra por nombre de cuenta, así que dos ventanas con la misma cuenta la comparten. El aviso de la base llega antes de que el script le conteste a la ventana que guardó; la otra ventana ve ese cambio en la fila, lo trata como propio sin enviar y lo salta. Como no llega otro aviso, queda atrasada.
+- Arreglo (el más chico): si algo se saltó solo por estar en la fila, se vuelve a leer a los 2 s (hasta 15 veces). Lo sin guardar y lo recién enviado se siguen protegiendo igual.
+- Prueba: dos ventanas en el mismo navegador. Con 0.74.0 la otra ventana no ve el cambio; con 0.74.1 sí. Las demás pruebas siguen bien (PC, tablet, celular, sin guardar, encabezados de vercel.json).
