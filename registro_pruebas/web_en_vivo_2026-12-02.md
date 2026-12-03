@@ -35,3 +35,7 @@ Ismael probó con dos sesiones "Ismael S." y la otra no se actualizó.
 - Causa: la fila de guardado vive en el navegador y se filtra por nombre de cuenta, así que dos ventanas con la misma cuenta la comparten. El aviso de la base llega antes de que el script le conteste a la ventana que guardó; la otra ventana ve ese cambio en la fila, lo trata como propio sin enviar y lo salta. Como no llega otro aviso, queda atrasada.
 - Arreglo (el más chico): si algo se saltó solo por estar en la fila, se vuelve a leer a los 2 s (hasta 15 veces). Lo sin guardar y lo recién enviado se siguen protegiendo igual.
 - Prueba: dos ventanas en el mismo navegador. Con 0.74.0 la otra ventana no ve el cambio; con 0.74.1 sí. Las demás pruebas siguen bien (PC, tablet, celular, sin guardar, encabezados de vercel.json).
+
+## 0.74.2 · paso de la ventana del dpto en neon (`@@neon-paso`, 03-12-2026)
+Igual que en el programa (v0.12.2): vidrio oscuro, letra y borde con brillo del color del paso, y una luz que da la vuelta al borde cada 2,6 s (CSS: `@property --neon-giro` + `conic-gradient` con máscara de borde). Sin movimiento si el aparato pide menos animación.
+- Probado con datos reales en PC, tablet y celular: los 4 pasos se ven bien, la luz gira, la ventana no cambia de tamaño, 0 errores.

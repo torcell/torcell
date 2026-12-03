@@ -773,7 +773,26 @@
   .vt-head{padding:16px 20px 14px;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;}
   #ventanaOverlay .vt-head h3{margin:0;font-size:18px;font-weight:800;color:#fff;letter-spacing:.2px;}
   .vt-sub{margin-top:3px;font-size:12px;opacity:.92;}
-  .vt-head .ribbon-flag.estado-badge{margin:0;flex:0 0 auto;align-self:center;width:auto;box-shadow:0 0 0 2px rgba(255,255,255,.55);}
+  .vt-head .ribbon-flag.estado-badge{margin:0;flex:0 0 auto;align-self:center;width:auto;}
+  /* ===== Paso en neon (@@neon-paso, 03/12/2026) =====
+     vidrio oscuro, letra y borde que brillan con el color del paso, y una luz
+     chica que da la vuelta al borde (2,6 s). igual que en el programa.
+     sin movimiento si el aparato pide menos animacion */
+  @property --neon-giro{syntax:'<angle>';inherits:false;initial-value:0deg;}
+  .vt-head .estado-pendiente{--neon:#E4EAE2;}
+  .vt-head .estado-proceso{--neon:#FFD84D;}
+  .vt-head .estado-entregado{--neon:#7CEB82;}
+  .vt-head .estado-pagado{--neon:#4FE3D6;}
+  .vt-head .ribbon-flag.estado-badge{position:relative;isolation:isolate;background:rgba(16,20,18,.35);color:var(--neon);letter-spacing:.6px;
+    text-shadow:0 0 6px color-mix(in srgb,var(--neon) 90%,transparent),0 0 12px color-mix(in srgb,var(--neon) 50%,transparent);
+    box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--neon) 70%,transparent),0 0 7px color-mix(in srgb,var(--neon) 35%,transparent);}
+  .vt-head .ribbon-flag.estado-badge::before,.vt-head .ribbon-flag.estado-badge::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;
+    background:conic-gradient(from var(--neon-giro),transparent 0 78%,#fff 90%,transparent 100%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+    animation:neonGiro 2.6s linear infinite;}
+  .vt-head .ribbon-flag.estado-badge::after{inset:-1px;padding:3px;filter:blur(2.5px);opacity:.8;}
+  @keyframes neonGiro{to{--neon-giro:360deg;}}
+  @media (prefers-reduced-motion:reduce){.vt-head .ribbon-flag.estado-badge::before,.vt-head .ribbon-flag.estado-badge::after{animation:none;}}
   .vt-body{padding:14px 20px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;min-height:0;}
   .vt-sec{border:1px solid var(--border);background:var(--panel);}
   .vt-sec-title{font-size:10.5px;text-transform:uppercase;letter-spacing:.7px;font-weight:800;color:var(--sub);padding:8px 12px;border-bottom:1px solid var(--border);background:var(--panel-soft);}
@@ -2148,7 +2167,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.74.1';
+const APP_VERSION = '0.74.2';
 const BACKEND_REQUERIDO = 151;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
