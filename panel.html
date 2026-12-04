@@ -8963,10 +8963,10 @@ function liqRebuildDoc(){
       <table>
         <thead class="liq-spacer"><tr><td colspan="6"></td></tr></thead>
         <tbody>
-          <tr class="liq-labels"><th>Piso</th><th>Depto / Área</th><th>Categoría</th><th>m²</th><th>Estado</th><th class="num">Precio</th></tr>
+          <tr class="liq-labels"><th>Piso</th><th>Depto / Área</th><th>Categoría</th><th>Estado</th><th class="num">Precio</th></tr>
           ${m.rows.map(r => `<tr>
             <td>${r.piso}</td><td>${r.label} — ${r.area}</td><td>${r.categoria}</td>
-            <td>${r.m2}</td><td>${estadoCellText(r)}</td><td class="num">${moneyReal(r.precio)}</td>
+            <td>${estadoCellText(r)}</td><td class="num">${moneyReal(r.precio)}</td>
           </tr>`).join('')}
           ${totalRowsHtml(false, 5)}
         </tbody>
