@@ -5768,7 +5768,7 @@ function pintarRateTrab(){
     '<div class="rt-fila" data-i="' + i + '"><select class="rt-w" aria-label="Trabajador">' +
     '<option value="">Elegir trabajador</option>' +
     ALL_WORKERS.filter(w => w === f.w || !usados.includes(w)).map(w => '<option' + (w === f.w ? ' selected' : '') + ' value="' + esc(w) + '">' + esc(w) + '</option>').join('') + '</select>' +
-    '<input type="text" inputmode="decimal" autocomplete="off" data-dinero class="rt-p" aria-label="Precio por m²" placeholder="$/m²" value="' + esc(f.p) + '">' +
+    
     '<button type="button" class="btn rt-ver" aria-pressed="' + (f.oc ? 'true' : 'false') + '"><i class="ic ' + (f.oc ? 'ic-ok' : 'ic-circulo') + ' ib"></i>Verse como base</button>' +
     '<button type="button" class="btn rt-del" aria-label="Quitar" title="Quitar"><i class="ic ic-papelera"></i></button></div>').join('');
   document.getElementById('rateTrabAdd').disabled = rateTrabFilas.length >= ALL_WORKERS.length;
