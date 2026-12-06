@@ -920,6 +920,7 @@
   .rename-btn:disabled{opacity:.45;cursor:not-allowed;}
   .rename-btn:hover{color:var(--accent);border-color:var(--accent);}
   .guest-price-toggle{display:flex;align-items:center;gap:8px;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border);font-size:13px;color:var(--text);}
+  .pt-chk-pagados{display:flex;align-items:center;gap:7px;padding:8px 15px;font-size:12.5px;color:var(--sub);border-bottom:1px solid var(--border);cursor:pointer;}
 
   /* ---- Celular: número corto del dpto con el piso arriba; color del dpto = aviso de materiales ---- */
   .dpto-inner .ns{display:none;}.dpto-inner .ns i{font-style:normal;}.dpto-inner .ns .pn{display:block;font-size:11px;font-weight:700;line-height:1.1;margin-top:2px;}
@@ -4741,6 +4742,7 @@ document.getElementById('porTrabajador').addEventListener('click', (e) => {
 });
 const ptAbiertos = new Set();
 let ptSeccionAbierta = false;
+let ptMostrarPagados = false;   // @@pt-mostrar-pagados: por defecto el admin no ve a quien ya está sin pendientes (incl. "No Asignado"); este check los muestra
 function ptDatos(){
   const por = {};
   ALL_CELLS.forEach(c => {
@@ -4792,12 +4794,12 @@ function renderPorTrabajador(){
   const verPlata = isAdmin || (!!workerSession && !!ws.vePrecioReal);
   let datos = ptDatos();
   if(workerSession && !isAdmin && !datos.length) datos = [{key: workerSession + '|C', nombre: workerSession, frague: false, ent: {n: 0, m2: 0, monto: 0}, dentro: {n: 0, m2: 0, monto: 0}, nuevo: {n: 0, m2: 0, monto: 0}, pag: {n: 0, m2: 0, monto: 0}, partida: 0, celdas: []}];
-  // @@pt-sin-movimiento: el admin no ve a los finiquitados ni a quien no tiene nada terminado, en partida o retenido (solo pagos viejos); los totales siguen sumando a los que no son finiquitados
+  // @@pt-sin-movimiento: el admin no ve a los finiquitados ni (salvo que marque "Mostrar pagados") a quien no tiene nada terminado, en partida o retenido (solo pagos viejos); los totales siguen sumando a los que no son finiquitados
   let datosTodos = null;
   if(isAdmin){
     datos = datos.filter(o => (workerStatus[o.nombre] || defaultWorkerEntry(o.nombre)).estado !== 'finiquitado');
     datosTodos = datos;
-    datos = datos.filter(o => o.ent.n || o.partida || o.retenidas);
+    if(!ptMostrarPagados) datos = datos.filter(o => o.ent.n || o.partida || o.retenidas);
   }
   datos.sort((a, b) => (b.ent.monto - a.ent.monto) || (b.ent.m2 - a.ent.m2) || a.nombre.localeCompare(b.nombre, 'es'));
   if(!datos.length){ el.style.display = 'none'; el.innerHTML = ''; return; }
@@ -4822,7 +4824,9 @@ function renderPorTrabajador(){
   const totalFila = '';
   el.style.display = '';
   el.classList.toggle('pt-cinco', conCierre);
+  const chkPagados = isAdmin ? `<label class="pt-chk-pagados"><input type="checkbox" id="ptMostrarPagados"${ptMostrarPagados ? ' checked' : ''}> Mostrar los que ya están al día (sin pendientes)</label>` : '';
   el.innerHTML = `<details${ptSeccionAbierta ? ' open' : ''} id="ptDetalles"><summary>${isAdmin ? '<i class="ic ic-trabajadores"></i> Avance por trabajador' : '<i class="ic ic-trabajadores"></i> Mi avance'} <span class="pt-sub">${isAdmin ? 'cerámica y frague por separado' : 'todas las categorías'}</span></summary>
+    ${chkPagados}
     <div class="pt-cab"><div>Trabajador</div>${conCierre ? '<div>Hasta el cierre</div><div>Después del cierre</div><div>Suma terminado</div>' : '<div>Terminado (por pagar)</div>'}<div>Pagado</div></div>${filas}${totalFila}${resumenAparte}</details>`;
 }
 document.getElementById('porTrabajador').addEventListener('toggle', (e) => {
@@ -4839,6 +4843,11 @@ document.getElementById('porTrabajador').addEventListener('toggle', (e) => {
     }
   } else { ptAbiertos.delete(w); const x = d.querySelector('.pt-det'); if(x) x.remove(); }
 }, true);
+document.getElementById('porTrabajador').addEventListener('change', (e) => {
+  if(e.target.id !== 'ptMostrarPagados') return;
+  ptMostrarPagados = e.target.checked;
+  renderPorTrabajador();
+});
 
 
 /* Flechas ▲▼ junto al piso (solo PC): saltan al piso de arriba o abajo. Si estaba en "Solo con avance", lo pasan a "Con y sin avance" para poder ver pisos sin avance. */
