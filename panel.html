@@ -2313,6 +2313,16 @@ function nombrePorIdEnPartida(it){
 function unificarPropio(){
   Object.keys(state).forEach(id => { const st = state[id]; if(st && st.wid){ const n = nombreDeId(st.wid); if(n && n !== st.trabajador) st.trabajador = n; } });
   Object.keys(state).forEach(id => { const st = state[id]; if(st && nombreAntiguoPropio(st.trabajador)) st.trabajador = NOM_PROPIO; });
+  // @@propio-pagado-parejo: toda celda de "No Asignado" queda en Pagado, sea cual sea el camino por el que llegó a tener ese nombre (asignación nueva, cambio de nombre antiguo, o quedó pegada en Terminado de antes)
+  Object.keys(state).forEach(id => {
+    const st = state[id];
+    if(!st || st.trabajador !== NOM_PROPIO || st.pagado) return;
+    const ahora = Date.now();
+    st.partida = true; st.partidaTs = st.partidaTs || ahora;
+    st.terminado = true; st.terminadoTs = st.terminadoTs || ahora;
+    st.pagado = true; st.pagadoTs = st.pagadoTs || ahora;
+    markCellDirty(id);
+  });
   Object.keys(workerStatus).forEach(k => { if(nombreAntiguoPropio(k)) delete workerStatus[k]; });
   workerStatus[NOM_PROPIO] = Object.assign({estado: 'activo', especialidad: 'ceramista'}, workerStatus[NOM_PROPIO] || {}, {id: ID_PROPIO});
   (historialM2 || []).forEach(p => { const pt = p && p.porTrabajador; if(!pt) return; Object.keys(pt).forEach(k => { if(nombreAntiguoPropio(k)){ pt[NOM_PROPIO] = (pt[NOM_PROPIO] || 0) + pt[k]; delete pt[k]; } }); });
