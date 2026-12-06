@@ -4119,7 +4119,7 @@ function renderWorkerPanel(){
   const listEl = document.getElementById('workerList');
   const rangoEst = w => { const e = (workerStatus[w] || defaultWorkerEntry(w)).estado; return (e === 'finiquitado' && wkOrden.fin) ? 2 : (e === 'inactivo' && wkOrden.inact) ? 1 : 0; };
   const iniDe = w => { const i = (workerStatus[w] || {}).inicio; return /^\d{4}-\d{2}-\d{2}$/.test(i || '') ? i : ''; };
-  const ordenados = ALL_WORKERS.slice().sort((a, b) => {
+  const ordenados = ALL_WORKERS.filter(w => !esPropio(w)).sort((a, b) => {
     const r = rangoEst(a) - rangoEst(b);
     if(r) return r;
     if(wkOrden.modo === 'inicio'){
@@ -4616,7 +4616,7 @@ function totalRetenidoDe(w){
   return {n, monto};
 }
 function pintarPagosRetenidos(){   // @@retenciones-una: llena la lista dentro de la ventana única
-  const nombres = Array.from(new Set(ALL_WORKERS.concat(pagosRetenidos))).sort((a, b) => a.localeCompare(b, 'es'));
+  const nombres = Array.from(new Set(ALL_WORKERS.concat(pagosRetenidos))).filter(w => !esPropio(w)).sort((a, b) => a.localeCompare(b, 'es'));
   // ===== solo se ven los que tienen dinero o ya están retenidos; el resto queda oculto =====
   const filas = nombres.map(w => ({w, t: totalRetenidoDe(w)}));
   const visible = f => f.t.n > 0 || trabRetenido(f.w);
@@ -4745,7 +4745,7 @@ function ptDatos(){
   ALL_CELLS.forEach(c => {
     const st = getState(c.id);
     const w = st.trabajador;
-    if(!w) return;
+    if(!w || esPropio(w)) return;   // @@propio-sin-seguimiento: No Asignado no se sigue individualmente (avance por trabajador, por fraguador)
     if(!isAdmin && w !== workerSession) return;
     const estado = resolveEstado(st);
     if(estado !== 'entregado' && estado !== 'pagado' && estado !== 'proceso') return;
@@ -5036,9 +5036,9 @@ const estadoNumero = st => st.pagado ? 3 : st.terminado ? 2 : st.partida ? 1 : 0
 function fechaCortaMovil(ts){
   return new Date(ts).toLocaleDateString('es-CL', {day:'2-digit', month:'2-digit', year:'2-digit'});
 }
-function aplicarEstadoDestino(id, destino){
+function aplicarEstadoDestino(id, destino, forzado){
   const st = getState(id), actual = estadoNumero(st), ahora = Date.now();
-  if(!pagadoLibre && (destino === 3 || actual === 3) && destino !== actual){ avisoToast('Pagado solo se marca o se quita desde las liquidaciones.', 'error'); return; }
+  if(!forzado && !pagadoLibre && (destino === 3 || actual === 3) && destino !== actual){ avisoToast('Pagado solo se marca o se quita desde las liquidaciones.', 'error'); return; }
   if(esFrague(cellById[id]) && destino === 1) destino = 0; // Frague no tiene Partida: solo Terminado y Pagado
   if(destino > actual){
     for(let n = actual + 1; n <= destino; n++){
@@ -5113,6 +5113,7 @@ function asignarTrabajador(id, w){
   if(asignacionBloqueada(state[id])){ avisoToast(msgReasignarBloqueado(), 'error'); return; }
   state[id].trabajador = w;
   markCellDirty(id);
+  if(esPropio(w)) aplicarEstadoDestino(id, 3, true);   // @@propio-pagado: No Asignado no se sigue individualmente, pasa directo a Pagado
   scheduleSave(); refrescarCelda(id);
 }
 // ===== @@asignar-unico: si el área tiene un solo trabajador activo, la celda sin trabajador queda con él al marcarla =====
@@ -5767,7 +5768,7 @@ function pintarRateTrab(){
   document.getElementById('rateTrabLista').innerHTML = rateTrabFilas.map((f, i) =>
     '<div class="rt-fila" data-i="' + i + '"><select class="rt-w" aria-label="Trabajador">' +
     '<option value="">Elegir trabajador</option>' +
-    ALL_WORKERS.filter(w => w === f.w || !usados.includes(w)).map(w => '<option' + (w === f.w ? ' selected' : '') + ' value="' + esc(w) + '">' + esc(w) + '</option>').join('') + '</select>' +
+    ALL_WORKERS.filter(w => w === f.w || (!usados.includes(w) && !esPropio(w))).map(w => '<option' + (w === f.w ? ' selected' : '') + ' value="' + esc(w) + '">' + esc(w) + '</option>').join('') + '</select>' +
     '<input type="text" inputmode="decimal" autocomplete="off" data-dinero class="rt-p" aria-label="Precio por m²" placeholder="$/m²" value="' + esc(f.p) + '">' +
     '<button type="button" class="btn rt-ver" aria-pressed="' + (f.oc ? 'true' : 'false') + '"><i class="ic ' + (f.oc ? 'ic-ok' : 'ic-circulo') + ' ib"></i>Verse como base</button>' +
     '<button type="button" class="btn rt-del" aria-label="Quitar" title="Quitar"><i class="ic ic-papelera"></i></button></div>').join('');
@@ -5802,7 +5803,7 @@ function guardarRateTrab(){
 }
 document.getElementById('ratesBtn').addEventListener('click', () => {
   document.getElementById('rateCerBase').value = milesTxt(RATES.cerBase);
-  rateTrabFilas = ALL_WORKERS.filter(w => tarifaTrab(w) > 0).map(w => ({w: w, p: milesTxt(tarifaTrab(w)), oc: ocultaTrab(w)}));
+  rateTrabFilas = ALL_WORKERS.filter(w => !esPropio(w) && tarifaTrab(w) > 0).map(w => ({w: w, p: milesTxt(tarifaTrab(w)), oc: ocultaTrab(w)}));
   pintarRateTrab();
   document.getElementById('rateCerAlt').value = milesTxt(RATES.cerAlt);
   document.getElementById('rateVerRef').checked = verRef();
@@ -7081,7 +7082,8 @@ async function abrirAdministracion(){
 document.getElementById('adminBtn').addEventListener('click', abrirAdministracion);
 // @@rendimiento-comun: arreglo de partidas de cerámica que lee rendimiento.js (el mismo formato que manda el servidor)
 function cerDatos(){
-  return ALL_CELLS.filter(c => c.categoria === 'Cerámica').map(c => { const st = getState(c.id); return {area: c.area, piso: c.pisoNum, m2: Number(st.m2) || 0, hecho: !!(st.terminado || st.pagado), dia: st.terminadoTs ? diaLocalDe(st.terminadoTs) : '', ts: st.terminadoTs || null, w: st.trabajador || ''}; });   // @@fecha-efectiva: ts es la hora real, la usa Proyección 3 (prueba)
+  // @@propio-sin-proyeccion: lo que hace directo el contratista (No Asignado) no es ritmo del equipo, no debe mover ritmo ni fechas; para el Rendimiento y la Proyección es como si esa partida no existiera
+  return ALL_CELLS.filter(c => c.categoria === 'Cerámica' && !esPropio(getState(c.id).trabajador)).map(c => { const st = getState(c.id); return {area: c.area, piso: c.pisoNum, m2: Number(st.m2) || 0, hecho: !!(st.terminado || st.pagado), dia: st.terminadoTs ? diaLocalDe(st.terminadoTs) : '', ts: st.terminadoTs || null, w: st.trabajador || ''}; });   // @@fecha-efectiva: ts es la hora real, la usa Proyección 3 (prueba)
 }
 async function abrirRendimiento(){
   const demo = !DB_URL;
@@ -7744,9 +7746,14 @@ document.getElementById('reporteImagenBtn').addEventListener('click', () => {
 
 document.getElementById('asignarGrid').addEventListener('click', (e) => {
   const b = e.target.closest('.asig-op'); if(!b) return;
-  const id = document.getElementById('asignarGrid').dataset.id, w = b.getAttribute('data-w');
+  const id = document.getElementById('asignarGrid').dataset.id, w = b.getAttribute('data-w'), actual = state[id].trabajador || '';
   closeOverlayAnimated(document.getElementById('asignarOverlay'));
-  if(w !== (state[id].trabajador || '')) asignarTrabajador(id, w);
+  if(w === actual) return;
+  if(esPropio(w)){
+    askConfirm('"' + NOM_PROPIO + '" no se asigna a una persona ni se le hace seguimiento: esta partida pasará directo a Pagado. ¿Confirmas?', () => asignarTrabajador(id, w));
+    return;
+  }
+  asignarTrabajador(id, w);
 });
 document.getElementById('asignarCancelar').addEventListener('click', () => closeOverlayAnimated(document.getElementById('asignarOverlay')));
 document.getElementById('diagnosticoBtn').addEventListener('click', () => {
