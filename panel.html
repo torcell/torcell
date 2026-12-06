@@ -471,8 +471,7 @@
   .cell-bloq:hover,.cell-bloq:active{transform:none !important;box-shadow:none !important;}
   select, input[type=text], input[type=number]{background:var(--panel);border:1px solid var(--border-strong);color:var(--text);padding:7px 9px;border-radius:var(--radius);font-size:13px;outline:none;min-width:140px;}
   select:focus, input:focus{border-color:var(--accent);}
-  .tabs{display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;border:1px solid var(--border-strong);width:75vw;max-width:100%;box-sizing:border-box;}
-  .tabs-wrap{display:flex;justify-content:center;margin:2px 0 14px;}
+  .tabs-wrap{width:100%;}
   .toolbar .tabs-wrap{flex:0 0 100%;margin:0 0 10px;}   /* @@tabs-dentro-filtros: fila propia, arriba de los demás filtros */
   /* ===== pedir a bodega ===== */
   #pedirBodegaBtn[hidden]{display:none;}
@@ -484,27 +483,25 @@
   #pedirBodegaBtn:active{transform:none;}
   .pb-tabla{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:8px;}
   .pb-tabla td{padding:6px 4px;border-bottom:1px solid var(--border);}
-  .tab{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;row-gap:4px;column-gap:6px;padding:12px 14px;min-width:0;text-align:center;background:var(--panel);color:var(--sub);font-size:14px;font-weight:600;cursor:pointer;border-right:1px solid var(--border-strong);}
+  /* ===== @@tabs-chicos: botones de categoría chicos, igual de altos que los controles de Filtros (34px) ===== */
+  .tabs-grid{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;border:1px solid var(--border-strong);box-sizing:border-box;height:34px;}
+  .tab{display:flex;align-items:center;justify-content:center;min-width:0;padding:0 8px;background:var(--panel);color:var(--text);font:600 12.5px inherit;cursor:pointer;border:0;border-right:1px solid var(--border-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .tab:last-child{border-right:none;}
-  .tab.active{color:#fff;background:linear-gradient(90deg,var(--accent),var(--accent2));font-weight:600;}
-  /* ===== @@tag-tab-ceramistas: ceramistas/fraguadores, con partida y % de avance; apilado en tablet/celular, a la misma altura del nombre desde ancho de PC ===== */
-  .tab-label{flex-basis:100%;order:-1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .tab-tag{display:inline-flex;align-items:center;line-height:1.15;font-size:9.5px;font-weight:700;padding:2.5px 6px;border-radius:999px;border:1px solid currentColor;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
-  .tab-tag-izq{order:1;flex:1 1 auto;justify-content:flex-start;}
-  .tab-tag-der{order:2;flex:0 0 auto;}
+  .tab.active{color:#fff;background:linear-gradient(90deg,var(--accent),var(--accent2));}
+  /* ===== @@tag-tab-ceramistas: cuántos hay/con partida y el % de avance, en su propia fila debajo de los botones, separados por líneas (no dentro del botón) ===== */
+  .tabs-tagsrow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin-top:5px;}
+  .tab-tagcell{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;padding:0 6px;border-left:1px solid var(--border);}
+  .tab-tagcell:first-child{border-left:none;}
+  .tab-tag{display:inline-flex;align-items:center;line-height:1.15;font-size:9.5px;font-weight:700;padding:2.5px 6px;border-radius:999px;border:1px solid currentColor;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
   .tab-tag-izq .f-corto{display:none;}
   @media (max-width:480px){
-    .tab-label{font-size:12.5px;}
+    .tab{font-size:11.5px;}
     .tab-tag{font-size:8.5px;padding:2px 5px;}
     .tab-tag-izq .f-largo{display:none;}
     .tab-tag-izq .f-corto{display:inline;}
   }
   @media (min-width:1000px){
-    .tab{flex-wrap:nowrap;justify-content:space-between;}
-    .tab-label{flex:1 1 auto;order:0;}
     .tab-tag{font-size:10.5px;padding:3px 8px;}
-    .tab-tag-izq{order:0;flex:0 1 auto;}
-    .tab-tag-der{order:0;}
   }
   @keyframes pestanaBrillo{0%,100%{box-shadow:0 0 5px 0 rgba(160,110,255,.45), inset 0 0 8px rgba(255,255,255,.12);}50%{box-shadow:0 0 14px 2px rgba(160,110,255,.85), inset 0 0 14px rgba(255,255,255,.28);}}
   @keyframes pestanaBarrido{0%{background-position:-120% 0;}60%,100%{background-position:220% 0;}}
@@ -1018,11 +1015,8 @@
     table.dept-table th{font-size:8.5px;letter-spacing:0;padding:4px 3px;text-align:left;}
     .toolbar{flex-direction:column;align-items:stretch;}
     .toolbar select, .toolbar input[type=text]{width:100%;min-width:0;}
-    .tabs{margin-left:0;width:75vw;}
-    .tab{flex:1;text-align:center;padding:9px 6px;}
-    .tab-label{font-size:12.5px;}
-    .tab-tag{font-size:9px;padding:2.5px 6px;}
-    .tab-tag{padding:2px 5px;}
+    .tab{padding:0 6px;}
+    .tab-tag{font-size:9px;padding:2px 5px;}
     .stats-grid{grid-template-columns:repeat(2,1fr);}
     .stats-grid .cierre-box{grid-column:span 2;}
     .cell-block{min-width:0;padding:4px;}
@@ -1708,7 +1702,8 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
   <div class="toolbar" id="toolbarFiltros">
     <div class="toolbar-tit">Filtros</div>   <!-- @@filtros-titulo -->
-    <div class="tabs-wrap"><div class="tabs" id="catTabs"></div></div>   <!-- @@tabs-dentro-filtros: cerámica/frague/pasillos pasan a vivir dentro del recuadro de filtros -->
+    <div class="tabs-wrap"><div id="catTabs"></div></div>   <!-- @@tabs-dentro-filtros: cerámica/frague/pasillos pasan a vivir dentro del recuadro de filtros; el contenido (botones + fila de tags) lo arma poblarResto() -->
+
     <div class="grp grp-piso"><label>Piso</label><select id="filterPiso"></select></div>
     <div class="grp"><label>Mostrar</label><select id="filterVista"><option value="todos">Con y sin avance</option><option value="mov">Solo con avance</option></select></div>
     <div class="grp"><label>Trabajador</label><select id="filterTrabajador"></select></div>
@@ -2177,7 +2172,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.74.5';
+const APP_VERSION = '0.74.6';
 const BACKEND_REQUERIDO = 151;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -4096,12 +4091,10 @@ function poblarResto(){
 
   const cats = [...uniq(FLOOR_BLOCKS.map(f => f.categoria)), 'Pasillos'];
   const tabsEl = document.getElementById('catTabs');
-  // ===== @@tag-tab-ceramistas: Cerámica y Frague llevan debajo del nombre cuántos hay/con partida y el % de avance =====
-  tabsEl.innerHTML = cats.map(c => {
-    const izq = TAG_ESP[c] ? '<span class="tab-tag tab-tag-izq"></span>' : '';
-    const der = TAG_ESP[c] ? '<span class="tab-tag tab-tag-der"></span>' : '';
-    return `<div class="tab ${c===activeCategoria?'active':''}" data-cat="${esc(c)}">${izq}<span class="tab-label">${esc(c)}</span>${der}</div>`;
-  }).join('');
+  // ===== @@tag-tab-ceramistas: botones chicos (como los de Filtros) arriba; debajo, en su propia fila y separados por líneas, cuántos hay/con partida y el % de avance =====
+  const botones = cats.map(c => `<button type="button" class="tab ${c===activeCategoria?'active':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
+  const tagCeldas = cats.map(c => `<div class="tab-tagcell" data-cattag="${esc(c)}">${TAG_ESP[c] ? '<span class="tab-tag tab-tag-izq"></span><span class="tab-tag tab-tag-der"></span>' : ''}</div>`).join('');
+  tabsEl.innerHTML = `<div class="tabs-grid">${botones}</div><div class="tabs-tagsrow">${tagCeldas}</div>`;
   tabsEl.querySelectorAll('.tab').forEach(t => {
     t.addEventListener('click', () => {
       switchCategoria(t.getAttribute('data-cat'));
@@ -4464,9 +4457,9 @@ function datosTagPasillos(){
 }
 function pintarTagsTab(){
   Object.keys(TAG_ESP).forEach(cat => {
-    const tab = document.querySelector(`#catTabs .tab[data-cat="${cat}"]`);
-    const izqEl = tab && tab.querySelector('.tab-tag-izq');
-    const derEl = tab && tab.querySelector('.tab-tag-der');
+    const celda = document.querySelector(`#catTabs .tab-tagcell[data-cattag="${cat}"]`);
+    const izqEl = celda && celda.querySelector('.tab-tag-izq');
+    const derEl = celda && celda.querySelector('.tab-tag-der');
     if(!izqEl || !derEl) return;
     const esp = TAG_ESP[cat];
     const d = cat === 'Pasillos' ? datosTagPasillos() : datosTagTab(cat);
