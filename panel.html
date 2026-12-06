@@ -426,6 +426,7 @@
   .pt-resumen b{font-variant-numeric:tabular-nums;}
   .pt-resumen .frag{color:var(--entregado);font-weight:600;margin-left:6px;}
     .c-entregado{color:var(--entregado)} .c-pagado{color:var(--pagado)}
+    .c-pendiente,.c-proceso{color:var(--sub);}   /* @@resumen-numeros-grises: antes quedaban en negro por defecto (no tenian color propio) */
   .money-card .n{font-size:16.5px;}
   .recordatorio-cierre{margin:0 0 12px;padding:8px 10px;background:var(--panel-soft);border-left:4px solid var(--accent);font-size:12.5px;line-height:1.6;}
   
@@ -2175,7 +2176,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.74.3';
+const APP_VERSION = '0.74.4';
 const BACKEND_REQUERIDO = 151;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -4456,8 +4457,7 @@ function solicitarTagsTab(){   // junta varios cambios seguidos en un solo repin
   tagsTabPendiente = true;
   requestAnimationFrame(() => { tagsTabPendiente = false; pintarTagsTab(); });
 }
-let statsCat = 'Cerámica';
-try{ const sc = localStorage.getItem('progresoObraStatsCat'); if(sc === 'Frague' || sc === 'Cerámica') statsCat = sc; }catch(err){}
+const statsCat = 'Cerámica';   // @@resumen-solo-ceramica: se saco el boton de Frague (ya va incluido en este resumen con "+ Frague" en cada tarjeta); antes se podia perder de vista cual pestaña estaba elegida
 function renderStats(){
   const statsEl = document.getElementById('stats');
   const cat = statsCat, esC = cat === 'Cerámica';
@@ -4479,7 +4479,7 @@ function renderStats(){
   const retCard = (isAdmin && r.nRet > 0) ? `<div class="stat-card money-card st-retenido"><div class="n c-retenido">${money(r.ret)}</div><div class="l">Retenido <span class="cnt">(${r.nRet})</span></div>${refLinea(r.refRet)}</div>` : '';
   const nuevoPR = Date.now() < new Date('2026-11-21T23:59:59').getTime() ? ' <i class="tnuevo">Nuevo</i>' : '';
   const prCard = (isAdmin && (r.nPR > 0 || pagosRetenidos.length)) ? `<div class="stat-card money-card st-retenido"><div class="n c-retenido">${money(r.pr)}</div><div class="l">Pagos retenidos <span class="cnt">(${r.nPR})</span>${nuevoPR}</div>${refLinea(r.refPR)}<div class="sub2">Fuera de todas las sumas</div></div>` : '';
-  const tabs = `<div class="stats-tabs"><span class="stats-rotulo">Resumen de</span>${['Cerámica','Frague'].map(c => `<button type="button" class="stats-tab ${c === cat ? 'activa' : ''}" data-stats-cat="${c}">${c}</button>`).join('')}${isAdmin ? '<button type="button" class="frag-chip" data-frag-det title="Margen real y detalle del frague">ver detalle</button><button type="button" class="frag-chip" style="margin-left:10px;" data-res-pago title="Cerámica y frague juntos"><i class="ic ib ic-pago"></i>resumen de pago</button>' : ''}</div>`;
+  const tabs = `<div class="stats-tabs"><span class="stats-rotulo">Resumen de Cerámica (incluye Frague)</span>${isAdmin ? '<button type="button" class="frag-chip" data-frag-det title="Margen real y detalle del frague">ver detalle</button><button type="button" class="frag-chip" style="margin-left:10px;" data-res-pago title="Cerámica y frague juntos"><i class="ic ib ic-pago"></i>resumen de pago</button>' : ''}</div>`;
   statsEl.innerHTML = tabs + `<div class="stats-grid${retCard && !separadas ? ' con-ret' : ''}">${cards}${isAdmin ? terminadoCard + cierreCard + pagadoCard + retCard + prCard : ''}</div>`;
   renderPorTrabajador();
 }
@@ -4727,8 +4727,6 @@ function abrirFragueDetalle(){
 document.getElementById('stats').addEventListener('click', (e) => {
   if(e.target.closest('[data-frag-det]')){ abrirFragueDetalle(); return; }
   if(e.target.closest('[data-res-pago]')){ abrirResumenPago(); return; }
-  const t = e.target.closest('[data-stats-cat]');
-  if(t){ statsCat = t.getAttribute('data-stats-cat'); try{ localStorage.setItem('progresoObraStatsCat', statsCat); }catch(err){} renderStats(); }
 });
 document.getElementById('fragCloseBtn').addEventListener('click', () => closeOverlayAnimated(document.getElementById('fragOverlay')));
 
