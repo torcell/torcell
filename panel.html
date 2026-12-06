@@ -327,9 +327,14 @@
   }
   .pt-cab{font-size:10.5px;color:var(--sub);text-transform:uppercase;letter-spacing:.5px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--panel-soft);}
   .pt-fila{border-bottom:1px solid var(--border);}
-  .pt-fila > summary{cursor:pointer;list-style:none;}
+  .pt-fila > summary{cursor:pointer;list-style:none;padding-top:10px;padding-bottom:10px;}
   .pt-fila > summary::-webkit-details-marker{display:none;}
   .pt-fila > summary:hover{background:var(--panel-soft);}
+  /* @@pt-fila-abierto: el trabajador abierto queda resaltado (fondo + franja) y marcado "Abierto" junto a su nombre, para que no se confunda con los demás */
+  .pt-fila[open]{background:color-mix(in srgb,var(--accent) 10%,var(--panel));box-shadow:inset 3px 0 0 var(--accent);}
+  .pt-fila[open] > summary:hover{background:transparent;}
+  .pt-abierto-tag{display:none;margin-left:6px;color:var(--accent);font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:.3px;}
+  .pt-fila[open] .pt-abierto-tag{display:inline;}
   .pt-nom{font-weight:700;font-size:13.5px;overflow-wrap:anywhere;}
   .pt-nom small{display:block;font-weight:400;font-size:11px;color:var(--sub);margin-top:2px;}
   .pt-col b{display:block;font-size:14px;}
@@ -1101,7 +1106,8 @@
   .liq-hist-entry .tag.retencion{background:#a97e00;color:#fff;}
 
   #workerOverlay .modal{display:flex;flex-direction:column;max-height:88vh;}
-  #workerList{overflow-y:auto;flex:1 1 auto;min-height:0;margin:6px 0 10px;overscroll-behavior:contain;}
+  /* @@wk-scroll-borde: la corredera de #workerList se corre hasta el borde real de la ventana (antes quedaba pegada a los botones de cada fila) */
+  #workerList{overflow-y:auto;flex:1 1 auto;min-height:0;margin:6px -20px 10px -20px;padding:0 20px;overscroll-behavior:contain;scrollbar-gutter:stable;}
   .wk-orden{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;padding:8px 0;border-top:1px solid var(--border);}
   .wk-orden label{font-size:12.5px;color:var(--text);}
   .wk-orden select{width:auto;min-width:170px;}
@@ -1151,6 +1157,7 @@
     .worker-row{flex-wrap:wrap;}
     .worker-row .wcontrols{flex-wrap:wrap;width:100%;justify-content:flex-start;row-gap:6px;}
     .worker-row .wcontrols select{flex:1 1 110px;min-width:90px;}
+    #workerList{margin:6px -14px 10px -14px;padding:0 14px;}
   }
 
   @media (max-width:380px){
@@ -1856,12 +1863,9 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 </div>
 
 <div class="overlay" id="workerOverlay">
-  <div class="modal" style="max-width:640px;">
+  <div class="modal" style="max-width:780px;">
     <h3>Gestionar trabajadores</h3>
     <button class="btn small" id="histTodosBtn" style="margin-bottom:10px;"><i class="ic ib ic-historial"></i>Historial de trabajo de todos</button>
-    <label class="guest-price-toggle">
-      <input type="checkbox" id="allowGuestPricesChk"> Dejar que supervisores y trabajadores vean los precios base
-    </label>
     <div class="add-worker-row">
       <button class="btn primary small" id="addWorkerBtn">+ Nuevo trabajador <i class="tnuevo" data-hasta="2026-11-21">Nuevo</i></button>
     </div>
@@ -2085,6 +2089,9 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
     <p style="margin:0 0 12px;font-size:12px;color:var(--sub);">Marca lo que puede hacer cada cargo. Admin siempre puede todo. Los cargos ven todos los botones, pero los que no marques aparecen bloqueados. Los trabajadores no ven ningún botón. Marcar Pagado es solo de Admin.</p>
     <div style="overflow-x:auto;"><table class="permisos-tabla" id="permisosTabla"></table></div>
     <p style="margin:12px 0 0;font-size:11.5px;color:var(--sub);line-height:1.5;"><b>Siempre solo Admin</b> (necesitan datos de pagos y tarifas que los cargos no reciben): <span id="permisosSoloAdmin"></span>.</p>
+    <label class="guest-price-toggle">
+      <input type="checkbox" id="allowGuestPricesChk"> Dejar que supervisores y trabajadores vean los precios base
+    </label>
     <p id="permisosMsg" style="min-height:16px;margin:10px 0 0;font-size:12px;color:#c0546f;"></p>
     <p style="margin:12px 0 0;font-size:12px;color:var(--sub);">Sesiones: cada aparato recordado dura 30 días (Admin), 14 (Supervisor/Jefe) o 7 (trabajadores). Si perdiste un celular o cambiaste PINs, cierra todas: todos tendrán que ingresar el PIN de nuevo (tu sesión se mantiene).</p>
     <div class="actions"><button class="btn" id="permisosCerrarSesionesBtn" style="margin-right:auto;">Cerrar todas las sesiones</button><button class="btn" id="permisosGuardarSolo" type="button">Guardar</button><button class="btn primary" id="permisosGuardarBtn">Guardar y cerrar</button><button class="btn" id="permisosCancelBtn">Cerrar</button></div>
@@ -4115,7 +4122,6 @@ function renombrarTrabajador(oldName, newName){
 }
 
 function renderWorkerPanel(){
-  document.getElementById('allowGuestPricesChk').checked = allowGuestPrices;
   const listEl = document.getElementById('workerList');
   const rangoEst = w => { const e = (workerStatus[w] || defaultWorkerEntry(w)).estado; return (e === 'finiquitado' && wkOrden.fin) ? 2 : (e === 'inactivo' && wkOrden.inact) ? 1 : 0; };
   const iniDe = w => { const i = (workerStatus[w] || {}).inicio; return /^\d{4}-\d{2}-\d{2}$/.test(i || '') ? i : ''; };
@@ -4367,13 +4373,6 @@ document.getElementById('addWorkerBtn').addEventListener('click', () => {
     populateFilters(); renderWorkerPanel(); render();
     saveNow(); // se guarda al tiro para que Asistencia lo vea
   }, 'Guardar y cerrar');
-});
-document.getElementById('allowGuestPricesChk').addEventListener('change', (e) => {
-  allowGuestPrices = e.target.checked;
-  markSettingsDirty();
-  scheduleSave();
-  applyRoleUI();
-  render();
 });
 
 // ===== precio de referencia: se muestra solo si está el check en Precios y metrajes =====
@@ -4745,7 +4744,7 @@ function ptDatos(){
   ALL_CELLS.forEach(c => {
     const st = getState(c.id);
     const w = st.trabajador;
-    if(!w || esPropio(w)) return;   // @@propio-sin-seguimiento: No Asignado no se sigue individualmente (avance por trabajador, por fraguador)
+    if(!w) return;   // @@propio-si-datos: "No Asignado" SÍ se muestra acá (avance por trabajador, por fraguador); solo se excluye del ritmo/proyección en cerDatos()
     if(!isAdmin && w !== workerSession) return;
     const estado = resolveEstado(st);
     if(estado !== 'entregado' && estado !== 'pagado' && estado !== 'proceso') return;
@@ -4809,7 +4808,7 @@ function renderPorTrabajador(){
     ? ptCol(o.dentro, verPlata) + ptCol(o.nuevo, verPlata) + ptCol(o.ent, verPlata).replace('class="pt-col"', 'class="pt-col suma"')
     : ptCol(o.ent, verPlata);
   const filaHtml = o => `<details class="pt-fila" data-w="${esc(o.key)}"${ptAbiertos.has(o.key) ? ' open' : ''}>
-    <summary><div class="pt-nom">${esc(o.nombre)}${o.partida ? `<small>${o.partida} en partida</small>` : ''}${o.retenidas ? `<small>${o.retenidas} retenida${o.retenidas === 1 ? '' : 's'} (fuera de la suma)</small>` : ''}</div>${colsTerminado(o)}${ptCol(o.pag, verPlata)}</summary>
+    <summary><div class="pt-nom">${esc(o.nombre)}<span class="pt-abierto-tag">Abierto</span>${o.partida ? `<small>${o.partida} en partida</small>` : ''}${o.retenidas ? `<small>${o.retenidas} retenida${o.retenidas === 1 ? '' : 's'} (fuera de la suma)</small>` : ''}</div>${colsTerminado(o)}${ptCol(o.pag, verPlata)}</summary>
     ${ptAbiertos.has(o.key) ? ptDetalle(o, verPlata) : ''}</details>`;
   const separar = isAdmin && listaFra.length > 0;
   const filas = (separar && listaCer.length ? '<div class="pt-grupo">Cerámica</div>' : '') + listaCer.map(filaHtml).join('')
@@ -6707,10 +6706,18 @@ function abrirPermisos(){
   const sec = (t) => `<tr class="perm-sec"><td colspan="${PERMISOS_COLUMNAS.length + 1}">${t}</td></tr>`;
   document.getElementById('permisosTabla').innerHTML = cab + sec('Acciones en las partidas') + PERMISOS_FILAS.map(fila).join('') + sec('Botones del panel') + PERMISOS_BOTONES.map(fila).join('');
   document.getElementById('permisosSoloAdmin').textContent = PERMISOS_SOLO_ADMIN.join(' · ');
+  document.getElementById('allowGuestPricesChk').checked = allowGuestPrices;
   document.getElementById('permisosMsg').textContent = '';
   document.getElementById('permisosOverlay').classList.add('show');
 }
 document.getElementById('permisosBtn').addEventListener('click', abrirPermisos);
+document.getElementById('allowGuestPricesChk').addEventListener('change', (e) => {
+  allowGuestPrices = e.target.checked;
+  markSettingsDirty();
+  scheduleSave();
+  applyRoleUI();
+  render();
+});
 document.getElementById('permisosCerrarSesionesBtn').addEventListener('click', () => {
   askConfirm('¿Cerrar todas las sesiones? Todos los trabajadores y cargos tendrán que ingresar su PIN otra vez. La tuya se mantiene.', async () => {
     const j = await llamarDb('revocarSesiones').catch(() => null);
