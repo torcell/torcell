@@ -473,6 +473,7 @@
   select:focus, input:focus{border-color:var(--accent);}
   .tabs{display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;border:1px solid var(--border-strong);width:75vw;max-width:100%;box-sizing:border-box;}
   .tabs-wrap{display:flex;justify-content:center;margin:2px 0 14px;}
+  .toolbar .tabs-wrap{flex:0 0 100%;margin:0 0 10px;}   /* @@tabs-dentro-filtros: fila propia, arriba de los demás filtros */
   /* ===== pedir a bodega ===== */
   #pedirBodegaBtn[hidden]{display:none;}
   .pb-f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--sub);margin-bottom:10px;}
@@ -1707,6 +1708,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
   <div class="toolbar" id="toolbarFiltros">
     <div class="toolbar-tit">Filtros</div>   <!-- @@filtros-titulo -->
+    <div class="tabs-wrap"><div class="tabs" id="catTabs"></div></div>   <!-- @@tabs-dentro-filtros: cerámica/frague/pasillos pasan a vivir dentro del recuadro de filtros -->
     <div class="grp grp-piso"><label>Piso</label><select id="filterPiso"></select></div>
     <div class="grp"><label>Mostrar</label><select id="filterVista"><option value="todos">Con y sin avance</option><option value="mov">Solo con avance</option></select></div>
     <div class="grp"><label>Trabajador</label><select id="filterTrabajador"></select></div>
@@ -1728,7 +1730,6 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
     <div class="counter-pill" id="resultCount"></div>
   </div>
 
-  <div class="tabs-wrap"><div class="tabs" id="catTabs"></div></div>
   <div id="content"></div>
   <footer class="site-foot">
     <img class="lt" alt="Constructora Cerro Apoquindo" src="img/pie-claro.png?v=1">
@@ -2176,7 +2177,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.74.4';
+const APP_VERSION = '0.74.5';
 const BACKEND_REQUERIDO = 151;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -4003,9 +4004,13 @@ function pisoEnPantalla(){
   return null;
 }
 // ===== @@filtros-arriba: al cambiar de pestaña la página sube hasta dejar el recuadro de filtros completo arriba =====
+// @@filtros-arriba-reintento: según la pestaña, el contenido (tabla de pisos o de pasillos) a veces toma su alto real un par de cuadros después del primer pintado, dejando el recuadro movido; por eso se vuelve a corregir solo en los cuadros siguientes
 function irAFiltros(){
   const t = document.getElementById('toolbarFiltros');
-  if(t) window.scrollTo({top: Math.max(0, t.getBoundingClientRect().top + window.scrollY - 10), behavior: 'instant'});
+  if(!t) return;
+  const fijar = () => { const d = document.getElementById('toolbarFiltros'); if(d) window.scrollTo({top: Math.max(0, d.getBoundingClientRect().top + window.scrollY - 10), behavior: 'instant'}); };
+  fijar();
+  requestAnimationFrame(() => requestAnimationFrame(fijar));
 }
 function switchCategoria(newCat){
   if(newCat === activeCategoria || switchingCat) return;
@@ -4427,7 +4432,11 @@ function statsDeCategoria(cat){
 }
 
 // ===== @@tag-tab-ceramistas: cuántos ceramistas/fraguadores hay, cuántos con partida abierta y el % de avance, para el tag de la pestaña =====
-const TAG_ESP = {Cerámica:{sing:'Ceramista', plur:'Ceramistas', abrev:'Cer'}, Frague:{sing:'Fraguador', plur:'Fraguadores', abrev:'Fra'}};
+const TAG_ESP = {
+  Cerámica:{sing:'Ceramista', plur:'Ceramistas', abrev:'Cer'},
+  Frague:{sing:'Fraguador', plur:'Fraguadores', abrev:'Fra', sinPartida:true},   // @@frague-sin-partida: frague pasa directo de Pendiente a Terminado, nunca tiene Partida
+  Pasillos:{sing:'Trabajador', plur:'Trabajadores', abrev:'Pas'}
+};
 function datosTagTab(cat){
   const r = statsDeCategoria(cat);
   const totalCeldas = r.counts.pendiente + r.counts.proceso + r.counts.entregado + r.counts.pagado;
@@ -4436,19 +4445,39 @@ function datosTagTab(cat){
   const conPartida = totalTrab.filter(w => r.trabProceso.has(w)).length;
   return {total: totalTrab.length, conPartida, pct};
 }
+// @@tag-pasillos: Pasillos no es una categoría de statsDeCategoria (sus celdas viven dentro de Cerámica y Frague con area==='Pasillos'), así que se cuenta aparte
+function datosTagPasillos(){
+  const cells = ALL_CELLS.filter(c => c.area === 'Pasillos');
+  const trabTodos = new Set(), trabProceso = new Set();
+  let pend = 0, proc = 0, ent = 0, pag = 0;
+  cells.forEach(c => {
+    const st = getState(c.id);
+    if(esPropio(st.trabajador)) return;
+    if(st.trabajador) trabTodos.add(st.trabajador);
+    const e = resolveEstado(st);
+    if(e === 'proceso' && st.trabajador) trabProceso.add(st.trabajador);
+    if(e === 'pendiente') pend++; else if(e === 'proceso') proc++; else if(e === 'entregado') ent++; else if(e === 'pagado') pag++;
+  });
+  const totalCeldas = pend + proc + ent + pag;
+  const pct = totalCeldas ? Math.round((ent + pag) / totalCeldas * 100) : 0;
+  return {total: trabTodos.size, conPartida: trabProceso.size, pct};
+}
 function pintarTagsTab(){
   Object.keys(TAG_ESP).forEach(cat => {
     const tab = document.querySelector(`#catTabs .tab[data-cat="${cat}"]`);
     const izqEl = tab && tab.querySelector('.tab-tag-izq');
     const derEl = tab && tab.querySelector('.tab-tag-der');
     if(!izqEl || !derEl) return;
-    const d = datosTagTab(cat);
     const esp = TAG_ESP[cat];
-    const nombre = d.total === 1 ? esp.sing : esp.plur;
-    const largo = `${d.total} ${nombre} · ${d.conPartida} con partida`;
-    const corto = `${d.total} ${esp.abrev} · ${d.conPartida} act`;   // en celular angosto no cabe el texto largo
-    izqEl.innerHTML = `<span class="f-largo">${esc(largo)}</span><span class="f-corto">${esc(corto)}</span>`;
+    const d = cat === 'Pasillos' ? datosTagPasillos() : datosTagTab(cat);
     derEl.textContent = d.pct + '%';
+    if(d.total <= 1){ izqEl.innerHTML = ''; return; }   // @@tag-oculta-si-uno: con 1 solo no aporta nada mostrar el conteo (pidió esto para Frague, pero vale igual para cualquiera)
+    const nombre = d.total === 1 ? esp.sing : esp.plur;
+    const conPartidaLargo = esp.sinPartida ? '' : ` · ${d.conPartida} con partida`;
+    const conPartidaCorto = esp.sinPartida ? '' : ` · ${d.conPartida} act`;
+    const largo = `${d.total} ${nombre}${conPartidaLargo}`;
+    const corto = `${d.total} ${esp.abrev}${conPartidaCorto}`;   // en celular angosto no cabe el texto largo
+    izqEl.innerHTML = `<span class="f-largo">${esc(largo)}</span><span class="f-corto">${esc(corto)}</span>`;
   });
 }
 let tagsTabPendiente = false;
