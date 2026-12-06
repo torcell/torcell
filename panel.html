@@ -4385,6 +4385,7 @@ function statsDeCategoria(cat){
   const r = {counts:{pendiente:0, proceso:0, entregado:0, pagado:0}, trabProceso:new Set(), total:0, pag:0, ter:0, dentro:0, nuevo:0, nDentro:0, nNuevo:0, pagDentro:0, pagFuera:0, nPagDentro:0, nPagFuera:0, refDentro:0, refNuevo:0, refTer:0, nRet:0, ret:0, refRet:0, nPR:0, pr:0, refPR:0};
   cells.forEach(c => {
     const st = getState(c.id);
+    if(esPropio(st.trabajador)) return;   // @@propio-fuera-del-resumen: "No Asignado" no suma nada en el resumen (ni cuenta, ni $, ni m²)
     const e = resolveEstado(st);
     if(isAdmin && terminadoRetenido(st)){   // pago completo retenido: sale de todas las sumas y va en su propia tarjeta
       r.nPR++;
@@ -4477,6 +4478,7 @@ function calcFrague(){
   const r = {cer: nuevoB(), fra: nuevoB()};
   ALL_CELLS.forEach(c => {
     const st = getState(c.id);
+    if(esPropio(st.trabajador)) return;   // @@propio-fuera-del-resumen: "No Asignado" no suma nada en el resumen (ni cuenta, ni $, ni m²)
     const m2 = Number(st.m2) || 0;
     if(!m2) return;
     if(isAdmin && terminadoRetenido(st)) return;   // pago completo retenido
