@@ -25,10 +25,13 @@
     --pagado-bg:rgba(36,97,168,.14); --pagado-border:rgba(36,97,168,.45);
     --pagado-pill-bg:rgba(36,97,168,.5); --pagado-pill-text:#eaf1fb;
     --accent:#2f6f8f; --accent2:#7a3fa0; --radius:2px;
+    /* @@colores-categoria: identifican visualmente cerámica/frague/pasillos (color del material de cada partida) */
+    --cat-ceramica:#c2663e; --cat-frague:#5b6670; --cat-pasillos:#8a7a3a;
   }
   body.dark{
     --bg:#14171a; --panel:#1d2124; --panel-soft:#23282c; --border:#333a3f; --border-strong:#454e54;
     --text:#e9ecee; --sub:#9aa3a9;
+    --cat-ceramica:#e07e52; --cat-frague:#8a97a1; --cat-pasillos:#c2a94f;
   }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
@@ -534,6 +537,23 @@
   }
   @media (prefers-reduced-motion:reduce){.tab.active,.stats-tab.activa{animation:none;box-shadow:0 0 8px 1px rgba(160,110,255,.6);}.tab.active::after,.stats-tab.activa::after{display:none;}}
   .counter-pill{font-size:12px;color:var(--sub);padding:7px 12px;border:1px dashed var(--border-strong);border-radius:var(--radius);}
+
+  /* @@sombra-categoria: marco/sombra de color alrededor de todo #content, igual que el efecto de las ventanas (.modal)
+     pero coloreada según la pestaña activa, para distinguir cerámica/frague/pasillos de un vistazo.
+     4 formatos de prueba (sombra-v1..v4); ninguno mueve ni agranda #content (box-shadow no ocupa espacio). */
+  #content{border-radius:3px;transition:box-shadow .35s ease;}
+  body.sombra-v1[data-cat="ceramica"] #content{box-shadow:0 0 0 1px color-mix(in srgb,var(--cat-ceramica) 45%,transparent),0 6px 22px color-mix(in srgb,var(--cat-ceramica) 20%,transparent);}
+  body.sombra-v1[data-cat="frague"] #content{box-shadow:0 0 0 1px color-mix(in srgb,var(--cat-frague) 45%,transparent),0 6px 22px color-mix(in srgb,var(--cat-frague) 20%,transparent);}
+  body.sombra-v1[data-cat="pasillos"] #content{box-shadow:0 0 0 1px color-mix(in srgb,var(--cat-pasillos) 45%,transparent),0 6px 22px color-mix(in srgb,var(--cat-pasillos) 20%,transparent);}
+  body.sombra-v2[data-cat="ceramica"] #content{box-shadow:0 6px 20px color-mix(in srgb,var(--cat-ceramica) 38%,transparent);}
+  body.sombra-v2[data-cat="frague"] #content{box-shadow:0 6px 20px color-mix(in srgb,var(--cat-frague) 38%,transparent);}
+  body.sombra-v2[data-cat="pasillos"] #content{box-shadow:0 6px 20px color-mix(in srgb,var(--cat-pasillos) 38%,transparent);}
+  body.sombra-v3[data-cat="ceramica"] #content{box-shadow:inset 0 3px 0 var(--cat-ceramica),0 2px 10px rgba(0,0,0,.07);}
+  body.sombra-v3[data-cat="frague"] #content{box-shadow:inset 0 3px 0 var(--cat-frague),0 2px 10px rgba(0,0,0,.07);}
+  body.sombra-v3[data-cat="pasillos"] #content{box-shadow:inset 0 3px 0 var(--cat-pasillos),0 2px 10px rgba(0,0,0,.07);}
+  body.sombra-v4[data-cat="ceramica"] #content{box-shadow:inset 4px 0 0 var(--cat-ceramica),0 2px 12px rgba(0,0,0,.06);}
+  body.sombra-v4[data-cat="frague"] #content{box-shadow:inset 4px 0 0 var(--cat-frague),0 2px 12px rgba(0,0,0,.06);}
+  body.sombra-v4[data-cat="pasillos"] #content{box-shadow:inset 4px 0 0 var(--cat-pasillos),0 2px 12px rgba(0,0,0,.06);}
 
   .floor-block{margin-bottom:26px;}
   .floor-title{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
@@ -2199,7 +2219,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.74.11';
+const APP_VERSION = '0.74.12';
 const BACKEND_REQUERIDO = 151;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -2475,6 +2495,9 @@ try{
   workerSession = rolGuardado === '3' ? sessionName : null;
   sessionToken = leerSes('progresoObraToken') || null;
 }catch(err){}
+// @@donde-lo-deje-por-cuenta: la pestaña/filtros con que cada uno deja el panel se guardan en este mismo aparato
+// pero separadas por cuenta, para que no se pisen entre sí (antes era un solo cajón para cualquiera que usara el navegador)
+function claveCta(base){ return sessionName ? base + '__u_' + sessionName : base; }
 let sesionInvalida = false, appListo = false;
 
 let DB_URL = '';
@@ -2651,7 +2674,7 @@ function msgFragueBloqueado(cell){
 const ALL_FLOOR_NUMS = Array.from(new Set(FLOOR_BLOCKS.map(f => f.pisoNum))).sort((a,b)=>a-b);
 // ===== Dptos listos: con cerámica y frague (todas sus áreas) en Terminado o Pagado se ocultan; el selector "Dptos listos" los vuelve a mostrar =====
 let ocultarListos = true, listosOcultos = 0;
-try{ if(localStorage.getItem('progresoObraListosV1') === 'mostrar') ocultarListos = false; }catch(err){}
+try{ if(localStorage.getItem(claveCta('progresoObraListosV1')) === 'mostrar') ocultarListos = false; }catch(err){}
 const celdasDeDpto = {};
 ALL_CELLS.forEach(c => { const k = c.pisoNum + '|' + c.dpto; (celdasDeDpto[k] = celdasDeDpto[k] || []).push(c.id); });
 const listoDpto = (pisoNum, dpto) => {
@@ -2686,7 +2709,7 @@ function asegurarPiso(piso){
   while(document.getElementById('pisosCola') && ![...document.querySelectorAll('#content .floor-block')].some(f => f.dataset.piso === piso)) agregarPisos();
 }
 let ordenPisosDesc = true;
-try{ const o = localStorage.getItem('progresoObraOrdenPisosV2'); if(o) ordenPisosDesc = o === 'desc'; }catch(err){}
+try{ const o = localStorage.getItem(claveCta('progresoObraOrdenPisosV2')); if(o) ordenPisosDesc = o === 'desc'; }catch(err){}
 const cmpPisos = (a, b) => ordenPisosDesc ? b - a : a - b;
 // la azotea es el piso 23 por dentro, pero se ve como "Azotea"
 const nomPisoN = n => n === 23 ? 'Azotea' : 'Piso ' + n;
@@ -4051,7 +4074,8 @@ function switchCategoria(newCat){
   setTimeout(() => {
     if(typeof salirSeleccion === 'function') salirSeleccion();   // @@seleccion-multiple: no se arrastra entre pestañas
     activeCategoria = newCat;
-    try{ localStorage.setItem('progresoObraCategoria', activeCategoria); }catch(err){}
+    try{ localStorage.setItem(claveCta('progresoObraCategoria'), activeCategoria); }catch(err){}
+    document.body.setAttribute('data-cat', seccionPanel());   // @@sombra-categoria: recolorea el marco de #content según la pestaña
     avisarSeccion();
     populateFilters();
     // ===== en "Solo con avance" el piso donde estaba se fuerza a mostrarse en la otra pestaña, aunque ahí todavía no tenga avance =====
@@ -4075,7 +4099,7 @@ function switchCategoria(newCat){
 
 let vistaPisos = 'mov';
 const pisosExtra = new Set();
-try{ if(localStorage.getItem('progresoObraVistaPisosV2') === 'todos') vistaPisos = 'todos'; }catch(err){}
+try{ if(localStorage.getItem(claveCta('progresoObraVistaPisosV2')) === 'todos') vistaPisos = 'todos'; }catch(err){}
 document.getElementById('filterVista').value = vistaPisos;
 const celdaConAvance = c => !!c && resolveEstado(getState(c.id)) !== 'pendiente';
 // ===== en Frague un piso se ve apenas una de sus cerámicas está Terminada (sin cerámica no hay frague) =====
@@ -4471,21 +4495,23 @@ function datosTagTab(cat){
   return {total: totalTrab.length, conPartida, pct};
 }
 // @@tag-pasillos: Pasillos no es una categoría de statsDeCategoria (sus celdas viven dentro de Cerámica y Frague con area==='Pasillos'), así que se cuenta aparte
+// @@tag-pasillos-activos: el "total" es la misma idea que en Cerámica/Frague (datosTagTab → activosDelArea): cuántos trabajadores activos
+// hay disponibles para esta pestaña, no cuántos nombres distintos aparecen alguna vez en una celda (eso contaba inactivos y finiquitados)
 function datosTagPasillos(){
   const cells = ALL_CELLS.filter(c => c.area === 'Pasillos');
-  const trabTodos = new Set(), trabProceso = new Set();
+  const trabProceso = new Set();
   let pend = 0, proc = 0, ent = 0, pag = 0;
   cells.forEach(c => {
     const st = getState(c.id);
-    if(esPropio(st.trabajador)) return;
-    if(st.trabajador) trabTodos.add(st.trabajador);
     const e = resolveEstado(st);
     if(e === 'proceso' && st.trabajador) trabProceso.add(st.trabajador);
     if(e === 'pendiente') pend++; else if(e === 'proceso') proc++; else if(e === 'entregado') ent++; else if(e === 'pagado') pag++;
   });
   const totalCeldas = pend + proc + ent + pag;
   const pct = totalCeldas ? Math.round((ent + pag) / totalCeldas * 100) : 0;
-  return {total: trabTodos.size, conPartida: trabProceso.size, pct};
+  const totalTrab = Array.from(new Set([...activosDelArea('Cerámica'), ...activosDelArea('Frague')]));
+  const conPartida = totalTrab.filter(w => trabProceso.has(w)).length;
+  return {total: totalTrab.length, conPartida, pct};
 }
 function pintarTagsTab(){
   Object.keys(TAG_ESP).forEach(cat => {
@@ -4978,7 +5004,7 @@ document.addEventListener('click', (e) => {
     if(vistaPisos === 'mov') pisosExtra.add(dest);
     poblarFiltroPiso();
     fp.value = dest;
-    try{ localStorage.setItem('progresoObraPiso', dest); }catch(err){}
+    try{ localStorage.setItem(claveCta('progresoObraPiso'), dest); }catch(err){}
     render();
     pisoVerCompleto(dest);
   } else {                            // todos los pisos: se agrega el vecino si no estaba; el que ya estaba se mueve y el nuevo se abre de arriba hacia abajo
@@ -5770,7 +5796,7 @@ function cellHtml(cell){
 const AREA_GRUPO = {'Piso':'piso', 'Pasillos':'piso', 'Muro Baños':'bano', 'Muro Cocina':'cocina'};
 const AREAS_MOVIL_ETQ = [['piso','Piso'], ['bano','Muro baño'], ['cocina','Muro cocina']];
 let areasMovil = {piso:true, bano:true, cocina:true};
-try{ const g = JSON.parse(localStorage.getItem('progresoObraAreasMovilV1') || 'null'); if(g && typeof g === 'object') AREAS_MOVIL_ETQ.forEach(([k]) => { if(typeof g[k] === 'boolean') areasMovil[k] = g[k]; }); }catch(err){}
+try{ const g = JSON.parse(localStorage.getItem(claveCta('progresoObraAreasMovilV1')) || 'null'); if(g && typeof g === 'object') AREAS_MOVIL_ETQ.forEach(([k]) => { if(typeof g[k] === 'boolean') areasMovil[k] = g[k]; }); }catch(err){}
 const esMovil = () => window.matchMedia('(max-width:700px)').matches;
 function areasVista(fb){
   if(!esMovil()) return fb.areas;
@@ -8161,7 +8187,7 @@ document.getElementById('content').addEventListener('change', (e) => {
   const cb = e.target.closest('input[data-areasmov]'); if(!cb) return;
   areasMovil[cb.dataset.areasmov] = cb.checked;
   if(!AREAS_MOVIL_ETQ.some(([k]) => areasMovil[k])){ areasMovil[cb.dataset.areasmov] = true; cb.checked = true; avisoToast('Deja al menos una casilla marcada.'); return; }
-  try{ localStorage.setItem('progresoObraAreasMovilV1', JSON.stringify(areasMovil)); }catch(err){}
+  try{ localStorage.setItem(claveCta('progresoObraAreasMovilV1'), JSON.stringify(areasMovil)); }catch(err){}
   render();
 });
 window.matchMedia('(max-width:700px)').addEventListener('change', () => { if(typeof render === 'function' && document.getElementById('content').children.length) render(); });
@@ -8392,19 +8418,19 @@ function refrescarCeldas(ids){
 [document.getElementById('filterPiso'), document.getElementById('filterTrabajador'), document.getElementById('filterEstado')]
   .forEach(el => el.addEventListener('change', render));
 document.getElementById('filterPiso').addEventListener('change', (e) => {
-  try{ localStorage.setItem('progresoObraPiso', e.target.value); }catch(err){}
+  try{ localStorage.setItem(claveCta('progresoObraPiso'), e.target.value); }catch(err){}
 });
 document.getElementById('filterVista').addEventListener('change', (e) => {
   vistaPisos = e.target.value === 'todos' ? 'todos' : 'mov';
   pisosExtra.clear();
-  try{ localStorage.setItem('progresoObraVistaPisosV2', vistaPisos); }catch(err){}
+  try{ localStorage.setItem(claveCta('progresoObraVistaPisosV2'), vistaPisos); }catch(err){}
   poblarFiltroPiso();
   render();
 });
 document.getElementById('filterListos').addEventListener('change', (e) => {
   ocultarListos = e.target.value !== 'mostrar';
   dptosEnTrabajo.clear();   // @@no-saltar-listos
-  try{ localStorage.setItem('progresoObraListosV1', ocultarListos ? 'ocultar' : 'mostrar'); }catch(err){}
+  try{ localStorage.setItem(claveCta('progresoObraListosV1'), ocultarListos ? 'ocultar' : 'mostrar'); }catch(err){}
   render();
 });
 let tBuscar = null;
@@ -8417,7 +8443,7 @@ function actualizarBotonOrden(){
 }
 document.getElementById('btnOrdenPisos').addEventListener('click', () => {
   ordenPisosDesc = !ordenPisosDesc;
-  try{ localStorage.setItem('progresoObraOrdenPisosV2', ordenPisosDesc ? 'desc' : 'asc'); }catch(err){}
+  try{ localStorage.setItem(claveCta('progresoObraOrdenPisosV2'), ordenPisosDesc ? 'desc' : 'asc'); }catch(err){}
   actualizarBotonOrden();
   populateFilters();
   render();
@@ -8428,10 +8454,10 @@ document.getElementById('btnLimpiarFiltros').addEventListener('click', () => {
   document.getElementById('filterTrabajador').value = '';
   document.getElementById('filterEstado').value = '';
   document.getElementById('filterVista').value = 'mov'; vistaPisos = 'mov'; pisosExtra.clear();
-  try{ localStorage.setItem('progresoObraVistaPisosV2', 'mov'); }catch(err){}
+  try{ localStorage.setItem(claveCta('progresoObraVistaPisosV2'), 'mov'); }catch(err){}
   poblarFiltroPiso();
   document.getElementById('search').value = '';
-  try{ localStorage.setItem('progresoObraPiso', ''); }catch(err){}
+  try{ localStorage.setItem(claveCta('progresoObraPiso'), ''); }catch(err){}
   render();
 });
 // ===== Ventana Gestionar trabajadores =====
@@ -9903,11 +9929,12 @@ setTimeout(function(){
     if(window.CargaPagina && CargaPagina.hecho) CargaPagina.hecho('datos');
     }
   }
-  try{ const savedCat = localStorage.getItem('progresoObraCategoria'); if(savedCat) activeCategoria = savedCat; }catch(err){}
+  try{ const savedCat = localStorage.getItem(claveCta('progresoObraCategoria')); if(savedCat) activeCategoria = savedCat; }catch(err){}
+  document.body.setAttribute('data-cat', seccionPanel());   // @@sombra-categoria: marco de color desde la primera pintada, sin esperar a cambiar de pestaña
   document.getElementById('filterVista').value = vistaPisos;
   populateFilters();
   try{
-    const savedPiso = localStorage.getItem('progresoObraPiso');
+    const savedPiso = localStorage.getItem(claveCta('progresoObraPiso'));
     if(savedPiso){
       const pisoSel = document.getElementById('filterPiso');
       if([...pisoSel.options].some(o => o.value === savedPiso)) pisoSel.value = savedPiso;
