@@ -2218,7 +2218,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.74.16';
+const APP_VERSION = '0.74.17';
 const BACKEND_REQUERIDO = 151;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -2967,6 +2967,25 @@ function getState(id){
   return s;
 }
 let ULT_DIA_TRAB = {}; // último día trabajado por persona (lo entrega la asistencia)
+// @@dias-trabajados: días trabajados en total y del mes actual por persona, para "Datos del trabajador"
+let RESUMEN_ASIST_TRAB = null, resumenAsistPromesa = null;
+function diasTxt(n){
+  n = Math.round((Number(n) || 0) * 2) / 2;
+  const txt = Number.isInteger(n) ? String(n) : n.toFixed(1).replace('.', ',');
+  return txt + (n === 1 ? ' día' : ' días');
+}
+async function cargarResumenAsistTrab(){
+  if(RESUMEN_ASIST_TRAB) return RESUMEN_ASIST_TRAB;
+  if(resumenAsistPromesa) return resumenAsistPromesa;
+  resumenAsistPromesa = (async () => {
+    if(!DB_URL){ RESUMEN_ASIST_TRAB = {}; return RESUMEN_ASIST_TRAB; }
+    let r;
+    try{ r = await llamarDb('resumenAsistencia', {}); }catch(err){ r = null; }
+    RESUMEN_ASIST_TRAB = (r && r.ok && r.resumen) ? r.resumen : {};
+    return RESUMEN_ASIST_TRAB;
+  })();
+  return resumenAsistPromesa;
+}
 const METODOS_ENTRADA = ['Contrato nuevo', 'Anexo de contrato', 'Reingreso', 'Traspaso desde otra obra'];
 const CARGOS = [['ceramista', 'Ceramista'], ['fraguador', 'Fraguador']];
 const fechaDMY = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v.split('-').reverse().join('/') : '';
@@ -4289,6 +4308,7 @@ function openWorkerDatosModal(worker){
     ${controlesIngreso(ws)}
     ${ultimoDiaHtml(worker)}
     <p style="margin:2px 0 8px;font-size:11px;color:var(--sub);">Fuera de las fechas de ingreso y finiquito no cuenta en el rendimiento ni en los promedios. Vacío = sin límite.</p>
+    ${diasTrabajadosHtml()}
     <div class="rate-row"><label>RUT</label><input type="text" id="datosRut" style="width:220px;" value="${esc(ws.rut||'')}"></div>
     <div class="rate-row"><label>Teléfono</label><input type="text" id="datosTelefono" style="width:220px;" value="${esc(ws.telefono||'')}"></div>
     <div class="rate-row"><label>Correo</label><input type="text" id="datosCorreo" style="width:220px;" value="${esc(ws.correo||'')}"></div>
@@ -4327,6 +4347,7 @@ function openWorkerDatosModal(worker){
     renombrarTrabajador(worker, document.getElementById('datosNombre').value);
   });
   renderWorkerDocsList(worker);
+  actualizarDiasTrabajadosModal(worker);
   document.getElementById('datosFileInput').addEventListener('change', async (e) => {
     const file = e.target.files[0];
     if(!file) return;
@@ -4384,6 +4405,22 @@ function ultimoDiaHtml(w){
   const u = ULT_DIA_TRAB[w];
   return `<div class="rate-row"><label>Último día trabajado</label><span style="width:220px;display:inline-block;font-weight:600;">${u ? fechaDMY(u) : 'Sin asistencia registrada'}</span></div>
     <p style="margin:2px 0 8px;font-size:11px;color:var(--sub);">Lo entrega la asistencia, no se escribe a mano.</p>`;
+}
+// @@dias-trabajados: "días trabajados en total" y "del último mes", al lado de "Último día trabajado"
+function diasTrabajadosHtml(){
+  return `<div class="rate-row"><label>Días trabajados en total</label><span style="width:220px;display:inline-block;font-weight:600;" id="datosDiasTotal">Cargando…</span></div>
+    <div class="rate-row"><label>Días trabajados el último mes</label><span style="width:220px;display:inline-block;font-weight:600;" id="datosDiasMes">Cargando…</span></div>
+    <p style="margin:2px 0 8px;font-size:11px;color:var(--sub);">P cuenta como 1 día y medio día como 0,5. Lo entrega la asistencia, no se escribe a mano.</p>`;
+}
+function actualizarDiasTrabajadosModal(worker){
+  cargarResumenAsistTrab().then(res => {
+    const elTot = document.getElementById('datosDiasTotal'), elMes = document.getElementById('datosDiasMes');
+    if(!elTot || !elMes) return; // la ventana ya se cerró
+    const r = res[worker];
+    const sinDatos = !DB_URL ? 'Sin datos (modo prueba)' : diasTxt(0);
+    elTot.textContent = r ? diasTxt(r.total) : sinDatos;
+    elMes.textContent = r ? diasTxt(r.mes) : sinDatos;
+  });
 }
 function leerIngreso(){
   const v = id => document.getElementById(id).value;
