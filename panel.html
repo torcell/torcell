@@ -2218,7 +2218,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.74.17';
+const APP_VERSION = '0.74.18';
 const BACKEND_REQUERIDO = 151;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -4305,7 +4305,7 @@ function openWorkerDatosModal(worker){
       <option value="" ${!ws.afp || ws.afp==='No especificada' ? 'selected' : ''}>Elegir AFP</option>
       ${AFP_OPTIONS.map(a => `<option value="${esc(a)}" ${ws.afp===a?'selected':''}>${esc(a)}</option>`).join('')}
     </select></div>
-    ${controlesIngreso(ws)}
+    ${controlesIngreso(ws, {bloqueado:true})}
     ${ultimoDiaHtml(worker)}
     <p style="margin:2px 0 8px;font-size:11px;color:var(--sub);">Fuera de las fechas de ingreso y finiquito no cuenta en el rendimiento ni en los promedios. Vacío = sin límite.</p>
     ${diasTrabajadosHtml()}
@@ -4329,7 +4329,7 @@ function openWorkerDatosModal(worker){
   openInputModal(`Datos de ${worker}`, bodyHtml, () => {
     workerStatus[worker] = workerStatus[worker] || defaultWorkerEntry(worker);
     workerStatus[worker].afp = document.getElementById('datosAfp').value;
-    const dI = leerIngreso();
+    const dI = leerIngreso(ws);
     workerStatus[worker].especialidad = dI.especialidad;
     workerStatus[worker].inicio = dI.inicio;
     workerStatus[worker].fin = dI.fin;
@@ -4394,10 +4394,21 @@ document.addEventListener('click', (e) => {
 });
 
 // ===== Nuevo trabajador =====
-function controlesIngreso(ws){
+// @@ingreso-bloqueado: en "Datos del trabajador" (bloqueado:true) el Cargo y la Fecha de ingreso ya no se editan aquí,
+// los trae el contrato (Generador de contratos); si hay que rectificarlos se cambian directo en la base de datos.
+function controlesIngreso(ws, opts){
+  const bloqueado = !!(opts && opts.bloqueado);
+  const cargoTxt = (CARGOS.find(c => c[0] === ws.especialidad) || [,'Sin cargo'])[1];
+  const cargoHtml = bloqueado
+    ? `<div class="rate-row"><label>Cargo</label><span style="width:220px;display:inline-block;font-weight:600;">${esc(cargoTxt)}</span></div>`
+    : `<div class="rate-row"><label>Cargo</label><select id="nwCargo" style="width:220px;">${CARGOS.map(c => `<option value="${c[0]}" ${ws.especialidad===c[0]?'selected':''}>${c[1]}</option>`).join('')}</select></div>`;
+  const ingresoHtml = bloqueado
+    ? `<div class="rate-row"><label>Fecha de ingreso (contrato)</label><span style="width:220px;display:inline-block;font-weight:600;">${ws.inicio ? fechaDMY(ws.inicio) : 'Sin fecha'}</span></div>`
+    : `<div class="rate-row"><label>Fecha de ingreso (contrato)</label><input type="date" id="nwInicio" style="width:220px;" value="${esc(ws.inicio||'')}"></div>`;
   return `
-    <div class="rate-row"><label>Cargo</label><select id="nwCargo" style="width:220px;">${CARGOS.map(c => `<option value="${c[0]}" ${ws.especialidad===c[0]?'selected':''}>${c[1]}</option>`).join('')}</select></div>
-    <div class="rate-row"><label>Fecha de ingreso (contrato)</label><input type="date" id="nwInicio" style="width:220px;" value="${esc(ws.inicio||'')}"></div>
+    ${cargoHtml}
+    ${ingresoHtml}
+    ${bloqueado ? '<p style="margin:2px 0 8px;font-size:11px;color:var(--sub);">Cargo y fecha de ingreso los trae el contrato; para rectificarlos hay que cambiarlos en la base de datos.</p>' : ''}
     <div class="rate-row"><label>Método de entrada</label><select id="nwMetodo" style="width:220px;"><option value="">Elegir</option>${METODOS_ENTRADA.map(m => `<option ${ws.ingreso===m?'selected':''}>${esc(m)}</option>`).join('')}</select></div>
     <div class="rate-row"><label>Fecha de finiquito</label><input type="date" id="nwFin" style="width:220px;" value="${esc(ws.fin||'')}"></div>`;
 }
@@ -4422,10 +4433,17 @@ function actualizarDiasTrabajadosModal(worker){
     elMes.textContent = r ? diasTxt(r.mes) : sinDatos;
   });
 }
-function leerIngreso(){
-  const v = id => document.getElementById(id).value;
+function leerIngreso(wsBloqueado){
+  const v = id => { const el = document.getElementById(id); return el ? el.value : ''; };
   const ok = x => /^\d{4}-\d{2}-\d{2}$/.test(x) ? x : '';
-  return {especialidad: v('nwCargo') === 'fraguador' ? 'fraguador' : 'ceramista', inicio: ok(v('nwInicio')), fin: ok(v('nwFin')), ingreso: METODOS_ENTRADA.indexOf(v('nwMetodo')) >= 0 ? v('nwMetodo') : ''};
+  const cargoEl = document.getElementById('nwCargo'), inicioEl = document.getElementById('nwInicio');
+  // si Cargo/Fecha de ingreso están bloqueados (sin esos elementos), se mantiene lo que ya tenía el trabajador
+  return {
+    especialidad: cargoEl ? (cargoEl.value === 'fraguador' ? 'fraguador' : 'ceramista') : ((wsBloqueado && wsBloqueado.especialidad) || 'ceramista'),
+    inicio: inicioEl ? ok(inicioEl.value) : ((wsBloqueado && wsBloqueado.inicio) || ''),
+    fin: ok(v('nwFin')),
+    ingreso: METODOS_ENTRADA.indexOf(v('nwMetodo')) >= 0 ? v('nwMetodo') : ''
+  };
 }
 // ===== contratos recientes: solo ayudan a escribir el nombre; el trabajador se crea al guardar =====
 async function cargarContratosRecientes(){
