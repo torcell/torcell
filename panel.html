@@ -140,12 +140,16 @@
   .btn:not(:disabled):not(.bloq):hover, .tab:hover, .chk-pill:not(.disabled):hover, .banner-actualizar button:hover{box-shadow:inset 0 0 0 1px var(--accent), inset 0 0 16px color-mix(in srgb,var(--accent) 24%,transparent);border-color:var(--accent);}
   .btn.primary:not(:disabled):hover, .tab.active:hover{box-shadow:inset 0 0 0 1px rgba(255,255,255,.75), inset 0 0 18px rgba(255,255,255,.24);border-color:transparent;}
   .btn:not(:disabled):not(.bloq):active, .tab:active, .chk-pill:not(.disabled):active{transform:scale(.94);box-shadow:none;}
-  #floatingSaveBtn, #scrollTopBtn, #floatingAsignarBtn{transition:transform .12s ease, box-shadow .12s ease, filter .12s ease;}
-  #floatingSaveBtn::after, #scrollTopBtn::after, #floatingAsignarBtn::after{content:"";position:absolute;top:-10px;right:-10px;bottom:-10px;left:-10px;border-radius:50%;}
-  #floatingSaveBtn:not(:disabled):hover, #floatingAsignarBtn:not(:disabled):hover{filter:brightness(1.1);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 45%,transparent), 0 2px 10px rgba(0,0,0,.35) !important;}
-  #scrollTopBtn:hover{border-color:var(--accent) !important;color:var(--accent) !important;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent) !important;}
-  #floatingSaveBtn:active, #scrollTopBtn:active, #floatingAsignarBtn:active{transform:scale(.92);}
-  body:has(.overlay.show, .ovDin) #scrollTopBtn, body:has(.overlay.show, .ovDin) #floatingSaveBtn, body:has(.overlay.show, .ovDin) #floatingAsignarBtn{display:none !important;}   /* @@flotantes-sin-ventana */
+  #floatingSaveBtn, #scrollTopBtn, #floatingAsignarBtn, #floatingSeleccionarBtn, #floatingSeleccionBtn, #floatingCancelarSeleccionBtn{transition:transform .12s ease, box-shadow .12s ease, filter .12s ease;}
+  #floatingSaveBtn::after, #scrollTopBtn::after, #floatingAsignarBtn::after, #floatingSeleccionarBtn::after, #floatingSeleccionBtn::after, #floatingCancelarSeleccionBtn::after{content:"";position:absolute;top:-10px;right:-10px;bottom:-10px;left:-10px;border-radius:50%;}
+  #floatingSaveBtn:not(:disabled):hover, #floatingAsignarBtn:not(:disabled):hover, #floatingSeleccionarBtn:not(:disabled):hover, #floatingSeleccionBtn:not(:disabled):hover{filter:brightness(1.1);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 45%,transparent), 0 2px 10px rgba(0,0,0,.35) !important;}
+  #scrollTopBtn:hover, #floatingCancelarSeleccionBtn:hover{border-color:var(--accent) !important;color:var(--accent) !important;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent) !important;}
+  #floatingSaveBtn:active, #scrollTopBtn:active, #floatingAsignarBtn:active, #floatingSeleccionarBtn:active, #floatingSeleccionBtn:active, #floatingCancelarSeleccionBtn:active{transform:scale(.92);}
+  body:has(.overlay.show, .ovDin) #scrollTopBtn, body:has(.overlay.show, .ovDin) #floatingSaveBtn, body:has(.overlay.show, .ovDin) #floatingAsignarBtn, body:has(.overlay.show, .ovDin) #floatingSeleccionarBtn, body:has(.overlay.show, .ovDin) #floatingSeleccionBtn, body:has(.overlay.show, .ovDin) #floatingCancelarSeleccionBtn{display:none !important;}   /* @@flotantes-sin-ventana */
+  /* resalta sin mover el diseño (outline de afuera hacia adentro, no suma ancho/alto) */
+  .cel-seleccionada{outline:3px solid var(--accent) !important;outline-offset:-3px;position:relative;}
+  .sel-ico{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;z-index:3;}
+  .sel-ico .ic{color:#fff;width:13px;height:13px;}
   .ret-fila{padding:10px 0 8px;border-bottom:1px solid var(--border);}   /* @@retenciones-botones */
   .ret-botones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;}
   .ret-botones .btn{margin:0;width:100%;min-width:0;white-space:nowrap;padding-left:6px;padding-right:6px;}
@@ -1909,6 +1913,10 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 <button id="floatingSaveBtn" title="Guardar" style="position:fixed;bottom:70px;right:26px;width:36px;height:36px;border-radius:50%;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;border:none;font-size:15px;display:none;align-items:center;justify-content:center;box-shadow:0 3px 12px rgba(0,0,0,.35);cursor:pointer;z-index:70;"><i class="ic ic-guardar"></i></button>
 <!-- @@asignar-unico-frague-flotante: mismo estilo que el botón de Guardar, apilado arriba de él; solo aparece en la pestaña Frague -->
 <button id="floatingAsignarBtn" title="Asignar" style="position:fixed;bottom:118px;right:26px;width:36px;height:36px;border-radius:50%;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;border:none;font-size:15px;display:none;align-items:center;justify-content:center;box-shadow:0 3px 12px rgba(0,0,0,.35);cursor:pointer;z-index:70;"><i class="ic ic-trabajadores"></i></button>
+<!-- @@seleccion-multiple: el botón de activar entra en modo selección; una vez adentro, tocar los departamentos los va sumando/sacando, y aparecen cancelar/asignar -->
+<button id="floatingSeleccionarBtn" title="Seleccionar departamentos" style="position:fixed;bottom:166px;right:26px;width:36px;height:36px;border-radius:50%;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;border:none;font-size:15px;display:none;align-items:center;justify-content:center;box-shadow:0 3px 12px rgba(0,0,0,.35);cursor:pointer;z-index:70;"><i class="ic ic-lista"></i></button>
+<button id="floatingCancelarSeleccionBtn" title="Cancelar selección" style="position:fixed;bottom:166px;right:70px;width:30px;height:30px;border-radius:50%;background:var(--panel);color:var(--text);border:1px solid var(--border-strong);font-size:13px;display:none;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.25);cursor:pointer;z-index:70;"><i class="ic ic-no"></i></button>
+<button id="floatingSeleccionBtn" title="Asignar seleccionados" style="position:fixed;bottom:166px;right:26px;width:36px;height:36px;border-radius:50%;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;border:none;font-size:15px;display:none;align-items:center;justify-content:center;box-shadow:0 3px 12px rgba(0,0,0,.35);cursor:pointer;z-index:70;"><i class="ic ic-ok"></i></button>
 <div id="cargandoToast" class="avl-carga">
   <span class="avl-spin"></span>
   <span id="cargandoTexto">Cargando…</span>
@@ -2174,7 +2182,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.74.7';
+const APP_VERSION = '0.74.8';
 const BACKEND_REQUERIDO = 151;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -4024,6 +4032,7 @@ function switchCategoria(newCat){
   contentEl.style.transform = `translateX(${dir * -30}px)`;
   contentEl.style.opacity = '0';
   setTimeout(() => {
+    if(typeof salirSeleccion === 'function') salirSeleccion();   // @@seleccion-multiple: no se arrastra entre pestañas
     activeCategoria = newCat;
     try{ localStorage.setItem('progresoObraCategoria', activeCategoria); }catch(err){}
     avisarSeccion();
@@ -5213,6 +5222,89 @@ function actualizarAsignarUnico(){
 }
 document.getElementById('btnAsignarUnico').addEventListener('click', () => ejecutarAsignarUnico(activeCategoria));
 document.getElementById('floatingAsignarBtn').addEventListener('click', () => ejecutarAsignarUnico('Frague'));
+
+// ===== @@seleccion-multiple: el botón "Seleccionar" arma una selección de varios departamentos, para asignarlos
+// juntos (al único trabajador del rubro, o dejarlos sin asignar); solo tiene sentido cuando hay un único
+// fraguador o ceramista activo, igual que el botón de "asignar a todos los listos" de arriba =====
+let modoSeleccion = false;
+const seleccionIds = new Set();
+function puedeSeleccionMultiple(){
+  return (activeCategoria === 'Frague' || activeCategoria === 'Cerámica') && (puede('estados') || puede('asignar')) && !!unicoDelArea(activeCategoria);
+}
+function actualizarBotonSeleccion(){
+  const bE = document.getElementById('floatingSeleccionarBtn'), bA = document.getElementById('floatingSeleccionBtn'), bC = document.getElementById('floatingCancelarSeleccionBtn');
+  if(!bE || !bA || !bC) return;
+  const puede2 = puedeSeleccionMultiple();
+  if(modoSeleccion && !puede2) salirSeleccion();
+  bE.style.display = (puede2 && !modoSeleccion) ? 'flex' : 'none';
+  const n = seleccionIds.size, activo = modoSeleccion && n > 0;
+  bA.style.display = activo ? 'flex' : 'none';
+  bC.style.display = modoSeleccion ? 'flex' : 'none';
+  if(activo){
+    const w = unicoDelArea(activeCategoria);
+    bA.title = 'Asignar ' + n + ' seleccionado' + (n === 1 ? '' : 's') + (w ? ' (' + nomVis(w) + ')' : '');
+  }
+}
+function activarSeleccion(){
+  if(!puedeSeleccionMultiple()) return;
+  modoSeleccion = true;
+  actualizarBotonSeleccion();
+}
+function restaurarSeleccionVisual(){
+  if(!seleccionIds.size) return;
+  seleccionIds.forEach(id => {
+    const el = document.querySelector(`[data-cellid="${id}"]`);
+    if(el){ el.classList.add('cel-seleccionada'); if(!el.querySelector(':scope > .sel-ico')) el.insertAdjacentHTML('afterbegin', '<span class="sel-ico"><i class="ic ic-ok"></i></span>'); }
+  });
+}
+function salirSeleccion(){
+  modoSeleccion = false;
+  seleccionIds.forEach(id => { const el = document.querySelector(`[data-cellid="${id}"]`); if(el){ el.classList.remove('cel-seleccionada'); const ic = el.querySelector(':scope > .sel-ico'); if(ic) ic.remove(); } });
+  seleccionIds.clear();
+  actualizarBotonSeleccion();
+}
+function toggleSeleccion(id){
+  const el = document.querySelector(`[data-cellid="${id}"]`);
+  if(seleccionIds.has(id)){
+    seleccionIds.delete(id);
+    if(el){ el.classList.remove('cel-seleccionada'); const ic = el.querySelector(':scope > .sel-ico'); if(ic) ic.remove(); }
+  } else {
+    seleccionIds.add(id);
+    if(el){ el.classList.add('cel-seleccionada'); if(!el.querySelector(':scope > .sel-ico')) el.insertAdjacentHTML('afterbegin', '<span class="sel-ico"><i class="ic ic-ok"></i></span>'); }
+  }
+  if(!seleccionIds.size) modoSeleccion = false;
+  actualizarBotonSeleccion();
+}
+const contEl = document.getElementById('content');
+// en modo selección, el tap normal suma o saca la celda en vez de hacer su acción de siempre (abrir, asignar, marcar estado);
+// se escucha en fase de captura para adelantarse a esos otros listeners de #content
+contEl.addEventListener('click', e => {
+  if(!modoSeleccion) return;
+  const cel = e.target.closest('[data-cellid]');
+  if(!cel) return;
+  e.preventDefault(); e.stopPropagation();
+  toggleSeleccion(cel.getAttribute('data-cellid'));
+}, true);
+document.getElementById('floatingSeleccionarBtn').addEventListener('click', activarSeleccion);
+document.getElementById('floatingCancelarSeleccionBtn').addEventListener('click', salirSeleccion);
+document.getElementById('floatingSeleccionBtn').addEventListener('click', () => {
+  if(!seleccionIds.size) return;
+  const w = unicoDelArea(activeCategoria);
+  if(!w) return;
+  const n = seleccionIds.size;
+  const html = '<div class="asignar-grid"><button type="button" class="asig-op" data-selw="' + esc(w) + '">' + esc(w) + '</button><button type="button" class="asig-op nadie" data-selw="">Dejar sin asignar</button></div>';
+  openInputModal('Asignar ' + n + ' departamento' + (n === 1 ? '' : 's') + ' seleccionado' + (n === 1 ? '' : 's'), html, null, '');
+  inputModalConfirm.style.display = 'none';
+});
+document.getElementById('inputModalBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-selw]'); if(!b) return;
+  const w = b.getAttribute('data-selw'), ids = Array.from(seleccionIds);
+  closeInputModal();
+  inputModalConfirm.style.display = '';
+  ids.forEach(id => { state[id].trabajador = w; markCellDirty(id); });
+  scheduleSave(); refrescarCeldas(ids); salirSeleccion(); actualizarAsignarUnico();
+});
+
 function abrirAsignar(id){
   if(asignacionBloqueada(state[id])){ avisoToast(msgReasignarBloqueado(), 'error'); return; }
   const cell = cellById[id], actual = state[id].trabajador || '';
@@ -8090,6 +8182,7 @@ function render(){
       '<p style="color:var(--sub);text-align:center;padding:40px 0;">No hay partidas que coincidan con el filtro.</p>';
   }
   contentEl.innerHTML = barraAreasMovil() + html;
+  restaurarSeleccionVisual();   // @@seleccion-multiple: el innerHTML de arriba borra las marcas de las celdas elegidas
   volverAAncla(ancla);   // @@ancla-pisos
   if(ancla){ const y0 = scrollY; requestAnimationFrame(() => requestAnimationFrame(() => { if(scrollLocked || Math.abs(scrollY - y0) < 2) volverAAncla(ancla); })); }   // los pisos cercanos toman su alto real un cuadro después
   vigilarCola();
@@ -8104,6 +8197,7 @@ function render(){
     ? ALL_CELLS.filter(c => c.area === 'Pasillos' && passesFilters(c))
     : ALL_CELLS.filter(c => c.categoria === activeCategoria && c.area !== 'Pasillos' && passesFilters(c));
   actualizarAsignarUnico();
+  actualizarBotonSeleccion();
   document.getElementById('resultCount').textContent = cellsForCount.length + ' partidas visibles' + (ocultarListos && listosOcultos ? ' · ' + listosOcultos + ' listos ocultos' : '');
 
   renderStats();
