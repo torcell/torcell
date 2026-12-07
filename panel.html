@@ -146,10 +146,20 @@
   #scrollTopBtn:hover, #floatingCancelarSeleccionBtn:hover{border-color:var(--accent) !important;color:var(--accent) !important;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent) !important;}
   #floatingSaveBtn:active, #scrollTopBtn:active, #floatingAsignarBtn:active, #floatingSeleccionarBtn:active, #floatingSeleccionBtn:active, #floatingCancelarSeleccionBtn:active{transform:scale(.92);}
   body:has(.overlay.show, .ovDin) #scrollTopBtn, body:has(.overlay.show, .ovDin) #floatingSaveBtn, body:has(.overlay.show, .ovDin) #floatingAsignarBtn, body:has(.overlay.show, .ovDin) #floatingSeleccionarBtn, body:has(.overlay.show, .ovDin) #floatingSeleccionBtn, body:has(.overlay.show, .ovDin) #floatingCancelarSeleccionBtn{display:none !important;}   /* @@flotantes-sin-ventana */
+  body:has(.overlay.show, .ovDin) #floatingDockMovil{display:none !important;}
+  @media (max-width:700px){
+    /* @@dock-flotante-movil: barra con fondo pegada abajo; cada botón deja de flotar suelto y pasa a ser parte
+       de la fila, para que no quede ninguno justo encima de un departamento */
+    #floatingDockMovil{position:fixed;left:0;right:0;bottom:0;z-index:68;display:flex;flex-wrap:wrap-reverse;justify-content:center;align-items:center;gap:12px;padding:10px max(16px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:linear-gradient(to top, var(--panel) 70%, transparent);}
+    #floatingDockMovil button{position:relative !important;bottom:auto !important;right:auto !important;}
+  }
   /* resalta sin mover el diseño (outline de afuera hacia adentro, no suma ancho/alto) */
   .cel-seleccionada{position:relative;}
   .cel-seleccionada::before{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--accent) 14%,transparent);pointer-events:none;z-index:1;border-radius:inherit;}
-  .sel-ico{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;z-index:3;}
+  /* @@check-seleccion-centrado: mismo lugar que la flechita de abrir (right:6px, centrado verticalmente), para que
+     quede donde el ojo ya busca algo a la derecha de la celda */
+  .sel-ico{position:absolute;top:50%;right:6px;margin-top:-11px;width:22px;height:22px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;z-index:3;}
+  .cel-seleccionada::after{display:none !important;}   /* la flechita no se muestra si la celda está seleccionada, para no superponerse con el check */
   .sel-ico .ic{color:#fff;width:13px;height:13px;}
   .ret-fila{padding:10px 0 8px;border-bottom:1px solid var(--border);}   /* @@retenciones-botones */
   .ret-botones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;}
@@ -756,7 +766,7 @@
   /* ===== efecto al pasar el puntero: regleta (se llena desde la barra) + chevron ===== */
   .cell-td:has(>.cell-ventana){overflow:hidden;}
   .cell-td:has(>.cell-ventana)::before{content:'';position:absolute;left:0;top:0;bottom:0;width:100%;pointer-events:none;transform:scaleX(0);transform-origin:left;transition:transform .35s ease;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 22%,transparent),color-mix(in srgb,var(--accent) 4%,transparent));}
-  .cell-ventana::after{content:'\203A';position:absolute;right:6px;top:50%;margin-top:-13px;pointer-events:none;font-size:24px;line-height:26px;font-weight:300;color:var(--accent);opacity:0;transform:translateX(-8px);transition:opacity .2s ease,transform .22s ease;}
+  .cell-ventana::after{content:'\203A';position:absolute;right:6px;top:50%;margin-top:-17px;pointer-events:none;font-size:24px;line-height:26px;font-weight:300;color:var(--accent);opacity:0;transform:translateX(-8px);transition:opacity .2s ease,transform .22s ease;}   /* @@flecha-centrada: estaba ~4px más abajo del centro real de la celda */
   .cell-ventana:has(.cv-abrir)::after{display:none;}
   @media (hover:hover){
     .cell-td:has(>.cell-ventana):hover::before{transform:scaleX(1);}
@@ -1727,6 +1737,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
     <div class="grp"><label>Orden de pisos</label><button class="btn small" id="btnOrdenPisos" aria-pressed="false"></button></div>
     <div class="grp"><label>&nbsp;</label><button class="btn small" id="btnLimpiarFiltros"><i class="ic ib ic-no"></i>Limpiar filtros</button></div>
     <div class="grp" id="grpAsignarUnico" hidden><label>&nbsp;</label><button class="btn small" id="btnAsignarUnico" type="button"></button></div>   <!-- @@asignar-unico -->
+    <div class="grp" id="grpSeleccionarVarios" hidden><label>&nbsp;</label><button class="btn small" id="btnSeleccionarVarios" type="button"><i class="ic ib ic-lista"></i>Seleccionar departamentos</button></div>   <!-- @@seleccion-multiple-movil: en celular vive acá, no como botón flotante encima de los departamentos -->
     <div class="counter-pill" id="resultCount"></div>
   </div>
 
@@ -1910,6 +1921,10 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 <div id="liqPrintArea"></div>
 
+<!-- @@dock-flotante-movil: en celular estos botones dejan de ser círculos sueltos sobre los departamentos y pasan
+     a vivir en una barra con fondo pegada abajo, para no tapar partidas ni clickearlas por error; en pc/tablet
+     el contenedor no cambia nada (sigue siendo cada botón flotante de siempre) -->
+<div id="floatingDockMovil">
 <button id="scrollTopBtn" title="Subir" style="position:fixed;bottom:22px;right:22px;width:40px;height:40px;border-radius:50%;background:var(--panel);color:var(--text);border:1px solid var(--border-strong);font-size:16px;display:none;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.25);cursor:pointer;z-index:69;"><i class="ic ic-subir"></i></button>
 <button id="floatingSaveBtn" title="Guardar" style="position:fixed;bottom:70px;right:26px;width:36px;height:36px;border-radius:50%;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;border:none;font-size:15px;display:none;align-items:center;justify-content:center;box-shadow:0 3px 12px rgba(0,0,0,.35);cursor:pointer;z-index:70;"><i class="ic ic-guardar"></i></button>
 <!-- @@asignar-unico-frague-flotante: mismo estilo que el botón de Guardar, apilado arriba de él; solo aparece en la pestaña Frague -->
@@ -1918,6 +1933,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 <button id="floatingSeleccionarBtn" title="Seleccionar departamentos" style="position:fixed;bottom:166px;right:26px;width:36px;height:36px;border-radius:50%;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;border:none;font-size:15px;display:none;align-items:center;justify-content:center;box-shadow:0 3px 12px rgba(0,0,0,.35);cursor:pointer;z-index:70;"><i class="ic ic-lista"></i></button>
 <button id="floatingCancelarSeleccionBtn" title="Cancelar selección" style="position:fixed;bottom:166px;right:70px;width:30px;height:30px;border-radius:50%;background:var(--panel);color:var(--text);border:1px solid var(--border-strong);font-size:13px;display:none;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.25);cursor:pointer;z-index:70;"><i class="ic ic-no"></i></button>
 <button id="floatingSeleccionBtn" title="Asignar seleccionados" style="position:fixed;bottom:166px;right:26px;width:36px;height:36px;border-radius:50%;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;border:none;font-size:15px;display:none;align-items:center;justify-content:center;box-shadow:0 3px 12px rgba(0,0,0,.35);cursor:pointer;z-index:70;"><i class="ic ic-ok"></i></button>
+</div>
 <div id="cargandoToast" class="avl-carga">
   <span class="avl-spin"></span>
   <span id="cargandoTexto">Cargando…</span>
@@ -2183,7 +2199,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.74.9';
+const APP_VERSION = '0.74.10';
 const BACKEND_REQUERIDO = 151;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -5234,10 +5250,15 @@ function puedeSeleccionMultiple(){
 }
 function actualizarBotonSeleccion(){
   const bE = document.getElementById('floatingSeleccionarBtn'), bA = document.getElementById('floatingSeleccionBtn'), bC = document.getElementById('floatingCancelarSeleccionBtn');
-  if(!bE || !bA || !bC) return;
+  const gM = document.getElementById('grpSeleccionarVarios');
+  if(!bE || !bA || !bC || !gM) return;
   const puede2 = puedeSeleccionMultiple();
   if(modoSeleccion && !puede2) salirSeleccion();
-  bE.style.display = (puede2 && !modoSeleccion) ? 'flex' : 'none';
+  const entrada = puede2 && !modoSeleccion;
+  // @@seleccion-multiple-movil: en celular el botón de entrada vive dentro del panel (no flotante encima de los
+  // departamentos); en pc/tablet sigue siendo el flotante de siempre
+  bE.style.display = (entrada && !esMovil()) ? 'flex' : 'none';
+  gM.hidden = !(entrada && esMovil());
   const n = seleccionIds.size, activo = modoSeleccion && n > 0;
   bA.style.display = activo ? 'flex' : 'none';
   bC.style.display = modoSeleccion ? 'flex' : 'none';
@@ -5295,6 +5316,11 @@ contEl.addEventListener('click', e => {
   toggleSeleccion(cel.getAttribute('data-cellid'));
 }, true);
 document.getElementById('floatingSeleccionarBtn').addEventListener('click', activarSeleccion);
+document.getElementById('btnSeleccionarVarios').addEventListener('click', activarSeleccion);
+// si gira el celular o se cambia de ventana angosta a ancha (o al revés), el botón de entrada debe pasar
+// del panel principal al flotante (o viceversa) según corresponda
+let tSeleccionResize = null;
+window.addEventListener('resize', () => { clearTimeout(tSeleccionResize); tSeleccionResize = setTimeout(actualizarBotonSeleccion, 150); });
 document.getElementById('floatingCancelarSeleccionBtn').addEventListener('click', salirSeleccion);
 document.getElementById('floatingSeleccionBtn').addEventListener('click', () => {
   if(!seleccionIds.size) return;
