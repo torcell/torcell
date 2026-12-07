@@ -538,10 +538,9 @@
   @media (prefers-reduced-motion:reduce){.tab.active,.stats-tab.activa{animation:none;box-shadow:0 0 8px 1px rgba(160,110,255,.6);}.tab.active::after,.stats-tab.activa::after{display:none;}}
   .counter-pill{font-size:12px;color:var(--sub);padding:7px 12px;border:1px dashed var(--border-strong);border-radius:var(--radius);}
 
-  /* @@sombra-categoria: franja de color arriba de #content (todos los departamentos), para saber de un vistazo si estás en
-     cerámica/frague/pasillos. Es border (no box-shadow inset) a propósito: el borde vive fuera de la caja de contenido, así
-     que el fondo opaco de cada fila (blanco/amarillo/gris) no lo tapa, y acompaña desde "Piso 2" hasta la última fila. */
-  #content{border-radius:3px;border-top:3px solid var(--cat-color,transparent);box-shadow:0 2px 10px rgba(0,0,0,.07);transition:border-color .35s ease;}
+  /* @@sombra-categoria: #content pasa a ser una tarjeta (fondo + radio + relleno) con un contorno fino y una sombra difusa,
+     ambos teñidos por categoría: el mismo tipo de efecto que ya usan las ventanas (.modal), solo que coloreado */
+  #content{background:var(--panel);border-radius:8px;padding:18px;box-shadow:0 0 0 2px color-mix(in srgb,var(--cat-color,#000) 55%,transparent),0 10px 30px color-mix(in srgb,var(--cat-color,#000) 35%,transparent);transition:box-shadow .35s ease;}
   body[data-cat="ceramica"]{--cat-color:var(--cat-ceramica);}
   body[data-cat="frague"]{--cat-color:var(--cat-frague);}
   body[data-cat="pasillos"]{--cat-color:var(--cat-pasillos);}
@@ -2210,7 +2209,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.74.13';
+const APP_VERSION = '0.74.14';
 const BACKEND_REQUERIDO = 151;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
