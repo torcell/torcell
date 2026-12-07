@@ -2199,7 +2199,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.74.10';
+const APP_VERSION = '0.74.11';
 const BACKEND_REQUERIDO = 151;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -5086,9 +5086,13 @@ function claseEstadoTd(st){
   return (workerSession && st.trabajador !== workerSession) ? 'cell-ajeno' : 'st-' + resolveEstado(st);
 }
 function igualarAltoCeldasTrabajador(){
+  // @@lag-scroll: esto es solo para la vista del trabajador. antes revisaba y
+  // tocaba todas las celdas de la pagina aunque no hubiera nada que igualar, y
+  // al bajar (que va agregando pisos) se notaba en el celular
+  if(!workerSession) return;
   const ajenas = [...document.querySelectorAll('td.cell-ajeno')];
   ajenas.forEach(td => { td.style.height = ''; });
-  if(!workerSession || !ajenas.length) return;
+  if(!ajenas.length) return;
   const maximo = Math.max(...[...document.querySelectorAll('td.cell-td')].map(td => td.getBoundingClientRect().height));
   ajenas.forEach(td => { td.style.height = Math.ceil(maximo) + 'px'; });
 }

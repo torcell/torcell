@@ -39,3 +39,16 @@ Ismael probó con dos sesiones "Ismael S." y la otra no se actualizó.
 ## 0.74.2 · paso de la ventana del dpto en neon (`@@neon-paso`, 03-12-2026)
 Igual que en el programa (v0.12.2): vidrio oscuro, letra y borde con brillo del color del paso, y una luz que da la vuelta al borde cada 2,6 s (CSS: `@property --neon-giro` + `conic-gradient` con máscara de borde). Sin movimiento si el aparato pide menos animación.
 - Probado con datos reales en PC, tablet y celular: los 4 pasos se ven bien, la luz gira, la ventana no cambia de tamaño, 0 errores.
+
+## 0.74.11 · medición de lag y un arreglo chico (`@@lag-scroll`, 06-12-2026)
+Medido con el panel real (encabezados de vercel.json) y los datos reales, en PC y en celular lento (procesador 4x más lento y 3G):
+| | PC | Celular lento |
+|---|---|---|
+| Abrir hasta poder usarlo | 718 ms | 1.850 ms |
+| Cambio en vivo (aviso → celda pintada) | 422 ms | 450 ms |
+| Tirones al bajar (>50 ms) | 3 (peor 128 ms) | 14 (peor 437 ms) |
+- Pesos: panel.html 807 KB, cada lectura de avances 201 KB (13 KB comprimidos).
+- Base de datos: `avances_web` 39 ms de promedio (peor 270), `copiar_hoja` 79 ms (peor 968), `pase_web` 33 ms. La búsqueda de cada fila usa índice (Nested Loop, costo 18). La base no es el problema.
+- Dónde está el lag: al bajar se van agregando pisos y ahí se miden y emparejan alturas y nombres (`equalizeRowNameHeights`, `ajustarNombres`). Es trabajo del navegador (layout), no de la base.
+- Arreglo chico: `igualarAltoCeldasTrabajador` ahora corta al tiro si no es sesión de trabajador; antes recorría y tocaba todas las celdas de la página en cada tanda de pisos aunque no hubiera nada que igualar.
+- Pendiente (cambio grande, hay que consultarlo): emparejar las alturas con CSS (grid/subgrid) en vez de medir con JS. Sacaría casi todo el trabajo de layout al bajar, pero toca el diseño de todas las celdas.
