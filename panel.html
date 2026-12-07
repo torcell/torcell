@@ -1390,6 +1390,12 @@
 .as-ley i.sw{display:inline-flex;width:20px;height:20px;align-items:center;justify-content:center;color:#fff;margin-right:5px;vertical-align:middle;}
 .as-ley i.sw.p{background:var(--ok,#43a047);}.as-ley i.sw.s{background:var(--warn,#d99a00);}
 .as-nota{font-size:12px;color:var(--sub);margin:4px 0 0;}
+/* @@asistencia-mes: tabla resumen de días asistidos por mes */
+.as-mes{width:100%;border-collapse:collapse;}
+.as-mes th,.as-mes td{border:1px solid var(--border);padding:6px 8px;text-align:center;font-size:13px;}
+.as-mes thead th{background:var(--panel-soft);font-weight:700;}
+.as-mes tbody th.nom{text-align:left;font-weight:600;background:var(--panel-soft);}
+.as-mes tbody td:first-of-type{font-weight:700;}
 
 .btn-marcado{background:#2f6f8f !important;color:#fff !important;border-color:#2f6f8f !important;pointer-events:none;}
 [data-a="blq"].btn-bd,[data-a="des"].btn-bd{min-width:116px;text-align:center;}
@@ -2212,7 +2218,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.74.15';
+const APP_VERSION = '0.74.16';
 const BACKEND_REQUERIDO = 151;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -7426,6 +7432,9 @@ async function abrirAsistencia(){
   autoAlto(ov.firstElementChild, cuerpo);
   const DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
   let fecha = rdHoy(), estado = {}, lista = [], cargandoSil = false, cerrando = false, vista = 'dia', otrosDias = false;
+  // @@asistencia-mes: resumen de días asistidos por mes, por trabajador
+  const MESES_ES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  let mesY = Number(rdHoy().slice(0, 4)), mesM = Number(rdHoy().slice(5, 7));
   const dow = f => new Date(f + 'T00:00:00Z').getUTCDay();
   const sumar = (f, n) => rdSuma(f, n);
   const cerrar = () => { asUI = null; cerrarDin(ov); };
@@ -7462,7 +7471,7 @@ async function abrirAsistencia(){
   function actCarga(){
     const el = cuerpo.querySelector('#asCarga'); if(!el) return;
     const t = el.querySelector('.ct');
-    if(nCarga > 0){ t.textContent = vista === 'sem' ? 'Cargando semanas desde la base de datos…' : 'Cargando días desde la base de datos…'; el.classList.add('on'); }
+    if(nCarga > 0){ t.textContent = vista === 'sem' ? 'Cargando semanas desde la base de datos…' : vista === 'mes' ? 'Cargando el mes desde la base de datos…' : 'Cargando días desde la base de datos…'; el.classList.add('on'); }
     else el.classList.remove('on');
   }
   function traerU(f){
@@ -7508,9 +7517,9 @@ async function abrirAsistencia(){
     m.textContent = textoGuardado(); m.style.color = asCola.fallos ? 'var(--bad,#c0392b)' : (asNBuf() && !asNPend() ? 'var(--text)' : 'var(--sub)');
   }
   // ===== pestañas Día / Semana =====
-  const tabsAs = () => '<div class="as-tabs"><button type="button" data-v="dia" class="' + (vista === 'dia' ? 'on' : '') + '">Día</button><button type="button" data-v="sem" class="' + (vista === 'sem' ? 'on' : '') + '">Semana</button></div>';
+  const tabsAs = () => '<div class="as-tabs"><button type="button" data-v="dia" class="' + (vista === 'dia' ? 'on' : '') + '">Día</button><button type="button" data-v="sem" class="' + (vista === 'sem' ? 'on' : '') + '">Semana</button><button type="button" data-v="mes" class="' + (vista === 'mes' ? 'on' : '') + '">Mes</button></div>';
   function engancharTabs(){
-    cuerpo.querySelectorAll('.as-tabs button').forEach(b => b.onclick = () => { if(vista === b.dataset.v) return; vista = b.dataset.v; if(vista === 'sem') irSem(); else ir(fecha); });
+    cuerpo.querySelectorAll('.as-tabs button').forEach(b => b.onclick = () => { if(vista === b.dataset.v) return; vista = b.dataset.v; if(vista === 'sem') irSem(); else if(vista === 'mes') irMes(); else ir(fecha); });
   }
   const pieHtml = conTodos => '<div class="as-pie">' + (conTodos ? '<button class="btn" type="button" id="asTodos">Todos presentes</button>' : '') + '<span class="as-msg" id="asMsg" style="color:var(--sub)">' + esc(textoGuardado()) + '</span><button class="btn" type="button" id="asGuardarSolo">Guardar</button><button class="btn primary" type="button" id="asGuardar">Guardar y cerrar</button><button class="btn" type="button" id="asCerrar">Cerrar</button></div>';
   function engancharPie(){
@@ -7583,8 +7592,49 @@ async function abrirAsistencia(){
       avisarGuardado(); cuentas();
     };
   }
+  // ===== vista mensual: resumen de días asistidos por trabajador (P=1 día, S=medio día, F=falta) =====
+  const hoyMesActual = () => mesY === Number(rdHoy().slice(0, 4)) && mesM === Number(rdHoy().slice(5, 7));
+  function diasDelMes(y, m){
+    const ult = new Date(Date.UTC(y, m, 0)).getUTCDate(), arr = [];
+    for(let d = 1; d <= ult; d++) arr.push(y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0'));
+    return arr.filter(f => dow(f) !== 0);   // sin domingos
+  }
+  async function irMes(){
+    const clave = mesY + '-' + mesM, dias = diasDelMes(mesY, mesM).filter(f => f <= rdHoy());
+    pintarMes();
+    const cambios = await Promise.all(dias.map(traerU));
+    if(vista !== 'mes' || cerrando || (mesY + '-' + mesM) !== clave) return;
+    if(cambios.some(Boolean)) pintarMes(); else avisarGuardado();
+  }
+  function pintarMes(){
+    const dias = diasDelMes(mesY, mesM).filter(f => f <= rdHoy());
+    const porTrab = {}, nombres = [];
+    dias.forEach(f => {
+      const c = ASIST_CACHE[f]; if(!c) return;
+      Object.keys(c.estado).forEach(n => {
+        const e = c.estado[n] && c.estado[n].e; if(!e) return;
+        if(!porTrab[n]){ porTrab[n] = {p: 0, s: 0, f: 0}; nombres.push(n); }
+        if(e === 'P') porTrab[n].p++; else if(e === 'S') porTrab[n].s++; else if(e === 'F') porTrab[n].f++;
+      });
+    });
+    nombres.sort((a, b) => a.localeCompare(b, 'es'));
+    const faltanDatos = dias.some(f => !ASIST_OK[f]);
+    let h = tabsAs() + '<div class="as-bar"><button class="btn" type="button" id="asAnt"' + (atras ? '' : ' disabled') + '>◀</button><span class="as-rango">' + MESES_ES[mesM - 1] + ' ' + mesY + '</span><button class="btn" type="button" id="asSig"' + (hoyMesActual() ? ' disabled' : '') + '>▶</button><button class="btn" type="button" id="asHoy">Este mes</button></div><div class="as-carga" id="asCarga"><span class="cg"><i></i><span class="ct"></span></span></div>';
+    if(!nombres.length) h += '<div class="as-aviso">' + (faltanDatos ? 'Cargando…' : 'Sin registros de asistencia este mes.') + '</div>';
+    else h += '<table class="as-mes"><thead><tr><th>Trabajador</th><th>Días asistidos</th><th>Medio día</th><th>Faltas</th></tr></thead><tbody>' + nombres.map(n => {
+      const x = porTrab[n], total = x.p + x.s * 0.5;
+      return '<tr><th class="nom">' + esc(nomVis(n)) + '</th><td>' + (total % 1 ? total.toFixed(1) : total) + '</td><td>' + x.s + '</td><td>' + x.f + '</td></tr>';
+    }).join('') + '</tbody></table>';
+    h += pieHtml(false);
+    cuerpo.innerHTML = h;
+    engancharTabs(); engancharPie(); actCarga();
+    cuerpo.querySelector('#asAnt').onclick = () => { mesM--; if(mesM < 1){ mesM = 12; mesY--; } irMes(); };
+    cuerpo.querySelector('#asSig').onclick = () => { if(hoyMesActual()) return; mesM++; if(mesM > 12){ mesM = 1; mesY++; } irMes(); };
+    cuerpo.querySelector('#asHoy').onclick = () => { mesY = Number(rdHoy().slice(0, 4)); mesM = Number(rdHoy().slice(5, 7)); irMes(); };
+  }
   function pintar(){
     if(vista === 'sem') return pintarSem();
+    if(vista === 'mes') return pintarMes();
     const d = dow(fecha), sab = d === 6;
     let h = tabsAs() + '<div class="as-bar"><button class="btn" type="button" id="asAnt"' + (atras ? '' : ' disabled') + '>◀</button><input type="date" id="asFecha" value="' + fecha + '" max="' + rdHoy() + '"' + (atras ? '' : ' min="' + rdHoy() + '"') + '><button class="btn" type="button" id="asSig"' + (fecha >= rdHoy() ? ' disabled' : '') + '>▶</button><button class="btn" type="button" id="asHoy">Hoy</button><span class="as-dia">' + DIAS[d] + '</span></div><div class="as-carga" id="asCarga"><span class="cg"><i></i><span class="ct"></span></span></div>';
     if(d === 0) h += '<div class="as-aviso">Los domingos no se registra asistencia.</div>';
