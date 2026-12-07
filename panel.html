@@ -147,7 +147,8 @@
   #floatingSaveBtn:active, #scrollTopBtn:active, #floatingAsignarBtn:active, #floatingSeleccionarBtn:active, #floatingSeleccionBtn:active, #floatingCancelarSeleccionBtn:active{transform:scale(.92);}
   body:has(.overlay.show, .ovDin) #scrollTopBtn, body:has(.overlay.show, .ovDin) #floatingSaveBtn, body:has(.overlay.show, .ovDin) #floatingAsignarBtn, body:has(.overlay.show, .ovDin) #floatingSeleccionarBtn, body:has(.overlay.show, .ovDin) #floatingSeleccionBtn, body:has(.overlay.show, .ovDin) #floatingCancelarSeleccionBtn{display:none !important;}   /* @@flotantes-sin-ventana */
   /* resalta sin mover el diseño (outline de afuera hacia adentro, no suma ancho/alto) */
-  .cel-seleccionada{outline:3px solid var(--accent) !important;outline-offset:-3px;position:relative;}
+  .cel-seleccionada{position:relative;}
+  .cel-seleccionada::before{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--accent) 14%,transparent);pointer-events:none;z-index:1;border-radius:inherit;}
   .sel-ico{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;z-index:3;}
   .sel-ico .ic{color:#fff;width:13px;height:13px;}
   .ret-fila{padding:10px 0 8px;border-bottom:1px solid var(--border);}   /* @@retenciones-botones */
@@ -2182,7 +2183,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.74.8';
+const APP_VERSION = '0.74.9';
 const BACKEND_REQUERIDO = 151;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -5263,12 +5264,20 @@ function salirSeleccion(){
   seleccionIds.clear();
   actualizarBotonSeleccion();
 }
+// @@seleccion-multiple-solo-listas: mismo criterio que celdasListasSinTrabajador (sin trabajador, pendiente y
+// sin bloqueo por cerámica); si ya tiene trabajador, está terminado/pagado o la cerámica no está lista, no se puede sumar
+function celdaSeleccionable(id){
+  const c = cellById[id]; if(!c || c.dpto === 'Pasillo') return false;
+  const st = state[id];
+  return !st.trabajador && resolveEstado(st) === 'pendiente' && !motivoBloqueoPartida(c, true);
+}
 function toggleSeleccion(id){
   const el = document.querySelector(`[data-cellid="${id}"]`);
   if(seleccionIds.has(id)){
     seleccionIds.delete(id);
     if(el){ el.classList.remove('cel-seleccionada'); const ic = el.querySelector(':scope > .sel-ico'); if(ic) ic.remove(); }
   } else {
+    if(!celdaSeleccionable(id)) return;
     seleccionIds.add(id);
     if(el){ el.classList.add('cel-seleccionada'); if(!el.querySelector(':scope > .sel-ico')) el.insertAdjacentHTML('afterbegin', '<span class="sel-ico"><i class="ic ic-ok"></i></span>'); }
   }
