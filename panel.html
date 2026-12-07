@@ -2218,7 +2218,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.74.18';
+const APP_VERSION = '0.74.19';
 const BACKEND_REQUERIDO = 151;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -4418,19 +4418,22 @@ function ultimoDiaHtml(w){
     <p style="margin:2px 0 8px;font-size:11px;color:var(--sub);">Lo entrega la asistencia, no se escribe a mano.</p>`;
 }
 // @@dias-trabajados: "días trabajados en total" y "del último mes", al lado de "Último día trabajado"
+// @@sabado-dato-suelto: el domingo no cuenta en nada; el sábado se muestra aparte como dato suelto, no se suma al total/mes
 function diasTrabajadosHtml(){
   return `<div class="rate-row"><label>Días trabajados en total</label><span style="width:220px;display:inline-block;font-weight:600;" id="datosDiasTotal">Cargando…</span></div>
     <div class="rate-row"><label>Días trabajados el último mes</label><span style="width:220px;display:inline-block;font-weight:600;" id="datosDiasMes">Cargando…</span></div>
-    <p style="margin:2px 0 8px;font-size:11px;color:var(--sub);">P cuenta como 1 día y medio día como 0,5. Lo entrega la asistencia, no se escribe a mano.</p>`;
+    <div class="rate-row"><label>Sábados trabajados (dato suelto)</label><span style="width:220px;display:inline-block;font-weight:600;" id="datosDiasSab">Cargando…</span></div>
+    <p style="margin:2px 0 8px;font-size:11px;color:var(--sub);">P cuenta como 1 día y medio día como 0,5. El domingo no se cuenta. El sábado es solo registro, no se suma al total ni al mes. Lo entrega la asistencia, no se escribe a mano.</p>`;
 }
 function actualizarDiasTrabajadosModal(worker){
   cargarResumenAsistTrab().then(res => {
-    const elTot = document.getElementById('datosDiasTotal'), elMes = document.getElementById('datosDiasMes');
-    if(!elTot || !elMes) return; // la ventana ya se cerró
+    const elTot = document.getElementById('datosDiasTotal'), elMes = document.getElementById('datosDiasMes'), elSab = document.getElementById('datosDiasSab');
+    if(!elTot || !elMes || !elSab) return; // la ventana ya se cerró
     const r = res[worker];
     const sinDatos = !DB_URL ? 'Sin datos (modo prueba)' : diasTxt(0);
     elTot.textContent = r ? diasTxt(r.total) : sinDatos;
     elMes.textContent = r ? diasTxt(r.mes) : sinDatos;
+    elSab.textContent = r ? (diasTxt(r.sabados||0) + ' (' + diasTxt(r.sabadosMes||0) + ' el último mes)') : sinDatos;
   });
 }
 function leerIngreso(wsBloqueado){
@@ -7661,14 +7664,17 @@ async function abrirAsistencia(){
     if(vista !== 'mes' || cerrando || (mesY + '-' + mesM) !== clave) return;
     if(cambios.some(Boolean)) pintarMes(); else avisarGuardado();
   }
+  // @@sabado-dato-suelto: el sábado se muestra en su propia columna, no entra en días asistidos/medio día/faltas
   function pintarMes(){
     const dias = diasDelMes(mesY, mesM).filter(f => f <= rdHoy());
     const porTrab = {}, nombres = [];
     dias.forEach(f => {
       const c = ASIST_CACHE[f]; if(!c) return;
+      const esSab = dow(f) === 6;
       Object.keys(c.estado).forEach(n => {
         const e = c.estado[n] && c.estado[n].e; if(!e) return;
-        if(!porTrab[n]){ porTrab[n] = {p: 0, s: 0, f: 0}; nombres.push(n); }
+        if(!porTrab[n]){ porTrab[n] = {p: 0, s: 0, f: 0, sab: 0}; nombres.push(n); }
+        if(esSab){ if(e === 'P') porTrab[n].sab++; else if(e === 'S') porTrab[n].sab += 0.5; return; }
         if(e === 'P') porTrab[n].p++; else if(e === 'S') porTrab[n].s++; else if(e === 'F') porTrab[n].f++;
       });
     });
@@ -7676,10 +7682,11 @@ async function abrirAsistencia(){
     const faltanDatos = dias.some(f => !ASIST_OK[f]);
     let h = tabsAs() + '<div class="as-bar"><button class="btn" type="button" id="asAnt"' + (atras ? '' : ' disabled') + '>◀</button><span class="as-rango">' + MESES_ES[mesM - 1] + ' ' + mesY + '</span><button class="btn" type="button" id="asSig"' + (hoyMesActual() ? ' disabled' : '') + '>▶</button><button class="btn" type="button" id="asHoy">Este mes</button></div><div class="as-carga" id="asCarga"><span class="cg"><i></i><span class="ct"></span></span></div>';
     if(!nombres.length) h += '<div class="as-aviso">' + (faltanDatos ? 'Cargando…' : 'Sin registros de asistencia este mes.') + '</div>';
-    else h += '<table class="as-mes"><thead><tr><th>Trabajador</th><th>Días asistidos</th><th>Medio día</th><th>Faltas</th></tr></thead><tbody>' + nombres.map(n => {
+    else h += '<table class="as-mes"><thead><tr><th>Trabajador</th><th>Días asistidos</th><th>Medio día</th><th>Faltas</th><th>Sábados (dato suelto)</th></tr></thead><tbody>' + nombres.map(n => {
       const x = porTrab[n], total = x.p + x.s * 0.5;
-      return '<tr><th class="nom">' + esc(nomVis(n)) + '</th><td>' + (total % 1 ? total.toFixed(1) : total) + '</td><td>' + x.s + '</td><td>' + x.f + '</td></tr>';
+      return '<tr><th class="nom">' + esc(nomVis(n)) + '</th><td>' + (total % 1 ? total.toFixed(1) : total) + '</td><td>' + x.s + '</td><td>' + x.f + '</td><td>' + (x.sab % 1 ? x.sab.toFixed(1) : x.sab) + '</td></tr>';
     }).join('') + '</tbody></table>';
+    h += '<p class="as-nota" style="margin:6px 2px 0;font-size:11px;color:var(--sub);">Los sábados no se suman a días asistidos/medio día/faltas; son solo un registro aparte.</p>';
     h += pieHtml(false);
     cuerpo.innerHTML = h;
     engancharTabs(); engancharPie(); actCarga();
