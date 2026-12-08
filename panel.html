@@ -1444,8 +1444,8 @@
 .as-ley i.sw{display:inline-flex;width:20px;height:20px;align-items:center;justify-content:center;color:#fff;margin-right:5px;vertical-align:middle;}
 .as-ley i.sw.p{background:var(--ok,#43a047);}.as-ley i.sw.s{background:var(--warn,#d99a00);}
 .as-nota{font-size:12px;color:var(--sub);margin:4px 0 0;}
-.as-cuenta{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:0 0 8px;font-size:12.5px;}   /* @@asistencia-cuenta */
-.as-cu{display:inline-flex;align-items:center;gap:6px;}
+.as-cuenta{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center;margin:8px 0 0;}   /* @@asistencia-cuenta: abajo a la derecha, tags con borde y sin relleno */
+.as-cuenta .tab-tag{font-size:11px;padding:3px 10px;}
 /* @@asistencia-compacta: en PC las casillas son rectángulos bajos, no cuadrados grandes */
 .as-sem tbody tr:hover th.nom,.as-sem tbody tr:hover td{background-color:rgba(127,127,127,.07);}
 .as-sem th.fer,.as-sem thead th.fer small{color:var(--sub);opacity:.55;cursor:default;}
@@ -2287,7 +2287,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.79.0';
+const APP_VERSION = '0.79.1';
 const BACKEND_REQUERIDO = 151;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -7627,8 +7627,8 @@ async function abrirAsistencia(){
   const cuentaOficios = nombres => {
     const esp = n => (workerStatus[n] || {}).especialidad;
     const c = nombres.filter(n => esp(n) === 'ceramista').length, f = nombres.filter(n => esp(n) === 'fraguador').length;
-    const t = (v, col, txt) => '<span class="as-cu"><span class="tnum" style="--tag-bg:var(' + col + ')">' + v + '</span>' + txt + '</span>';
-    return '<div class="as-cuenta">' + t(c, '--cat-ceramica', c === 1 ? 'Ceramista' : 'Ceramistas') + t(f, '--cat-frague', f === 1 ? 'Fraguador' : 'Fraguadores') + '</div>';
+    const t = (v, txt) => '<span class="tab-tag as-cu">' + v + ' ' + txt + '</span>';   // tag con borde, sin relleno (como los de las pestañas); número y letras van juntos en una sola imagen
+    return '<div class="as-cuenta">' + t(c, c === 1 ? 'Ceramista' : 'Ceramistas') + t(f, f === 1 ? 'Fraguador' : 'Fraguadores') + '</div>';
   };
   const sumar = (f, n) => rdSuma(f, n);
   const cerrar = () => { asUI = null; cerrarDin(ov); };
@@ -7744,7 +7744,6 @@ async function abrirAsistencia(){
     const est = (f, n) => (ASIST_CACHE[f] && ASIST_CACHE[f].estado[n]) || {e: ''};
     const ico = e => e === 'P' ? '<i class="ic ic-ok"></i>' : e === 'S' ? '<i class="ic ic-prohibido"></i>' : e === 'F' ? '<i class="ic ic-no"></i>' : '';
     let h = tabsAs() + '<div class="as-bar"><button class="btn" type="button" id="asAnt"' + (atras ? '' : ' disabled') + '>◀</button><span class="as-rango">' + fechaDMY(dias[0]) + ' al ' + fechaDMY(dias[5]) + '</span><button class="btn" type="button" id="asSig"' + (dias[5] >= hoy ? ' disabled' : '') + '>▶</button><button class="btn" type="button" id="asHoy">Esta semana</button></div><div class="as-carga" id="asCarga"><span class="cg"><i></i><span class="ct"></span></span></div>';
-    if(filas.length) h += cuentaOficios(filas);
     const hayReg = dias.some(f => ASIST_CACHE[f] && Object.keys(ASIST_CACHE[f].estado).some(n => ASIST_CACHE[f].estado[n] && ASIST_CACHE[f].estado[n].e));
     if(dias.filter(f => f <= hoy).every(f => ASIST_OK[f]) && !hayReg) h += '<div class="as-aviso as-sinreg">Sin registro de asistencia en esta semana</div>';
     if(!filas.length) h += '<div class="as-aviso">No hay trabajadores activos.</div>';
@@ -7759,6 +7758,7 @@ async function abrirAsistencia(){
         + '<div class="as-ley"><span><i class="sw p"><i class="ic ic-ok"></i></i>Presente</span>' + (AS_RETIRADO ? '<span><i class="sw s"><i class="ic ic-prohibido"></i></i>Medio día</span>' : '') + '</div>'
         + '<p class="as-nota">Solo se marca el día de hoy; para marcar otros días activa el check. Toca una casilla para cambiar: vacío → Presente → vacío. Toca el número del día para ver ese día (motivo y hora de salida). Sábado (hasta la 1): un solo toque, Presente medio día. Feriados: no se marca. En la mañana, quien no tenga marca el día anterior queda en falta.</p>';
     }
+    if(filas.length) h += cuentaOficios(filas);   // abajo a la derecha de la asistencia
     h += pieHtml(false);
     cuerpo.innerHTML = h;
     engancharTabs(); engancharPie(); actCarga();
@@ -7842,7 +7842,6 @@ async function abrirAsistencia(){
     if(d === 0) h += '<div class="as-aviso">Los domingos no se registra asistencia.</div>';
     else if(fer) h += '<div class="as-aviso">Feriado: no se registra asistencia, el día no cuenta.</div>';
     else {
-      if(lista.length) h += cuentaOficios(lista);
       if(sab) h += '<div class="as-aviso">Sábado (hasta la 1): marca solo a quienes fueron, con un solo botón: Presente medio día. Quien no se marca simplemente no fue (no cuenta como falta).</div>';
       if(ASIST_OK[fecha] && !Object.keys(estado).some(n => estado[n] && estado[n].e) && !asNBuf()) h += '<div class="as-aviso as-sinreg">Sin registro de asistencia</div>';
       h += lista.length ? lista.map((n, i) => {
@@ -7855,6 +7854,7 @@ async function abrirAsistencia(){
         return f + '</div>';
       }).join('') : (ASIST_OK[fecha] ? '<div class="as-aviso">No hay trabajadores activos.</div>' : '');
     }
+    if(d !== 0 && !fer && lista.length) h += cuentaOficios(lista);   // abajo a la derecha de la asistencia
     h += pieHtml(d !== 0 && !fer && !sab);
     cuerpo.innerHTML = h;
     engancharTabs(); actCarga();
