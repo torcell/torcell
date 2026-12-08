@@ -1,0 +1,19 @@
+Variables declaradas que nadie leía (revisión del 08-12-2026). Si algo se rompe, se devuelven desde aquí.
+
+--- carga.js ---
+  var textoBase = tit.textContent;
+
+--- bodega.html ---
+let toastT = 0;
+
+--- generador_documentos.html ---
+var SOPORTADOS = {};
+
+--- index.html ---
+const DESTINOS = SECC_BASE;
+
+--- index.html ---
+const TXT_DEST = {molde: 'Abriendo el Molde de secciones…', proyeccion: 'Abriendo Proyección Lógica…', admin: 'Abriendo el Panel de Admin…', panel: 'Entrando al Panel de Cerámica y Frague…', calidad: 'Entrando a Calidad…', preentrega: 'Entrando a Revisión Pre-Entrega…', avance: 'Abriendo el dashboard…', oficina: 'Entrando a Oficina Técnica…', obra: 'Entrando al Administrador de obra…', terreno: 'Entrando a Jefe de Terreno…', bodega: 'Entrando a Bodega…'};
+
+--- admin.html ---
+let tTimer = 0;

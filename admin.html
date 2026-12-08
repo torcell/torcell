@@ -374,7 +374,8 @@ const seccionPropia = u => PROPIA_SECC[u.cargo] || (u.base && u.base[0]) || '';
 const SECC_INV = SECC.filter(x => x[0] !== 'admin');
 const ERR = {nombre_repetido:'Ya existe una persona con ese nombre.',nombre_invalido:'El nombre debe tener al menos 2 letras.',fecha_invalida:'Elige una fecha futura.',datos_invalidos:'Datos no válidos. Recarga la lista.',rol_invalido:'Cargo no válido.',sin_sesion:'Tu sesión venció. Vuelve a entrar desde el menú.',pin_incorrecto:'Ese no es tu PIN.',muchos_intentos:'Demasiados intentos. Espera 10 minutos.',ya_existe:'Ya hay un trabajador con ese nombre en el panel.',ya_restaurado:'Ese ya fue restaurado.'};
 const fmt = ms => new Date(ms).toLocaleDateString('es-CL',{day:'2-digit',month:'2-digit',year:'numeric'});
-let tTimer = 0;
+// ===== @@fecha-local: día en hora de Chile (no UTC: después de las 21:00 el día UTC ya es el siguiente) =====
+const diaLocalAdm = ts => { const d = new Date(ts); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 function toast(t, err){ avisoLateral(t, err ? 'error' : 'exito'); }
 
 /* ---------- acceso a datos: real (Apps Script) o demo ---------- */
@@ -571,7 +572,7 @@ function vistaUsuarios(){
       ex.innerHTML = '<div class="fila-f"><span>¿Generar un PIN nuevo para <b>' + esc(u.nombre) + '</b>? El anterior deja de servir.</span><button class="btn primary" id="pG" type="button">Sí, generar</button></div>';
       $('pG').addEventListener('click', async () => { const j = await accion('adminPinNuevo', base); if(j) mostrarPin(u.nombre, j.pin, vistaUsuarios); });
     } else if(a === 'blq'){
-      const man = new Date(Date.now() + 86400000).toISOString().substring(0, 10);
+      const man = diaLocalAdm(Date.now() + 86400000);   // @@fecha-local
       ex.innerHTML = '<div class="fila-f"><select id="bT"><option value="t">Temporal, hasta la fecha</option><option value="p">Permanente (hasta que yo lo saque)</option></select><input type="date" id="bF" value="' + man + '" min="' + man + '" style="flex:0 0 auto;"><input id="bM" placeholder="Motivo (opcional)" maxlength="120"><button class="btn bad" id="bG" type="button">Bloquear</button></div>';
       $('bT').addEventListener('change', () => { $('bF').style.display = $('bT').value === 't' ? '' : 'none'; });
       $('bG').addEventListener('click', async () => {
@@ -685,7 +686,7 @@ function prepararHorarioCard(){
     if(a === 'quitar'){ const j = await accion('adminHorarioQuitar', base); if(!j) return; u.horario = null; toast('Permiso quitado.'); vistaSeguridad(); return; }
     if(!ex.hidden){ ex.hidden = true; return; }
     ex.hidden = false;
-    const man = new Date().toISOString().substring(0, 10);
+    const man = diaLocalAdm(Date.now());   // @@fecha-local
     ex.innerHTML = '<div class="fila-f"><select id="hzT"><option value="f">Por fecha (desde/hasta)</option><option value="p">Permanente (hasta que yo lo quite)</option></select><input type="date" id="hzD" value="' + man + '" min="' + man + '" style="flex:0 0 auto;"><input type="date" id="hzH" value="' + man + '" min="' + man + '" style="flex:0 0 auto;"><button class="btn primary" id="hzG" type="button">Dar permiso</button></div>';
     const act = () => { const p = $('hzT').value === 'p'; $('hzD').style.display = p ? 'none' : ''; $('hzH').style.display = p ? 'none' : ''; };
     $('hzT').addEventListener('change', act); act();

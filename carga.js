@@ -48,7 +48,6 @@ function irMenuCarga(b){ if(b.classList.contains('btn-marcado')) return; b.class
 if(document.getElementById('cargaGlobal') && document.getElementById('cgV3') && document.getElementById('cgTit')){
 (function(){
   var el = document.getElementById('cargaGlobal'), v = document.getElementById('cgV3'), rell = document.getElementById('cgRell'), est = document.getElementById('cgEst'), tit = document.getElementById('cgTit'), msgEl = document.getElementById('cgMsg');
-  var textoBase = tit.textContent;
   var plantilla = el.outerHTML.replace('cg3 cgquieta', 'cg3 cgabre');   // copia para la salida
   // ===== viene del menú: la carga ya está abierta ahí, así que acá sigue de largo sin abrirse otra vez =====
   var entrando = false;

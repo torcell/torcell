@@ -527,9 +527,7 @@ const GOOGLE_CLIENT_ID = ''; // @@google-login: vacío = sin botón de Google
 const DEFAULT_DB_URL = 'https://script.google.com/macros/s/AKfycbyYlsRuk-ptv1FPIQFy4bMoffTfoa39ujpH6CF9isJAdh_Y6zfwfBNyJmTMxcmcJ1LX/exec';
 const PAGINAS = {molde: 'molde.html', proyeccion: 'proyeccion_logica.html', panel: 'panel.html', calidad: 'calidad.html', preentrega: 'revision_pre_entrega.html', avance: 'avance_obra.html', oficina: 'oficina_tecnica.html', obra: 'administrador_obra.html', terreno: 'jefe_terreno.html', bodega: 'bodega.html', admin: 'admin.html'};
 const SECC_BASE = {1: ['molde', 'panel', 'calidad', 'preentrega', 'avance', 'terreno', 'oficina', 'obra', 'bodega', 'admin'], 2: ['panel'], 3: ['panel'], 4: ['terreno', 'calidad', 'avance'], 5: ['calidad'], 6: ['oficina', 'avance'], 7: ['bodega'], 8: ['obra']};
-const DESTINOS = SECC_BASE;
 const NOM_SECC = {molde: 'Molde de secciones', proyeccion: 'Proyección Lógica', admin: 'Panel de Admin', panel: 'Panel de Cerámica y Frague', calidad: 'Control de calidad', preentrega: 'Revisión Pre-Entrega', avance: 'Dashboard de avance', terreno: 'Jefe de Terreno', oficina: 'Oficina Técnica', obra: 'Administrador de obra', bodega: 'Bodega'};
-const TXT_DEST = {molde: 'Abriendo el Molde de secciones…', proyeccion: 'Abriendo Proyección Lógica…', admin: 'Abriendo el Panel de Admin…', panel: 'Entrando al Panel de Cerámica y Frague…', calidad: 'Entrando a Calidad…', preentrega: 'Entrando a Revisión Pre-Entrega…', avance: 'Abriendo el dashboard…', oficina: 'Entrando a Oficina Técnica…', obra: 'Entrando al Administrador de obra…', terreno: 'Entrando a Jefe de Terreno…', bodega: 'Entrando a Bodega…'};
 const CARGOS_CALIDAD = {1: 'Admin', 4: 'Jefe de Terreno', 5: 'Calidad'};
 const CLAVES_OT = ['oficinaToken', 'oficinaNombre', 'terrenoToken', 'terrenoNombre', 'bodegaToken', 'bodegaNombre', 'preentregaToken', 'preentregaNombre'];
 // molde y proyección: los ve cualquiera que haya iniciado sesión (el molde después se reinicia)

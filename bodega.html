@@ -715,7 +715,6 @@ const fecha = ts => new Date(ts).toLocaleString('es-CL', {day:'2-digit', month:'
 const fechaC = ts => new Date(ts).toLocaleDateString('es-CL', {day:'2-digit', month:'2-digit', year:'2-digit'});
 const limpio = (s, max) => String(s || '').replace(/[<>`|\u0000-\u001f]/g, '').trim().slice(0, max || 80);
 const nuevoNonce = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ('n' + Date.now() + '-' + Math.random().toString(36).slice(2, 10));
-let toastT = 0;
 function aviso(t){ avisoLateral(t); }
 function plural(env, n){ if(n === 1) return env; if(/ón$/.test(env)) return env.slice(0, -2) + 'ones'; return env + (/[lrnzd]$/.test(env) ? 'es' : 's'); }
 const envTxt = (m, n) => fmt(n) + ' ' + plural(m.envase, n);

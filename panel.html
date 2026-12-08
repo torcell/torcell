@@ -2277,7 +2277,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.78.3';
+const APP_VERSION = '0.78.4';
 const BACKEND_REQUERIDO = 151;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -7465,7 +7465,7 @@ async function abrirAdministracion(){
           mostrarPin(u.nombre, demo ? String(100000 + Math.floor(Math.random() * 899999)) : j.pin);
         });
       } else if(a === 'blq'){
-        const man = new Date(Date.now() + 86400000).toISOString().substring(0, 10);
+        const man = diaLocalDe(Date.now() + 86400000);   // @@fecha-local
         td.innerHTML = '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;"><select id="admBT"><option value="t">Temporal, hasta la fecha</option><option value="p">Permanente (hasta que yo lo saque)</option></select><input type="date" id="admBF" value="' + man + '" min="' + man + '"><input id="admBM" placeholder="Motivo (opcional)" maxlength="120" style="flex:1;min-width:150px;"><button class="btn primary" type="button" id="admBG">Bloquear</button></div>';
         const sel = td.querySelector('#admBT'), fe = td.querySelector('#admBF');
         sel.addEventListener('change', () => { fe.style.display = sel.value === 't' ? '' : 'none'; });
@@ -9128,7 +9128,7 @@ function abrirConfigLiquidacion(){
   const liqPend = ALL_WORKERS.filter(w => !esPropio(w) && liqPagoEnCierre(w) && !liqPagadoEnCierre(w));
   const liqPag = ALL_WORKERS.filter(w => !esPropio(w) && liqPagadoEnCierre(w));
   sel.innerHTML = liqPend.map(w => `<option value="${esc(w)}">${esc(w)}</option>`).join('') + liqPag.map(w => `<option value="${esc(w)}" data-pag="1">${esc(w)}</option>`).join('');
-  const today = new Date().toISOString().slice(0,10);
+  const today = diaLocalDe(Date.now());   // @@fecha-local: en hora de Chile, no UTC (después de las 21:00 el día UTC ya es el siguiente)
   document.getElementById('liqFecha').value = today;
   document.getElementById('liqTipoPago').value = 'quincena';
   document.getElementById('liqAfpFields').style.display = 'none';
