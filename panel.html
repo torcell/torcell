@@ -1216,6 +1216,9 @@
     .modal .actions .btn{flex:1 1 auto;}
     .rate-row{flex-direction:column;align-items:stretch;gap:4px;}
     .rate-row input, .rate-row select{width:100% !important;min-width:0;}
+    .rate-row > [style*="width:220px"]{flex:0 0 auto;width:100% !important;}   /* @@datos-validados: en columna el 220px era alto, no ancho */
+    .rate-row .tel-par select{width:auto !important;flex:0 0 112px;}
+    .rate-row .tel-par input{width:auto !important;flex:1;}
 
     .price-line{display:flex;flex-direction:column;gap:1px;}
     .price-line .sep{display:none;}
@@ -2274,7 +2277,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.74.25';
+const APP_VERSION = '0.74.26';
 const BACKEND_REQUERIDO = 151;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -4354,17 +4357,41 @@ function renderWorkerDocsList(worker){
   });
 }
 
+// ===== @@datos-validados: RUT con dígito verificador, teléfono 4+4 con código, correo @gmail.com y nacionalidad de lista =====
+// los mismos filtros limpian lo que se escribe: sin < > " ' ` \ | ni caracteres de control (el servidor los vuelve a limpiar)
+const NACIONALIDADES = ['Chilena', 'Peruana', 'Haitiana', 'Argentina', 'Boliviana', 'Brasileña', 'Colombiana', 'Cubana', 'Dominicana', 'Ecuatoriana', 'Paraguaya', 'Uruguaya', 'Venezolana'];
+const COD_TEL = [['+56 9', 'Chile'], ['+51 9', 'Perú'], ['+509', 'Haití'], ['+591', 'Bolivia']];
+const limpiaTxt = (s, max) => String(s == null ? '' : s).replace(/[<>"'`\\|\u0000-\u001f]/g, '').replace(/\s+/g, ' ').slice(0, max);
+const rutLimpio = t => String(t || '').replace(/[^0-9kK]/g, '').toUpperCase();
+function dvRutPanel(n){ let s = 0, m = 2; for(let i = n.length - 1; i >= 0; i--){ s += Number(n[i]) * m; m = m === 7 ? 2 : m + 1; } const r = 11 - s % 11; return r === 11 ? '0' : r === 10 ? 'K' : String(r); }
+function rutValido(t){ const x = rutLimpio(t); return /^\d{7,8}[\dK]$/.test(x) && dvRutPanel(x.slice(0, -1)) === x.slice(-1); }
+function rutFormato(t){ const x = rutLimpio(t).slice(0, 9); return x.length < 2 ? x : x.slice(0, -1).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + '-' + x.slice(-1); }
+const telNum4y4 = t => { const d = String(t || '').replace(/\D/g, '').slice(0, 8); return d.length > 4 ? d.slice(0, 4) + ' ' + d.slice(4) : d; };
+function telPartir(v){
+  const d = String(v || '').replace(/\D/g, '');
+  const hit = COD_TEL.find(c => d.startsWith(c[0].replace(/\D/g, '')) && d.length >= c[0].replace(/\D/g, '').length + 8);
+  if(hit) return {cod: hit[0], num: telNum4y4(d.slice(hit[0].replace(/\D/g, '').length))};
+  if(d.length === 9 && d[0] === '9') return {cod: COD_TEL[0][0], num: telNum4y4(d.slice(1))};
+  return {cod: COD_TEL[0][0], num: telNum4y4(d.slice(-8))};
+}
+const correoValido = c => c.length <= 60 && /^[a-z0-9](?:[a-z0-9._+-]*[a-z0-9])?@gmail\.com$/i.test(c) && c.indexOf('..') < 0;
+const correoCompleto = c => { c = limpiaTxt(c, 60).replace(/\s/g, ''); return c && c.indexOf('@') < 0 ? c + '@gmail.com' : c; };
 function openWorkerDatosModal(worker){
   const ws = workerStatus[worker] || defaultWorkerEntry(worker);
-  const campo = (id, rotulo, val, tip) => `<div class="rate-row"><label>${rotulo}${tip ? ayudaTip(tip) : ''}</label><input type="text" id="${id}" style="width:220px;" value="${esc(val||'')}"></div>`;
+  const campo = (id, rotulo, val, tip, extra) => `<div class="rate-row"><label>${rotulo}${tip ? ayudaTip(tip) : ''}</label><input type="text" id="${id}" autocomplete="off" style="width:220px;" value="${esc(val||'')}" ${extra || ''}></div>`;
+  const nacActual = (NACIONALIDADES.find(n => n.toLowerCase() === String(ws.nacionalidad || '').trim().toLowerCase())) || limpiaTxt(ws.nacionalidad, 30).trim();
+  const nacOpc = NACIONALIDADES.concat(nacActual && NACIONALIDADES.indexOf(nacActual) < 0 ? [nacActual] : []);
+  const nacHtml = `<div class="rate-row"><label>Nacionalidad</label><select id="datosNacionalidad" style="width:220px;"><option value="">Elegir</option>${nacOpc.map(n => `<option value="${esc(n)}" ${n === nacActual ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>`;
+  const tel = telPartir(ws.telefono);
+  const telHtml = `<div class="rate-row"><label>Teléfono${ayudaTip('8 números: 4, espacio y 4. El código del país va aparte (por defecto Chile, +56 9).')}</label><div class="tel-par" style="width:220px;display:flex;gap:6px;"><select id="datosTelCod" style="flex:0 0 112px;min-width:0;">${COD_TEL.map(c => `<option value="${esc(c[0])}" ${c[0] === tel.cod ? 'selected' : ''}>${esc(c[0])} ${esc(c[1])}</option>`).join('')}</select><input type="text" id="datosTelNum" inputmode="numeric" autocomplete="off" maxlength="9" placeholder="1234 5678" value="${ws.telefono ? esc(tel.num) : ''}" style="flex:1;min-width:0;"></div></div>`;
   const bodyHtml = `
     <div class="ds-sec">Datos personales</div>
-    <div class="rate-row"><label>Nombre${ayudaTip(`El PIN de acceso de ${worker} se agrega directo en la pestaña "Usuarios" de la base de datos (PIN, Nombre = "${worker}" exacto, Rol = 3).`)}</label><input type="text" id="datosNombre" maxlength="60" style="width:220px;" value="${esc(worker)}"></div>
-    ${campo('datosRut', 'RUT', ws.rut)}
-    ${campo('datosNacionalidad', 'Nacionalidad', ws.nacionalidad)}
-    ${campo('datosDireccion', 'Dirección', ws.direccion)}
-    ${campo('datosTelefono', 'Teléfono', ws.telefono)}
-    ${campo('datosCorreo', 'Correo', ws.correo)}
+    <div class="rate-row"><label>Nombre${ayudaTip(`El PIN de acceso de ${worker} se agrega directo en la pestaña "Usuarios" de la base de datos (PIN, Nombre = "${worker}" exacto, Rol = 3).`)}</label><input type="text" id="datosNombre" maxlength="60" autocomplete="off" style="width:220px;" value="${esc(worker)}"></div>
+    ${campo('datosRut', 'RUT', ws.rut ? (rutValido(ws.rut) ? rutFormato(ws.rut) : ws.rut) : '', 'Con dígito verificador. Se escribe solo, ej: 12.345.678-5.', 'maxlength="12" inputmode="text" placeholder="12.345.678-5"')}
+    ${nacHtml}
+    ${campo('datosDireccion', 'Dirección', ws.direccion, '', 'maxlength="120"')}
+    ${telHtml}
+    ${campo('datosCorreo', 'Correo', ws.correo, 'Solo Gmail. Si escribes solo el nombre, se agrega @gmail.com.', 'maxlength="60" inputmode="email" placeholder="nombre@gmail.com"')}
 
     <div class="ds-sec">Contrato</div>
     ${controlesIngreso(ws, {bloqueado:true})}
@@ -4386,6 +4413,17 @@ function openWorkerDatosModal(worker){
     <input type="file" id="datosFileInput" accept="image/*,application/pdf" style="margin-top:6px;">
   `;
   openInputModal(`Datos de ${worker}`, bodyHtml, () => {
+    // ===== @@datos-validados: se revisa todo antes de guardar; si algo está mal, la ventana queda abierta y marca el campo =====
+    const falla = (id, txt) => { const el = document.getElementById(id); if(el) el.focus(); avisoToast(txt, 'error'); return 'mantener'; };
+    const nombreNuevo = limpiaTxt(document.getElementById('datosNombre').value, 60).trim();
+    if(nombreNuevo !== worker && (nombreNuevo.length < 3 || nombreNuevo.indexOf(' ') < 0)) return falla('datosNombre', 'Escribe nombre y apellido.');
+    if(/[&]/.test(nombreNuevo)) return falla('datosNombre', 'El nombre tiene caracteres no permitidos.');
+    const rutTxt = document.getElementById('datosRut').value.trim();
+    if(rutTxt && !rutValido(rutTxt)) return falla('datosRut', 'El RUT no es válido: revisa el número y el dígito verificador.');
+    const telNum = document.getElementById('datosTelNum').value.replace(/\D/g, '');
+    if(telNum && telNum.length !== 8) return falla('datosTelNum', 'El teléfono debe tener 8 números (4 y 4).');
+    const correoTxt = correoCompleto(document.getElementById('datosCorreo').value);
+    if(correoTxt && !correoValido(correoTxt)) return falla('datosCorreo', 'El correo debe ser Gmail: nombre@gmail.com.');
     workerStatus[worker] = workerStatus[worker] || defaultWorkerEntry(worker);
     workerStatus[worker].afp = document.getElementById('datosAfp').value;
     const dI = leerIngreso(ws);
@@ -4393,18 +4431,27 @@ function openWorkerDatosModal(worker){
     workerStatus[worker].inicio = dI.inicio;
     workerStatus[worker].fin = dI.fin;
     workerStatus[worker].ingreso = dI.ingreso;
-    workerStatus[worker].rut = document.getElementById('datosRut').value.trim();
-    workerStatus[worker].telefono = document.getElementById('datosTelefono').value.trim();
-    workerStatus[worker].correo = document.getElementById('datosCorreo').value.trim();
-    workerStatus[worker].nacionalidad = document.getElementById('datosNacionalidad').value.trim();
-    workerStatus[worker].direccion = document.getElementById('datosDireccion').value.trim();
+    workerStatus[worker].rut = rutTxt ? rutFormato(rutTxt) : '';
+    workerStatus[worker].telefono = telNum ? document.getElementById('datosTelCod').value + ' ' + telNum4y4(telNum) : '';
+    workerStatus[worker].correo = correoTxt.toLowerCase();
+    workerStatus[worker].nacionalidad = limpiaTxt(document.getElementById('datosNacionalidad').value, 30).trim();
+    workerStatus[worker].direccion = limpiaTxt(document.getElementById('datosDireccion').value, 120).trim();
     workerStatus[worker].vePrecioReal = document.getElementById('datosVePrecioReal').checked;
     const tarifaVal = numDinero(document.getElementById('datosTarifaPropia').value);
     workerStatus[worker].tarifaPropia = isNaN(tarifaVal) ? null : tarifaVal;
     markSettingsDirty();
     scheduleSave();
-    renombrarTrabajador(worker, document.getElementById('datosNombre').value);
+    renombrarTrabajador(worker, nombreNuevo);
   });
+  // ===== @@datos-validados: al escribir se limpia y se da formato =====
+  const porId = id => document.getElementById(id);
+  const alEscribir = (id, fn) => porId(id).addEventListener('input', () => { const v = fn(porId(id).value); if(v !== porId(id).value) porId(id).value = v; });
+  alEscribir('datosNombre', v => limpiaTxt(v, 60).replace(/&/g, ''));
+  alEscribir('datosDireccion', v => limpiaTxt(v, 120));
+  alEscribir('datosRut', v => rutFormato(v));
+  alEscribir('datosTelNum', v => telNum4y4(v));
+  alEscribir('datosCorreo', v => limpiaTxt(v, 60).replace(/\s/g, ''));
+  porId('datosCorreo').addEventListener('blur', () => { porId('datosCorreo').value = correoCompleto(porId('datosCorreo').value); });
   renderWorkerDocsList(worker);
   actualizarDiasTrabajadosModal(worker);
   document.getElementById('datosFileInput').addEventListener('change', async (e) => {
@@ -4474,7 +4521,8 @@ function controlesIngreso(ws, opts){
 }
 function ultimoDiaHtml(w){
   const u = ULT_DIA_TRAB[w];
-  return `<div class="rate-row"><label>Último día trabajado${ayudaTip('Lo entrega la asistencia, no se escribe a mano.')}</label><span style="width:220px;display:inline-block;font-weight:600;">${u ? fechaDMY(u) : 'Sin asistencia registrada'}</span></div>`;
+  // @@ultimo-dia-resumen: si aún no llegó el dato de la asistencia, dice "Cargando…" y se completa al abrir la ventana (actualizarDiasTrabajadosModal)
+  return `<div class="rate-row"><label>Último día trabajado${ayudaTip('Lo entrega la asistencia, no se escribe a mano.')}</label><span id="datosUltimoDia" style="width:220px;display:inline-block;font-weight:600;">${u ? fechaDMY(u) : (w && DB_URL ? 'Cargando…' : 'Sin asistencia registrada')}</span></div>`;
 }
 // @@dias-trabajados: "días trabajados en total" y "del último mes", al lado de "Último día trabajado"
 // @@sabado-dato-suelto: el domingo no cuenta en nada; el sábado se muestra aparte como dato suelto, no se suma al total/mes
@@ -4492,6 +4540,9 @@ function actualizarDiasTrabajadosModal(worker){
     const elSabTot = document.getElementById('datosDiasSabTotal'), elSabMes = document.getElementById('datosDiasSabMes');
     if(!elTot || !elMes || !elSabTot || !elSabMes) return; // la ventana ya se cerró
     const r = res[worker];
+    const elUlt = document.getElementById('datosUltimoDia');
+    if(r && r.ultimo) ULT_DIA_TRAB[worker] = r.ultimo;
+    if(elUlt) elUlt.textContent = ULT_DIA_TRAB[worker] ? fechaDMY(ULT_DIA_TRAB[worker]) : 'Sin asistencia registrada';
     const sinDatos = !DB_URL ? 'Sin datos (modo prueba)' : diasTxt(0);
     elTot.textContent = r ? diasTxt(r.total) : sinDatos;
     elMes.textContent = r ? diasTxt(r.mes) : sinDatos;
@@ -8181,14 +8232,14 @@ document.getElementById('diagnosticoBtn').addEventListener('click', () => {
   const tarifaCero = activeWorkers().filter(w => {
     return !esPropio(w) && ALL_CELLS.some(c => getState(c.id).trabajador === w && getState(c.id).m2 && rate1For(c.categoria, w) === 0);
   });
-  if(tarifaCero.length) avisos.push({tipo:'alerta', texto: `${tarifaCero.length} trabajador(es) con partidas asignadas pero la tarifa calcula en $0: ${tarifaCero.join(', ')}. Revisa "Precios y metrajes" o su tarifa propia en "Datos".`});
+  if(tarifaCero.length) avisos.push({tipo:'alerta', texto: `${tarifaCero.length} trabajador(es) con partidas asignadas pero la tarifa calcula en $0: ${tarifaCero.map(esc).join(', ')}. Revisa "Precios y metrajes" o su tarifa propia en "Datos".`});
 
   if(cierreQuincena && cierreQuincena > Date.now() + 86400000){
     avisos.push({tipo:'alerta', texto: `El cierre de quincena/mes está puesto para ${new Date(cierreQuincena).toLocaleString('es-CL')}, más de un día en el futuro. Si fue sin querer, puede estar dejando afuera partidas que sí deberían liquidarse ahora.`});
   }
 
   const sinAfp = activeWorkers().filter(w => !esPropio(w) && !(workerStatus[w] && workerStatus[w].afp));
-  if(sinAfp.length) avisos.push({tipo:'info', texto: `${sinAfp.length} trabajador(es) activo(s) sin AFP registrada: ${sinAfp.join(', ')}. Para ellos, la liquidación de fin de mes solo puede usar el monto fijo por día.`});
+  if(sinAfp.length) avisos.push({tipo:'info', texto: `${sinAfp.length} trabajador(es) activo(s) sin AFP registrada: ${sinAfp.map(esc).join(', ')}. Para ellos, la liquidación de fin de mes solo puede usar el monto fijo por día.`});
 
   const retenidasViejas = ALL_CELLS.filter(c => {
     const st = getState(c.id);
@@ -9317,7 +9368,7 @@ function liqRebuildDoc(){
     : '';
   const detailRowsHtml = (withRetainCol, span) => liqExtraDetails.map(d => {
     const signo = d.tipo === 'suma' ? '+' : '-';
-    return `<tr class="liq-afp${d.tipo === 'suma' ? ' liq-suma' : ''}"><td colspan="${span}">${d.desc}</td><td class="num">${signo} ${moneyReal(d.monto)}</td>${padCell(withRetainCol)}</tr>`;
+    return `<tr class="liq-afp${d.tipo === 'suma' ? ' liq-suma' : ''}"><td colspan="${span}">${esc(d.desc)}</td><td class="num">${signo} ${moneyReal(d.monto)}</td>${padCell(withRetainCol)}</tr>`;
   }).join('');
 
   function totalRowsHtml(withRetainCol, span){
@@ -9350,7 +9401,7 @@ function liqRebuildDoc(){
     <div style="margin-top:10px;">
       ${liqExtraDetails.map((d,i) => `
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;padding:4px 0;border-bottom:1px solid var(--border);">
-          <span>${d.desc} <b style="color:${d.tipo==='suma'?'var(--entregado)':'#c0546f'};">${d.tipo==='suma'?'+':'-'} ${moneyReal(d.monto)}</b> <small style="color:var(--sub);">(${d.destino==='retencion'?'a lo retenido':'al pago'})</small></span>
+          <span>${esc(d.desc)} <b style="color:${d.tipo==='suma'?'var(--entregado)':'#c0546f'};">${d.tipo==='suma'?'+':'-'} ${moneyReal(d.monto)}</b> <small style="color:var(--sub);">(${d.destino==='retencion'?'a lo retenido':'al pago'})</small></span>
           <button class="btn small" data-remove-detail="${i}">Quitar</button>
         </div>`).join('')}
       <button class="btn small" id="liqAddDetailBtn" style="margin-top:8px;">+ Agregar detalle</button>
@@ -9369,7 +9420,7 @@ function liqRebuildDoc(){
       </div>` : '';
   const metaHtml = `
       <div class="liq-meta">
-        <div>Trabajador: <b>${m.worker}</b></div>
+        <div>Trabajador: <b>${esc(m.worker)}</b></div>
         <div>Fecha de pago: <b>${m.fechaFmt}</b></div>
         <div>Tipo de pago: <b>${m.tipoPagoLabel}</b></div>
         ${liqConAfp(m.tipoPago) ? `<div>Días trabajados: <b>${m.dias}</b></div>` : ''}
@@ -9413,7 +9464,7 @@ function liqRebuildDoc(){
       <div class="liq-print-date">Fecha: ${fechaEmision}</div>
       <h2>Liquidación de pago — Obra Bellavista, La Florida</h2>
       <div class="liq-meta">
-        <div>Trabajador: <b>${m.worker}</b></div>
+        <div>Trabajador: <b>${esc(m.worker)}</b></div>
         <div>Fecha de pago: <b>${m.fechaFmt}</b></div>
         <div>Tipo de pago: <b>${m.tipoPagoLabel}</b></div>
         ${liqConAfp(m.tipoPago) ? `<div>Días trabajados: <b>${m.dias}</b></div>` : ''}
@@ -9648,7 +9699,7 @@ document.getElementById('lhLista').addEventListener('click', (e) => {
 function detallesHtml(dets){
   return (dets || []).map(d => {
     const resta = d.tipo === 'resta';
-    return `<div class="liq-det ${resta ? 'resta' : 'suma'}">${resta ? '-' : '+'} ${money(d.monto)} ${resta ? 'Descuento' : 'Adicional'} (${d.desc})</div>`;
+    return `<div class="liq-det ${resta ? 'resta' : 'suma'}">${resta ? '-' : '+'} ${money(d.monto)} ${resta ? 'Descuento' : 'Adicional'} (${esc(d.desc)})</div>`;
   }).join('');
 }
 
