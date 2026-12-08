@@ -2277,7 +2277,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.77.0';
+const APP_VERSION = '0.77.1';
 const BACKEND_REQUERIDO = 151;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -9923,11 +9923,11 @@ function proyCalcular(extraM2){
     const rSab = PROY_EST.sab ? (escala ? mpjProm * pProm * PROY_EST.sn * 0.5 * (ritmo > 0 ? r / ritmo : 1) : r * PROY_EST.sn * 0.5 / (nHoy || 1)) : 0;   // sábado = medio día por ceramista
     const serie = [{d: hoy, y: hecho}];
     let d = hoy, k = 0, y = hecho; while(y < total - 1e-9 && serie.length < 900){ d = proySuma(d, 1); const w = proyFecha(d).getUTCDay(); const sab = w === 6 && rSab > 0 && PROY_FERIADOS.indexOf(d) < 0; if(!proyHabil(d) && !sab) continue; if(!sab) k++; y = Math.min(total, y + (sab ? rSab : r)); serie.push({d, y}); }
-    return {fecha: d, dias: k, r, serie};
+    return {fecha: d, dias: k, r, serie: [{d: hoy, y: hecho}, {d, y: Math.min(total, y)}]};   // @@proy-recta: la proyección va en línea recta de hoy a la fecha de término
   };
   // línea real: acumulado por día; parte de lo terminado antes de que se guardaran fechas
   const base = hecho - fechadoTodo, real = [];
-  if(primero){ let acum = base; real.push({d: proySuma(primero, -1), y: base}); for(let d = primero; d <= hoy; d = proySuma(d, 1)){ acum += dia[d] || 0; if(proyHabil(d) || dia[d]) real.push({d, y: acum}); } }
+  if(primero){ let acum = base; real.push({d: proySuma(primero, -1), y: base}); for(let d = primero; d <= hoy; d = proySuma(d, 1)){ acum += dia[d] || 0; if(proyHabil(d) || dia[d]) real.push({d, y: acum}); } if(real[real.length - 1].d < hoy) real.push({d: hoy, y: acum}); }
   return {hoy, total, hecho, falta, sinM2, primero, ritmo, rs, semanas, real, base, ceramistas: nHoy, escala, trabs, mpjProm, pProm, mSin, esc: {opt: fin(opt), prob: fin(prob), pes: fin(pes)}};
 }
 const fm1 = n => (Math.round(n * 10) / 10).toLocaleString('es-CL');
@@ -9986,7 +9986,7 @@ function proyEnlazar(raiz){
   const svg = raiz.querySelector('#proySvg'), lect = raiz.querySelector('#proyLect'), cl = raiz.querySelector('#proyCl'), Q = window.__proy;
   if(!svg || !Q) return;
   const caja = svg.parentElement; if(caja) caja.scrollLeft = caja.scrollWidth;   // en celular se ve primero la parte nueva: hoy y la proyección
-  const fm = n => (Math.round(n) ).toLocaleString('es-CL'), valor = (serie, d) => { let y = null; for(const q of serie){ if(q.d <= d) y = q.y; else break; } return y; };
+  const fm = n => (Math.round(n) ).toLocaleString('es-CL'), valor = (serie, d) => { let y = null, a = null; for(const q of serie){ if(q.d <= d){ y = q.y; a = q; } else { if(a && q.d > a.d){ const t = (proyFecha(d) - proyFecha(a.d)) / (proyFecha(q.d) - proyFecha(a.d)); y = a.y + (q.y - a.y) * t; } break; } } return y; };
   svg.addEventListener('pointermove', e => {
     const r = svg.getBoundingClientRect(), vx = (e.clientX - r.left) / r.width * Q.W;
     let k = Math.round((vx - Q.L) / (Q.W - Q.L - Q.R) * Q.dias); k = Math.max(0, Math.min(Q.dias, k));
