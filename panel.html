@@ -2287,7 +2287,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.79.1';
+const APP_VERSION = '0.79.2';
 const BACKEND_REQUERIDO = 151;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -7753,12 +7753,11 @@ async function abrirAsistencia(){
             const x = est(f, n), fer = esFeriado(f), fut = f > hoy || fer || !vigente(n, f), blq = !fut && f !== hoy && !otrosDias;
             return '<td><button type="button" class="as-c ' + (x.e ? 'on-' + eVis(f, x.e) : '') + (fer ? ' fer' : (fut ? ' fut' : '')) + (blq ? ' blq' : '') + '" data-f="' + f + '" data-i="' + i + '"' + (fut || blq ? ' disabled' : '') + ' aria-label="' + esc(n) + ' ' + f + '">' + ico(eVis(f, x.e)) + '</button></td>';
           }).join('') + '</tr>').join('')
-        + '</tbody><tfoot><tr><th>Presentes</th>' + dias.map(f => '<td data-cp="' + f + '"></td>').join('') + '</tr>' + (AS_RETIRADO ? '<tr><th>Medio día</th>' + dias.map(f => '<td data-cs="' + f + '"></td>').join('') + '</tr>' : '') + '</tfoot></table>'
+        + '</tbody><tfoot><tr><th>Presentes</th>' + dias.map(f => '<td data-cp="' + f + '"></td>').join('') + '</tr>' + (AS_RETIRADO ? '<tr><th>Medio día</th>' + dias.map(f => '<td data-cs="' + f + '"></td>').join('') + '</tr>' : '') + '</tfoot></table>' + cuentaOficios(filas)   // @@asistencia-cuenta: justo debajo de los rectángulos
         + (atras ? '<label class="as-hab"><input type="checkbox" id="asHab"' + (otrosDias ? ' checked' : '') + '>Habilitar marcar otros días</label>' : '')
         + '<div class="as-ley"><span><i class="sw p"><i class="ic ic-ok"></i></i>Presente</span>' + (AS_RETIRADO ? '<span><i class="sw s"><i class="ic ic-prohibido"></i></i>Medio día</span>' : '') + '</div>'
         + '<p class="as-nota">Solo se marca el día de hoy; para marcar otros días activa el check. Toca una casilla para cambiar: vacío → Presente → vacío. Toca el número del día para ver ese día (motivo y hora de salida). Sábado (hasta la 1): un solo toque, Presente medio día. Feriados: no se marca. En la mañana, quien no tenga marca el día anterior queda en falta.</p>';
     }
-    if(filas.length) h += cuentaOficios(filas);   // abajo a la derecha de la asistencia
     h += pieHtml(false);
     cuerpo.innerHTML = h;
     engancharTabs(); engancharPie(); actCarga();
