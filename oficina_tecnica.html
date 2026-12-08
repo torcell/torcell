@@ -11,7 +11,7 @@
 <script>(function(){try{var t=sessionStorage.getItem('hubSesion')||localStorage.getItem('hubSesion');var h=t?JSON.parse(t):null;if(h&&h.secciones&&h.secciones.indexOf('oficina')===-1){try{sessionStorage.setItem('progresoObraAvisoGate','No tienes acceso a esa sección. Elige una de las disponibles.');}catch(e){}window.__gateErr={d:'index.html?menu=1',t:'permiso'};}}catch(e){}})();</script>
 <title>Oficina Técnica · Obra Bellavista</title>
 <link rel="stylesheet" href="carga.css?v=8">
-<link rel="stylesheet" href="capsulas.css?v=3"><link rel="stylesheet" href="tag-nuevo.css?v=1"><!-- @@tag-nuevo-grafico --><!-- @@molde-capsulas -->
+<link rel="stylesheet" href="capsulas.css?v=3"><link rel="stylesheet" href="tag-nuevo.css?v=2"><script src="tags.js?v=1" defer></script><!-- @@tag-nuevo-grafico --><!-- @@molde-capsulas -->
 <script id="temasComun">(function(){var K='obraTemaComun',L=[["claro", "Claro"], ["oscuro", "Oscuro"], ["obra", "Obra"], ["pareja", "Cuadrícula Pareja"], ["pareja-dia", "Cuadrícula Pareja Día"], ["verde-azul", "Verde azulado"]],D='oscuro';
 function ok(v){for(var i=0;i<L.length;i++)if(L[i][0]===v)return true;return false;}
 function pon(t){/*@@fondo-pareja-temporal*/var m=t==='pareja'?['obra','pareja']:t==='pareja-dia'?['claro','pareja-dia']:[t,''];document.documentElement.setAttribute('data-tema',m[0]);if(m[1])document.documentElement.setAttribute('data-fondo',m[1]);else document.documentElement.removeAttribute('data-fondo');}

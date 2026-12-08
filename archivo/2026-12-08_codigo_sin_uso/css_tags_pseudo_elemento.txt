@@ -1,0 +1,4 @@
+  td.dpto-col.mat-pend::before{content:attr(data-matn);position:absolute;top:5px;left:50%;margin-left:-9px;width:18px;height:18px;border-radius:50%;background:var(--rojo-tag);color:#fff;font-size:12px;font-weight:800;line-height:18px;text-align:center;}
+  td.dpto-col.mat-prep::before{content:attr(data-matn);position:absolute;top:5px;left:50%;margin-left:-9px;width:18px;height:18px;border-radius:50%;background:#f2b600;color:#3a2a00;font-size:12px;font-weight:800;line-height:18px;text-align:center;}
+  .mat-tabla tr.mat-prep td.mat-nombre::before{content:'!';display:inline-block;width:16px;height:16px;margin-right:6px;border-radius:50%;background:#f2b600;color:#3a2a00;font-size:11px;line-height:16px;text-align:center;}
+  .mat-tabla tr.mat-pend td.mat-nombre::before{content:'!';display:inline-block;width:16px;height:16px;margin-right:6px;border-radius:50%;background:var(--rojo-tag);color:#fff;font-size:11px;line-height:16px;text-align:center;}

@@ -10,3 +10,16 @@
 .tnuevo.parpadeo{animation:tagParpadeo 1.6s ease-in-out infinite;}
 @keyframes tagParpadeo{0%,100%{opacity:1;}50%{opacity:.35;}}
 @media (prefers-reduced-motion:reduce){.tnuevo.parpadeo{animation:none;}}
+
+/* ===== @@tag-imagen: el texto de los tags (tags.js) se dibuja como imagen; centrado por la altura de las letras, color = color del tag ===== */
+.ti{position:relative;display:inline-flex;align-items:center;justify-content:center;max-width:100%;column-gap:var(--ti-sp,.24em);row-gap:.3em;vertical-align:middle;line-height:0;}
+.ti-w{display:block;flex:none;overflow:visible;fill:currentColor;}
+.ti-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;}
+.ti-on{--cap-at:0px !important;--cap-ab:0px !important;--cap-ls:0px !important;text-indent:0 !important;}
+@media (max-width:480px){.tab-tag-izq .ti{flex-wrap:wrap;}}
+/* ===== @@tag-numero: tag de número como imagen. <span class="tnum t-rojo">18</span> (tamaño con --tag-h, colores con t-... o --tag-bg y --tag-fg, efectos neon y parpadeo) ===== */
+.tnum{--tag-bg:#2f6f8f;--tag-fg:#fff;--tag-h:18px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:var(--tag-h);min-width:var(--tag-h);padding:0 calc(var(--tag-h) * .32);border-radius:999px;background:var(--tag-bg);color:var(--tag-fg);font-family:'InterCap','Segoe UI',system-ui,sans-serif;font-weight:700;font-size:calc(var(--tag-h) * .6);line-height:1;white-space:nowrap;vertical-align:middle;}
+.tnum.t-azul{--tag-bg:#2f6f8f;} .tnum.t-verde{--tag-bg:#2f9e6b;} .tnum.t-rojo{--tag-bg:#b3362f;} .tnum.t-naranja{--tag-bg:#e0702b;} .tnum.t-morado{--tag-bg:#7a3fa0;} .tnum.t-dorado{--tag-bg:#d9a21a;--tag-fg:#1a1a1a;} .tnum.t-gris{--tag-bg:#6b7280;} .tnum.t-negro{--tag-bg:#1f2428;} .tnum.t-celeste{--tag-bg:#35a7c9;--tag-fg:#10212a;}
+.tnum.neon{box-shadow:0 0 2px var(--tag-bg),0 0 7px var(--tag-bg);}
+.tnum.parpadeo{animation:tagParpadeo 1.6s ease-in-out infinite;}
+@media (prefers-reduced-motion:reduce){.tnum.parpadeo{animation:none;}}

@@ -181,10 +181,10 @@
   td.dpto-col{position:relative;}
   td.dpto-col[data-matkey]{cursor:pointer;}
   td.dpto-col.mat-pend{padding-top:28px;}
-  td.dpto-col.mat-pend::before{content:attr(data-matn);position:absolute;top:5px;left:50%;margin-left:-9px;width:18px;height:18px;border-radius:50%;background:var(--rojo-tag);color:#fff;font-size:12px;font-weight:800;line-height:18px;text-align:center;}
+  /* @@tag-imagen: el número de materiales pendientes y el signo ! ahora son tags de número reales (tags.js) */
+  td.dpto-col > .tnum.dm{position:absolute;top:5px;left:50%;transform:translateX(-50%);--tag-h:18px;}
+  .mat-tabla td.mat-nombre > .tnum.mn{--tag-h:16px;margin-right:6px;}
   td.dpto-col.mat-prep{padding-top:28px;}
-  td.dpto-col.mat-prep::before{content:attr(data-matn);position:absolute;top:5px;left:50%;margin-left:-9px;width:18px;height:18px;border-radius:50%;background:#f2b600;color:#3a2a00;font-size:12px;font-weight:800;line-height:18px;text-align:center;}
-  .mat-tabla tr.mat-prep td.mat-nombre::before{content:'!';display:inline-block;width:16px;height:16px;margin-right:6px;border-radius:50%;background:#f2b600;color:#3a2a00;font-size:11px;line-height:16px;text-align:center;}
   #cambiosOverlay .modal,#accesosOverlay .modal{max-width:620px;display:flex;flex-direction:column;max-height:90vh;}
   .cambios-barra{display:flex;gap:8px;align-items:center;margin:0 0 10px;flex-wrap:wrap;}
   .cambios-barra select{flex:1 1 220px;min-width:0;}
@@ -270,7 +270,6 @@
   .mat-tabla th{border-bottom-width:0;box-shadow:inset 0 -1px 0 var(--border);}
   .mat-tabla tr:has(>th)+tr>td{border-top-width:0;}
   .mat-tabla td.mat-nombre{text-align:left;font-weight:700;white-space:nowrap;}
-  .mat-tabla tr.mat-pend td.mat-nombre::before{content:'!';display:inline-block;width:16px;height:16px;margin-right:6px;border-radius:50%;background:var(--rojo-tag);color:#fff;font-size:11px;line-height:16px;text-align:center;}
   .mat-tabla tr.mat-resalta td{background:rgba(255,193,7,.22);}
   .mat-tabla .mat-m2{display:block;color:var(--sub);font-size:11px;}
   .mat-tabla .mat-falta{display:block;color:#c0546f;font-size:11px;}
@@ -975,7 +974,7 @@
     .dpto-inner .ns i{display:block;font-size:10px;font-weight:700;letter-spacing:.08em;opacity:.75;margin-bottom:4px;}
     .dpto-inner .ns i::before{content:"P";}
     .dpto-inner .ns i.az::before{content:none;}
-    td.dpto-col.mat-pend::before,td.dpto-col.mat-prep::before{display:none !important;}
+    td.dpto-col > .tnum.dm{display:none !important;}
     table.dept-table td.dpto-col.mat-pend,table.dept-table td.dpto-col.mat-prep{padding-top:4px !important;}
     table.dept-table td.dpto-col.mat-pend{background:#c0546f !important;color:#fff !important;}
     table.dept-table td.dpto-col.mat-prep{background:#f2b600 !important;color:#3a2a00 !important;}
@@ -1354,9 +1353,9 @@
   
   body.dz-D table.dept-table td.dpto-col.mat-pend,body.dz-D table.dept-table td.dpto-col.mat-prep{padding-top:8px;}
   @media (max-width:700px){body.dz-D table.dept-table td.dpto-col.mat-pend,body.dz-D table.dept-table td.dpto-col.mat-prep{padding-top:4px;}
-  body.dz-D td.dpto-col.mat-pend::before,body.dz-D td.dpto-col.mat-prep::before{top:0;left:0;--cap-h:12px;width:12px;font-size:9px;}}
+  body.dz-D td.dpto-col > .tnum.dm{top:0;left:0;transform:none;--tag-h:12px;}}
   
-  body.dz-D td.dpto-col.mat-pend::before,body.dz-D td.dpto-col.mat-prep::before{top:3px;left:3px;margin-left:0;--cap-h:15px;width:15px;font-size:10px;} /* @@insignia-redonda: el alto lo manda --cap-h del molde (antes height:15px con min-width:18px del molde = ovoide) */
+  body.dz-D td.dpto-col > .tnum.dm{top:3px;left:3px;transform:none;--tag-h:15px;}
   
   
   body.dz-D .cell-td.st-pendiente{background:color-mix(in srgb,var(--pendiente) 16%,var(--panel));box-shadow:none;}
@@ -1445,6 +1444,8 @@
 .as-ley i.sw{display:inline-flex;width:20px;height:20px;align-items:center;justify-content:center;color:#fff;margin-right:5px;vertical-align:middle;}
 .as-ley i.sw.p{background:var(--ok,#43a047);}.as-ley i.sw.s{background:var(--warn,#d99a00);}
 .as-nota{font-size:12px;color:var(--sub);margin:4px 0 0;}
+.as-cuenta{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:0 0 8px;font-size:12.5px;}   /* @@asistencia-cuenta */
+.as-cu{display:inline-flex;align-items:center;gap:6px;}
 /* @@asistencia-compacta: en PC las casillas son rectángulos bajos, no cuadrados grandes */
 .as-sem tbody tr:hover th.nom,.as-sem tbody tr:hover td{background-color:rgba(127,127,127,.07);}
 .as-sem th.fer,.as-sem thead th.fer small{color:var(--sub);opacity:.55;cursor:default;}
@@ -1605,10 +1606,8 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
   .counter-pill{--cap-h:32px;--cap-px:12px;}
   .toolbar .counter-pill{--cap-h:34px;}
   .dz-mat{--cap-h:18px;--cap-px:0px;}
-  td.dpto-col.mat-pend::before, td.dpto-col.mat-prep::before{--cap-h:18px;--cap-px:0px;width:18px;}
-  .mat-tabla tr.mat-prep td.mat-nombre::before, .mat-tabla tr.mat-pend td.mat-nombre::before{--cap-h:16px;--cap-px:0px;}
 </style>
-<link rel="stylesheet" href="capsulas.css?v=3"><link rel="stylesheet" href="tag-nuevo.css?v=1"><!-- @@tag-nuevo-grafico --><!-- @@molde-capsulas: va justo después de los estilos de la página, igual que antes en el mismo archivo -->
+<link rel="stylesheet" href="capsulas.css?v=3"><link rel="stylesheet" href="tag-nuevo.css?v=2"><script src="tags.js?v=1" defer></script><!-- @@tag-nuevo-grafico --><!-- @@molde-capsulas: va justo después de los estilos de la página, igual que antes en el mismo archivo -->
 <script>
 // ===== Avisos: al desaparecer uno, los de abajo suben con animación =====
 (() => {
@@ -2288,7 +2287,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.78.7';
+const APP_VERSION = '0.79.0';
 const BACKEND_REQUERIDO = 151;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -7621,6 +7620,16 @@ async function abrirAsistencia(){
   const MESES_ES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
   let mesY = Number(rdHoy().slice(0, 4)), mesM = Number(rdHoy().slice(5, 7));
   const dow = f => new Date(f + 'T00:00:00Z').getUTCDay();
+  const AS_RETIRADO = false;   // @@asistencia-sin-retirado: el botón "Retirado / medio día" queda escondido (el sábado hay un solo botón: Presente medio día)
+  const eVis = (f, e) => dow(f) === 6 && e ? 'P' : e;   // el sábado, presente y medio día se ven igual
+  const SAB_MEDIO = () => ({e: 'S', m: 'otro', d: 'sábado', s: 'medio dia'});
+  // @@asistencia-cuenta: cuántos ceramistas y cuántos fraguadores hay en la lista (tags de número con el color de su categoría)
+  const cuentaOficios = nombres => {
+    const esp = n => (workerStatus[n] || {}).especialidad;
+    const c = nombres.filter(n => esp(n) === 'ceramista').length, f = nombres.filter(n => esp(n) === 'fraguador').length;
+    const t = (v, col, txt) => '<span class="as-cu"><span class="tnum" style="--tag-bg:var(' + col + ')">' + v + '</span>' + txt + '</span>';
+    return '<div class="as-cuenta">' + t(c, '--cat-ceramica', c === 1 ? 'Ceramista' : 'Ceramistas') + t(f, '--cat-frague', f === 1 ? 'Fraguador' : 'Fraguadores') + '</div>';
+  };
   const sumar = (f, n) => rdSuma(f, n);
   const cerrar = () => { asUI = null; cerrarDin(ov); };
   let listaBase = [];
@@ -7735,6 +7744,7 @@ async function abrirAsistencia(){
     const est = (f, n) => (ASIST_CACHE[f] && ASIST_CACHE[f].estado[n]) || {e: ''};
     const ico = e => e === 'P' ? '<i class="ic ic-ok"></i>' : e === 'S' ? '<i class="ic ic-prohibido"></i>' : e === 'F' ? '<i class="ic ic-no"></i>' : '';
     let h = tabsAs() + '<div class="as-bar"><button class="btn" type="button" id="asAnt"' + (atras ? '' : ' disabled') + '>◀</button><span class="as-rango">' + fechaDMY(dias[0]) + ' al ' + fechaDMY(dias[5]) + '</span><button class="btn" type="button" id="asSig"' + (dias[5] >= hoy ? ' disabled' : '') + '>▶</button><button class="btn" type="button" id="asHoy">Esta semana</button></div><div class="as-carga" id="asCarga"><span class="cg"><i></i><span class="ct"></span></span></div>';
+    if(filas.length) h += cuentaOficios(filas);
     const hayReg = dias.some(f => ASIST_CACHE[f] && Object.keys(ASIST_CACHE[f].estado).some(n => ASIST_CACHE[f].estado[n] && ASIST_CACHE[f].estado[n].e));
     if(dias.filter(f => f <= hoy).every(f => ASIST_OK[f]) && !hayReg) h += '<div class="as-aviso as-sinreg">Sin registro de asistencia en esta semana</div>';
     if(!filas.length) h += '<div class="as-aviso">No hay trabajadores activos.</div>';
@@ -7742,19 +7752,19 @@ async function abrirAsistencia(){
       h += '<table class="as-sem"><colgroup><col>' + dias.map(() => '<col class="cd">').join('') + '</colgroup><thead><tr><th class="nom0"></th>' + dias.map(f => '<th data-f="' + f + '" class="' + (f === hoy ? 'hoy' : '') + (esFeriado(f) ? ' fer' : '') + '" title="' + (esFeriado(f) ? 'Feriado' : 'Ver el día') + '"><b>' + Number(f.slice(8)) + '</b><small>' + DC[dow(f)] + '</small></th>').join('') + '</tr></thead><tbody>'
         + filas.map((n, i) => '<tr><th class="nom">' + esc(nomVis(n)) + '</th>' + dias.map(f => {
             const x = est(f, n), fer = esFeriado(f), fut = f > hoy || fer || !vigente(n, f), blq = !fut && f !== hoy && !otrosDias;
-            return '<td><button type="button" class="as-c ' + (x.e ? 'on-' + x.e : '') + (fer ? ' fer' : (fut ? ' fut' : '')) + (blq ? ' blq' : '') + '" data-f="' + f + '" data-i="' + i + '"' + (fut || blq ? ' disabled' : '') + ' aria-label="' + esc(n) + ' ' + f + '">' + ico(x.e) + '</button></td>';
+            return '<td><button type="button" class="as-c ' + (x.e ? 'on-' + eVis(f, x.e) : '') + (fer ? ' fer' : (fut ? ' fut' : '')) + (blq ? ' blq' : '') + '" data-f="' + f + '" data-i="' + i + '"' + (fut || blq ? ' disabled' : '') + ' aria-label="' + esc(n) + ' ' + f + '">' + ico(eVis(f, x.e)) + '</button></td>';
           }).join('') + '</tr>').join('')
-        + '</tbody><tfoot><tr><th>Presentes</th>' + dias.map(f => '<td data-cp="' + f + '"></td>').join('') + '</tr><tr><th>Medio día</th>' + dias.map(f => '<td data-cs="' + f + '"></td>').join('') + '</tr></tfoot></table>'
+        + '</tbody><tfoot><tr><th>Presentes</th>' + dias.map(f => '<td data-cp="' + f + '"></td>').join('') + '</tr>' + (AS_RETIRADO ? '<tr><th>Medio día</th>' + dias.map(f => '<td data-cs="' + f + '"></td>').join('') + '</tr>' : '') + '</tfoot></table>'
         + (atras ? '<label class="as-hab"><input type="checkbox" id="asHab"' + (otrosDias ? ' checked' : '') + '>Habilitar marcar otros días</label>' : '')
-        + '<div class="as-ley"><span><i class="sw p"><i class="ic ic-ok"></i></i>Presente</span><span><i class="sw s"><i class="ic ic-prohibido"></i></i>Medio día</span></div>'
-        + '<p class="as-nota">Solo se marca el día de hoy; para marcar otros días activa el check. Toca una casilla para cambiar: vacío → Presente → Medio día → vacío. Toca el número del día para ver ese día (motivo y hora de salida). Sábado: marca solo a quienes fueron. Feriados: no se marca. A las 23:00, quien no tenga marca ese día queda en falta.</p>';
+        + '<div class="as-ley"><span><i class="sw p"><i class="ic ic-ok"></i></i>Presente</span>' + (AS_RETIRADO ? '<span><i class="sw s"><i class="ic ic-prohibido"></i></i>Medio día</span>' : '') + '</div>'
+        + '<p class="as-nota">Solo se marca el día de hoy; para marcar otros días activa el check. Toca una casilla para cambiar: vacío → Presente → vacío. Toca el número del día para ver ese día (motivo y hora de salida). Sábado (hasta la 1): un solo toque, Presente medio día. Feriados: no se marca. En la mañana, quien no tenga marca el día anterior queda en falta.</p>';
     }
     h += pieHtml(false);
     cuerpo.innerHTML = h;
     engancharTabs(); engancharPie(); actCarga();
     const cuentas = () => dias.forEach(f => {
       const c = ASIST_CACHE[f], l = c ? filas.filter(n => c.estado[n] && c.estado[n].e) : [];
-      const p = l.filter(n => c.estado[n].e === 'P').length, s = l.filter(n => c.estado[n].e === 'S').length;
+      const p = l.filter(n => c.estado[n].e === 'P' || (!AS_RETIRADO && c.estado[n].e === 'S')).length, s = l.filter(n => c.estado[n].e === 'S').length;
       const a = cuerpo.querySelector('[data-cp="' + f + '"]'), b = cuerpo.querySelector('[data-cs="' + f + '"]');
       const ver = c && f <= hoy && !esFeriado(f);
       if(a) a.textContent = ver ? p : ''; if(b) b.textContent = ver ? s : '';
@@ -7770,11 +7780,12 @@ async function abrirAsistencia(){
       const b = ev.target.closest('.as-c'); if(!b || b.disabled) return;
       const f = b.dataset.f, n = filas[Number(b.dataset.i)], c = ASIST_CACHE[f]; if(!c) return;
       const act = (c.estado[n] || {}).e || '';
-      const sig = act === 'P' ? 'S' : act === 'S' ? '' : 'P';
-      const x = sig === 'S' ? {e: 'S', m: 'sin cancha', s: 'medio dia'} : {e: sig, m: '', s: ''};
+      const sab = dow(f) === 6;   // sábado: un solo toque, Presente medio día
+      const sig = (act === 'P' || act === 'S') ? '' : (sab ? 'S' : 'P');   // una Falta (por ejemplo la automática) pasa a Presente
+      const x = sig === 'S' ? SAB_MEDIO() : {e: sig, m: '', s: ''};
       c.estado[n] = x;
-      (ASIST_BUF[f] = ASIST_BUF[f] || {})[n] = {trabajador: n, e: sig || 'N', m: x.m, s: x.s};
-      b.className = 'as-c ' + (sig ? 'on-' + sig : ''); b.innerHTML = ico(sig);
+      (ASIST_BUF[f] = ASIST_BUF[f] || {})[n] = {trabajador: n, e: sig || 'N', m: x.m, d: x.d || '', s: x.s};
+      b.className = 'as-c ' + (sig ? 'on-' + eVis(f, sig) : ''); b.innerHTML = ico(eVis(f, sig));
       avisarGuardado(); cuentas();
     };
   }
@@ -7831,19 +7842,20 @@ async function abrirAsistencia(){
     if(d === 0) h += '<div class="as-aviso">Los domingos no se registra asistencia.</div>';
     else if(fer) h += '<div class="as-aviso">Feriado: no se registra asistencia, el día no cuenta.</div>';
     else {
-      if(sab) h += '<div class="as-aviso">Sábado: marca solo a quienes fueron. Quien no se marca simplemente no fue (no cuenta como falta).</div>';
+      if(lista.length) h += cuentaOficios(lista);
+      if(sab) h += '<div class="as-aviso">Sábado (hasta la 1): marca solo a quienes fueron, con un solo botón: Presente medio día. Quien no se marca simplemente no fue (no cuenta como falta).</div>';
       if(ASIST_OK[fecha] && !Object.keys(estado).some(n => estado[n] && estado[n].e) && !asNBuf()) h += '<div class="as-aviso as-sinreg">Sin registro de asistencia</div>';
       h += lista.length ? lista.map((n, i) => {
         const x = estado[n] || {e: ''};
-        let f = '<div class="as-fila"><b>' + esc(n) + '</b><div class="as-seg" data-i="' + i + '"><button type="button" data-e="P" class="' + (x.e === 'P' ? 'on-P' : '') + '">Presente</button>' + (sab ? '' : '<button type="button" data-e="F" class="' + (x.e === 'F' ? 'on-F' : '') + '">Falta</button>') + '<button type="button" data-e="S" class="' + (x.e === 'S' ? 'on-S' : '') + '">Retirado / medio día</button></div>';
-        if(x.e === 'S'){
+        let f = '<div class="as-fila"><b>' + esc(n) + '</b><div class="as-seg" data-i="' + i + '">' + (sab ? '<button type="button" data-e="SAB" class="' + (x.e ? 'on-P' : '') + '">Presente medio día</button>' : '<button type="button" data-e="P" class="' + (x.e === 'P' ? 'on-P' : '') + '">Presente</button><button type="button" data-e="F" class="' + (x.e === 'F' ? 'on-F' : '') + '">Falta</button>' + (AS_RETIRADO ? '<button type="button" data-e="S" class="' + (x.e === 'S' ? 'on-S' : '') + '">Retirado / medio día</button>' : '')) + '</div>';
+        if(x.e === 'S' && !sab){
           const hora = /^\d\d:\d\d$/.test(x.s) ? x.s : '';
           f += '<div class="as-sub" data-i="' + i + '"><label>Motivo <select data-k="m">' + AS_MOTIVOS.map(o => '<option value="' + o[0] + '"' + (asMotBase(x.m || 'sin cancha') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label><label>Salida <select data-k="t"><option value="medio dia"' + (x.s !== 'hora' && !hora ? ' selected' : '') + '>Medio día</option><option value="hora"' + (hora || x.s === 'hora' ? ' selected' : '') + '>A una hora</option></select></label>' + ((hora || x.s === 'hora') ? '<label>Hora <input type="time" data-k="h" value="' + (hora || '15:00') + '"></label>' : '') + ((x.m === 'complicaciones' || x.m === 'otro') ? '<label class="as-det">¿Qué pasó? <input type="text" data-k="d" maxlength="120" autocomplete="off" placeholder="Escribe qué pasó" value="' + esc(x.d || '') + '"></label>' : '') + '</div>';
         }
         return f + '</div>';
       }).join('') : (ASIST_OK[fecha] ? '<div class="as-aviso">No hay trabajadores activos.</div>' : '');
     }
-    h += pieHtml(d !== 0 && !fer);
+    h += pieHtml(d !== 0 && !fer && !sab);
     cuerpo.innerHTML = h;
     engancharTabs(); actCarga();
     cuerpo.querySelector('#asAnt').onclick = () => ir(sumar(fecha, -1));
@@ -7855,7 +7867,8 @@ async function abrirAsistencia(){
     if(todos) todos.onclick = () => { lista.forEach(n => { if(!estado[n] || !estado[n].e){ estado[n] = {e: 'P', m: '', s: ''}; guardarFila(n); } }); pintar(); };
     cuerpo.querySelectorAll('.as-seg button').forEach(b => b.onclick = () => {
       const n = lista[Number(b.parentNode.dataset.i)], e = b.dataset.e;
-      if(estado[n] && estado[n].e === e) estado[n] = {e: '', m: '', s: ''};
+      if(e === 'SAB') estado[n] = (estado[n] && estado[n].e) ? {e: '', m: '', s: ''} : SAB_MEDIO();
+      else if(estado[n] && estado[n].e === e) estado[n] = {e: '', m: '', s: ''};
       else estado[n] = {e, m: e === 'S' ? 'sin cancha' : '', s: e === 'S' ? 'medio dia' : ''};
       guardarFila(n); pintar();
     });
