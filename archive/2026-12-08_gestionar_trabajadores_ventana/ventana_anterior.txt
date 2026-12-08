@@ -1,6 +1,8 @@
 // ===== Gestionar trabajadores como ventana flotante (version anterior, inactiva) =====
 // Guardado el 08-12-2026 al pasar la ventana a vista dentro de la pagina (@@trabajadores-en-pagina).
 // Para volver: pegar el HTML y el JS de abajo en panel.html en lugar de los actuales, y sacar el CSS de #workerOverlay / .wk-pagina / .wk-lado.
+// Decidido el 08-12-2026: Gestionar trabajadores queda como pagina; esta ventana queda archivada. Pagos y liquidaciones sigue como ventana por ahora.
+// Regla: cada ventana que pase a pagina deja su version anterior guardada en archive/.
 // Version completa de esa epoca: commit 7965cbe^ (git show 7965cbe^:panel.html)
 
 // ===== HTML =====

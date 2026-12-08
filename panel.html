@@ -1145,7 +1145,7 @@
   .liq-hist-entry .tag.pago{background:var(--pagado);color:#fff;}
   .liq-hist-entry .tag.retencion{background:#a97e00;color:#fff;}
 
-  /* @@trabajadores-en-pagina: prueba, reemplaza la ventana flotante por una vista dentro de la misma página (se puede volver atrás si no resulta) */
+  /* @@trabajadores-en-pagina: reemplaza la ventana flotante por una vista dentro de la misma página (decidido el 08-12-2026; la ventana anterior está en archive/2026-12-08_gestionar_trabajadores_ventana) */
   #workerOverlay{position:static;background:none;display:none;padding:0;z-index:auto;margin-bottom:20px;}
   #workerOverlay.show{display:block;}
   #workerOverlay .modal{display:flex;flex-direction:column;max-height:none;max-width:980px;margin:0;flex:1 1 auto;min-width:0;width:auto;box-shadow:none;animation:none;}
@@ -8650,8 +8650,8 @@ document.getElementById('btnLimpiarFiltros').addEventListener('click', () => {
 });
 // ===== Ventana Gestionar trabajadores =====
 const workerOverlay = document.getElementById('workerOverlay');
-// @@trabajadores-en-pagina: prueba, en vez de ventana flotante esta sección reemplaza el panel principal (filtros + departamentos);
-// si no resulta se revierte este bloque y el CSS de arriba sin tocar nada más
+// @@trabajadores-en-pagina: en vez de ventana flotante esta sección reemplaza el panel principal (filtros + departamentos);
+// la ventana anterior quedó archivada en archive/2026-12-08_gestionar_trabajadores_ventana
 (function moverVistaTrabajadores(){
   const ancla = document.getElementById('toolbarFiltros');
   if(ancla && ancla.parentNode) ancla.parentNode.insertBefore(workerOverlay, ancla);
