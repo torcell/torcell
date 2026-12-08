@@ -325,7 +325,7 @@ function renderRendimiento(raiz, datos, esc, opc){
   }
   raiz.innerHTML = '<div class="rd-ctl"><label>Ver por <select id="rdVista"><option value="dia">Día</option><option value="semana" selected>Semana</option><option value="mes">Mes</option><option value="total">Total</option></select></label>'
     + '<label id="rdSelD">Día <input type="date" id="rdDia" max="' + hoy + '"></label><label id="rdSelW">Semana <select id="rdSem"></select></label><label id="rdSelM">Mes <select id="rdMes"></select></label>'
-    + '<button class="btn" type="button" id="rdIrPy">Ver proyección ↓</button></div><div id="rdOutC"></div><div id="rdOutF"></div>';
+    + (opc && opc.sinProyeccion ? '' : '<button class="btn" type="button" id="rdIrPy">Ver proyección ↓</button>') + '</div><div id="rdOutC"></div><div id="rdOutF"></div>' + (opc && opc.sinProyeccion && opc.m2Html ? '<div class="rd-tit">Avance en m² de departamentos</div><div id="rdM2">' + opc.m2Html + '</div>' : '');
   const $ = id => raiz.querySelector('#' + id);
   /* Cerámica y Frague se miden por separado: cada grupo tiene su propio promedio y ranking.
      La asistencia (no tiene categoría) se cuenta en el grupo donde la persona más trabajó. */
@@ -647,7 +647,7 @@ function renderRendimiento(raiz, datos, esc, opc){
           + '<div class="rd-hb"><button type="button" class="rd-hbtn" aria-expanded="false">Historial</button></div></div><div class="rd-hp" hidden>' + hist(f) + '</div></div>';
       }).join('') + '</div>'
       + '<div class="rd-tit">m² por semana del equipo</div><svg viewBox="0 0 ' + W + ' ' + Hh + '" style="width:100%;max-width:900px;height:auto;">' + barras + '</svg>'
-      + (cat === 'Cerámica' ? pyHtml() : '')
+      + (cat === 'Cerámica' ? (opc && opc.sinProyeccion ? '' : pyHtml()) : '')   // @@proy-nueva: el panel pasa sinProyeccion y pone el gráfico de m²; admin y oficina técnica siguen igual
       + '<details class="rd-nota"><summary>Cómo se calcula el % (oculto en las barras; sale al pasar el cursor)</summary><b>Cómo leer el porcentaje.</b> <b>100%</b> = rindió igual que el promedio del equipo en m² por día trabajado. <b>130%</b> = 30% más que el promedio; <b>70%</b> = 30% menos. Se calcula por día trabajado, así quien faltó no sale perjudicado. Un día que se fueron por falta de cancha no cuenta como falta ni baja el porcentaje (solo se cuenta la parte del día que trabajaron). La <b>asistencia</b> es días trabajados ÷ días que correspondía trabajar. La semana va de lunes a viernes y el sábado solo si alguien fue. Si no hay asistencia registrada, se usan los días con actividad en el panel' + (sinAs ? ' (' + sinAs + ' trabajadores sin asistencia en este período)' : '') + '.</details>';
   }
   raiz.addEventListener('click', e => { const t = e.target.closest('.py-tab'); const x = e.target.closest('.py-b'); if(x){ if(x.hasAttribute('data-pyq')) pyEstado.quit = Math.max(0, pyEstado.quit + Number(x.getAttribute('data-pyq'))); else pyEstado.extra = Math.max(0, Math.min(12, pyEstado.extra + Number(x.getAttribute('data-pyx')))); pyOcultar(); pyQuieto(pintar); return; } if(t){ if(t.hasAttribute('data-pyv')) pyEstado.vista = t.getAttribute('data-pyv'); else pyEstado.ritmo = Number(t.getAttribute('data-pyr')); pyOcultar(); pyQuieto(pintar); } });
@@ -658,6 +658,6 @@ function renderRendimiento(raiz, datos, esc, opc){
   raiz.addEventListener('scroll', pyOcultar, true);
   raiz.addEventListener('click', e => { const b = e.target.closest('.rd-hbtn'); if(!b) return; const p = b.closest('.rd-row').querySelector('.rd-hp'); p.hidden = !p.hidden; b.setAttribute('aria-expanded', p.hidden ? 'false' : 'true'); b.classList.toggle('on', !p.hidden); });
   ['rdVista', 'rdDia', 'rdSem', 'rdMes'].forEach(id => $(id).addEventListener('change', pintar));
-  $('rdIrPy').addEventListener('click', () => { const a = raiz.querySelector('.py-ancla'); if(a) a.scrollIntoView({behavior: 'smooth', block: 'start'}); });
+  if($('rdIrPy')) $('rdIrPy').addEventListener('click', () => { const a = raiz.querySelector('.py-ancla'); if(a) a.scrollIntoView({behavior: 'smooth', block: 'start'}); });
   pintar();
 }

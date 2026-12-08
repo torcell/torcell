@@ -50,3 +50,10 @@ if(n === 3){ cuerpo.textContent = ''; const c3 = document.createElement('div'); 
 // clic (DONDE: debajo del clic de rdT2):
 ov.querySelector('#rdT3').addEventListener('click', () => ver(3));
 // Nota: la opcion {efectivo:true} de renderRendimiento2 (rendimiento.js) queda sin uso; sigue ahi por si se restaura.
+
+
+===== 08-12-2026 (tarde): Rendimiento del panel =====
+- En el panel, Rendimiento ya no muestra la proyección de cerámica (ni el botón "Ver proyección"): en su lugar va el gráfico de avance en m² de departamentos.
+- La pestaña "Rendimiento 2" del panel pasó a ser "Proyección" (proyección nueva de término de departamentos, funcion proyeccionTermino en panel.html).
+- El código viejo NO se borró de rendimiento.js porque admin.html y oficina_tecnica.html usan el mismo archivo: el panel solo lo apaga con la opción sinProyeccion.
+- Para volver atrás: en abrirRendimiento() quitar {sinProyeccion: true, m2Html: ...} y volver a llamar renderRendimiento2(c2, {cer: cerDatos(), ceramistas: activosDelArea('Cerámica').length}, esc) en la pestaña 2 (commit anterior: 715d962).
