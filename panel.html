@@ -2277,7 +2277,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.75.0';
+const APP_VERSION = '0.76.0';
 const BACKEND_REQUERIDO = 151;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -7514,7 +7514,11 @@ async function abrirRendimiento(){
   async function ver(n){
     ov.querySelector('#rdT1').classList.toggle('primary', n === 1); ov.querySelector('#rdT2').classList.toggle('primary', n === 2);
     cuerpo.textContent = 'Cargando…';
-    if(n === 2){ cuerpo.innerHTML = proyeccionTermino(); proyEnlazar(cuerpo); return; }   // @@proyeccion-termino   // @@rend2-semanal: sale de las partidas del panel, no pide nada al servidor
+    if(n === 2){
+      if(!cache[1]){ try { if(demo){ cache[1] = rendDemo(); } else { cache[1] = await llamarDb('rendimientoDatos'); } } catch(e){ cache[1] = null; } }
+      const pintar = () => { cuerpo.innerHTML = proyeccionTermino(cache[1] && cache[1].ok ? cache[1] : null); proyEnlazar(cuerpo); };
+      cuerpo.onclick = e => { const b = e.target.closest('[data-proyn]'); if(!b) return; e.preventDefault(); const v = Number(b.getAttribute('data-proyn')); const act = (window.__proy && window.__proy.P.N) || 0; PROY_EST.n = v === 0 ? null : Math.max(1, Math.min(40, act + v)); pintar(); };
+      PROY_EST.n = null; pintar(); return; }   // @@proyeccion-termino   // @@rend2-semanal: sale de las partidas del panel, no pide nada al servidor
     if(!cache[n]){
       if(demo){ await new Promise(r => setTimeout(r, 250)); cache[n] = rendDemo(); }
       else { cache[n] = await llamarDb('rendimientoDatos'); }
@@ -9860,6 +9864,8 @@ const proyHabil = s => { const w = proyFecha(s).getUTCDay(); return w > 0 && w <
 const proyLunes = s => proySuma(s, -((proyFecha(s).getUTCDay() + 6) % 7));
 const proyHoy = () => diaLocalDe(Date.now());
 const proyPct = (arr, q) => { const a = arr.slice().sort((x, y) => x - y), i = (a.length - 1) * q, lo = Math.floor(i); return a[lo] + (a[Math.min(a.length - 1, lo + 1)] - a[lo]) * (i - lo); };
+// @@proyeccion-equipo: el ritmo se saca por ceramista presente (m² ÷ jornadas de la asistencia) y se multiplica por los ceramistas que se pongan; así no depende de cuántos eran antes
+const PROY_EST = {n: null, datos: null};
 function proyCalcular(extraM2){
   const hoy = proyHoy(), dia = {};
   let total = 0, hecho = 0, fechadoTodo = 0, primero = '', sinM2 = 0;
@@ -9880,10 +9886,14 @@ function proyCalcular(extraM2){
   const ayer = proySuma(hoy, -1);
   // ritmo probable: últimos 20 días hábiles cerrados
   let ini = ayer, n20 = 0; while(n20 < 20 && ini > '2026-01-01'){ if(proyHabil(ini)) n20++; if(n20 < 20) ini = proySuma(ini, -1); }
-  const ritmo = primero && ini >= primero ? suma(ini, ayer) / (habiles(ini, ayer) || 1) : 0;
+  const D = PROY_EST.datos, nHoy = (D && rdCeramistasActuales(D, esPropio)) || activosDelArea('Cerámica').length, N = PROY_EST.n == null ? nHoy : PROY_EST.n;
+  const jornadas = (a, b) => { let t = 0, th = 0, q = 0; if(D && Array.isArray(D.trabajadores)) D.trabajadores.forEach(w => { if(w.especialidad === 'fraguador' || esPropio(w.nombre)) return; let j = 0, jh = 0; (w.asistencia || []).forEach(x => { if(x.d >= a && x.d <= b){ const v = rdJornada(x); j += v; if(proyHabil(x.d)) jh += v; } }); if(j > 0){ t += j; th += jh; q++; } }); return {t, th, q}; };
+  const hAy = habiles(ini, ayer) || 1, JV = jornadas(ini, ayer), escala = JV.t > 0 && JV.q > 0;
+  const presencia = escala ? JV.th / (JV.q * hAy) : 1, factor = escala ? N * presencia : 1;   // m² por jornada × ceramistas × presencia esperada
+  const ritmo = primero && ini >= primero ? (escala ? suma(ini, ayer) / JV.t * factor : suma(ini, ayer) / hAy) : 0;
   // semanas completas anteriores a la actual (la primera, si el registro empieza a mitad, no cuenta)
   const semanas = []; for(let l = proySuma(proyLunes(hoy), -7); semanas.length < 8 && primero && l > proyLunes(primero); l = proySuma(l, -7)){
-    const h = habiles(l, proySuma(l, 4)); if(h) semanas.unshift({l, r: suma(l, proySuma(l, 6)) / h});
+    const h = habiles(l, proySuma(l, 4)), jw = jornadas(l, proySuma(l, 6)).t; if(h) semanas.unshift({l, r: escala && jw > 0 ? suma(l, proySuma(l, 6)) / jw * factor : suma(l, proySuma(l, 6)) / h});
   }
   const rs = semanas.map(x => x.r);
   const prob = ritmo, opt = rs.length >= 3 ? Math.max(prob, proyPct(rs, .75)) : prob, pes = rs.length >= 3 ? Math.min(prob, proyPct(rs, .25)) : prob;
@@ -9896,9 +9906,10 @@ function proyCalcular(extraM2){
   // línea real: acumulado por día; parte de lo terminado antes de que se guardaran fechas
   const base = hecho - fechadoTodo, real = [];
   if(primero){ let acum = base; real.push({d: proySuma(primero, -1), y: base}); for(let d = primero; d <= hoy; d = proySuma(d, 1)){ acum += dia[d] || 0; if(proyHabil(d) || dia[d]) real.push({d, y: acum}); } }
-  return {hoy, total, hecho, falta, sinM2, primero, ritmo, rs, semanas, real, base, ceramistas: activosDelArea('Cerámica').length, esc: {opt: fin(opt), prob: fin(prob), pes: fin(pes)}};
+  return {hoy, total, hecho, falta, sinM2, primero, ritmo, rs, semanas, real, base, ceramistas: nHoy, N, escala, presentes: escala ? JV.th / hAy : 0, mpj: escala ? suma(ini, ayer) / JV.t : 0, esc: {opt: fin(opt), prob: fin(prob), pes: fin(pes)}};
 }
-function proyeccionTermino(){
+function proyeccionTermino(datos){
+  if(datos !== undefined) PROY_EST.datos = datos;
   const P = proyCalcular(0), fm = n => (Math.round(n * 10) / 10).toLocaleString('es-CL'), f0 = n => Math.round(n).toLocaleString('es-CL');
   const tit = '<h4 style="margin:0 0 8px;font-size:13px;">Proyección de término · departamentos ' + (proyHoy() <= '2026-12-15' ? '<i class="tnuevo">Nuevo</i>' : '') + '</h4>';
   if(!P.total) return tit + '<p style="font-size:12px;color:var(--sub);">Todavía no hay m² registrados en los departamentos.</p>';
@@ -9932,12 +9943,13 @@ function proyeccionTermino(){
   window.__proy = {P, X, x0, x1, W, L, R, dias};
   const nota = '<details style="margin:10px 0 16px;font-size:12px;"><summary style="cursor:pointer;">Cómo se calcula</summary><div style="padding:8px 2px;line-height:1.5;">'
     + '<b>1. Lo que falta.</b> m² totales de los departamentos (pisos 2 al 22, solo piso y muro baño) menos los m² Terminados o Pagados.<br>'
-    + '<b>2. El ritmo.</b> m² terminados en los últimos 20 días hábiles (4 semanas) ÷ 20. Cuenta todos los días hábiles, con las faltas y los días sin trabajo adentro, así que ya incluye ausentismo y lluvia. Es el promedio móvil de 4 semanas que usan los profesionales: sigue la tendencia sin dejarse llevar por una sola semana.<br>'
+    + '<b>2. El ritmo.</b> Se mide por ceramista: m² terminados en los últimos 20 días hábiles (4 semanas) ÷ jornadas realmente trabajadas (según la asistencia). Eso se multiplica por los ceramistas que pongas arriba y por la asistencia que tuvieron (las faltas y los días sin trabajo se siguen descontando). Así, si hay más gente, la fecha se adelanta; si hay menos, se atrasa. Es el promedio móvil de 4 semanas que usan los profesionales.<br>'
     + '<b>3. La fecha.</b> días hábiles = m² que faltan ÷ ritmo. Se cuentan de lunes a viernes, sin feriados, desde el próximo día hábil.<br>'
     + '<b>4. El rango.</b> Optimista y pesimista usan el ritmo de las semanas buenas (el cuarto superior) y malas (el cuarto inferior) de las últimas ' + P.rs.length + ' semanas completas. Quiere decir: lo normal es la fecha probable; si el ritmo baja como en las peores semanas, se atrasa a la pesimista.<br>'
-    + '<b>Lo que no entra todavía:</b> pasillos, muro cocina, terraza y subterráneos (se pueden sumar cuando se sepan los m²); trabajadores nuevos o que se van (la proyección supone el equipo de hoy: ' + P.ceramistas + ' ceramista' + (P.ceramistas === 1 ? '' : 's') + ' activo' + (P.ceramistas === 1 ? '' : 's') + '). Lo terminado antes de que se guardaran fechas (' + fm(P.base) + ' m²) cuenta como avance, pero no entra al ritmo.' + (P.sinM2 ? '<br><b>Ojo:</b> ' + P.sinM2 + ' partida' + (P.sinM2 === 1 ? '' : 's') + ' sin m² no se cuentan.' : '') + '</div></details>';
+    + '<b>Lo que no entra todavía:</b> pasillos, muro cocina, terraza y subterráneos (se pueden sumar cuando se sepan los m²); fecha en que entra o sale cada trabajador (el equipo es el número de arriba, desde hoy hasta el final), lluvia y retrabajos como hechos aparte. Lo terminado antes de que se guardaran fechas (' + fm(P.base) + ' m²) cuenta como avance, pero no entra al ritmo.' + (P.sinM2 ? '<br><b>Ojo:</b> ' + P.sinM2 + ' partida' + (P.sinM2 === 1 ? '' : 's') + ' sin m² no se cuentan.' : '') + '</div></details>';
   return tit
-    + '<p style="margin:0 0 10px;font-size:13px;">Faltan <b>' + fm(P.falta) + ' m²</b> de ' + fm(P.total) + ' m² (llevan <b>' + Math.round(P.hecho / P.total * 100) + '%</b>). Ritmo del equipo: <b>' + fm(P.ritmo) + ' m² por día hábil</b>' + (P.ceramistas ? ' · con ' + P.ceramistas + ' ceramista' + (P.ceramistas === 1 ? '' : 's') + ' activo' + (P.ceramistas === 1 ? '' : 's') + ', unos <b>' + fm(P.ritmo / P.ceramistas) + ' m² por ceramista al día</b>' : '') + '.</p>'
+    + '<p style="margin:0 0 10px;font-size:13px;">Faltan <b>' + fm(P.falta) + ' m²</b> de ' + fm(P.total) + ' m² (llevan <b>' + Math.round(P.hecho / P.total * 100) + '%</b>). Ritmo con <b>' + P.N + ' ceramista' + (P.N === 1 ? '' : 's') + '</b>: <b>' + fm(P.ritmo) + ' m² por día hábil</b>.' + (P.escala ? ' En las últimas 4 semanas trabajaron en promedio <b>' + fm(P.presentes) + ' ceramistas por día</b> (con las faltas) y cada uno que va rindió <b>' + fm(P.mpj) + ' m² al día</b>.' : ' (Sin asistencia no se puede ajustar por cantidad de ceramistas: es el ritmo de las últimas 4 semanas tal cual.)') + '</p>'
+    + (P.escala ? '<div style="display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:12.5px;flex-wrap:wrap;"><span>Ceramistas en la obra:</span><button type="button" class="btn small" data-proyn="-1" aria-label="Un ceramista menos">−</button><b style="min-width:22px;text-align:center;">' + P.N + '</b><button type="button" class="btn small" data-proyn="1" aria-label="Un ceramista más">+</button><span style="color:var(--sub);">hoy hay ' + P.ceramistas + ' activos' + (P.N !== P.ceramistas ? ' · <a href="#" data-proyn="0">volver a ' + P.ceramistas + '</a>' : '') + '</span></div>' : '')
     + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin-bottom:6px;">' + tarj('Optimista', E.opt, 'var(--ok,#43a047)') + tarj('Probable', E.prob, 'var(--warn,#d99a00)', true) + tarj('Pesimista', E.pes, 'var(--bad,#c0392b)') + '</div>'
     + '<p style="margin:0 0 10px;font-size:12px;color:var(--sub);">La fecha probable queda ' + frase + '.</p>'
     + '<div id="proyLect" style="min-height:18px;font-size:12px;margin-bottom:4px;color:var(--sub);">Pasa el cursor por el gráfico para ver cada día.</div>'
