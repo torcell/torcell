@@ -2228,7 +2228,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.74.19';
+const APP_VERSION = '0.74.20';
 const BACKEND_REQUERIDO = 151;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -8603,7 +8603,8 @@ const workerOverlay = document.getElementById('workerOverlay');
 })();
 function wkMostrarPagina(si){
   document.body.classList.toggle('vista-trabajadores', si);
-  if(si) window.scrollTo({top: 0});
+  // @@trabajadores-en-pagina: al abrir, la vista baja hasta el título y la lista; al volver, sube
+  if(si) workerOverlay.scrollIntoView({block: 'start'}); else window.scrollTo({top: 0});
 }
 let wkSnap = null, wkQuitados = [];
 function wkTomarSnap(){ wkSnap = JSON.stringify({ws: workerStatus}); wkQuitados = []; }
@@ -9911,7 +9912,8 @@ window.addEventListener('scroll', updateFloatingSaveBtn);
 let scrollLocked = false, scrollLockY = 0;
 function syncScrollLock(){
   // @@ventana-fluida: se bloquea con overflow:hidden en vez de fijar el body (fijarlo obligaba a recalcular el diseño de toda la página al abrir y cerrar una ventana)
-  const anyOpen = document.querySelector('.overlay.show, .ovDin:not(.ovCierra)') !== null;
+  // @@trabajadores-en-pagina: #workerOverlay ya es una vista de la página, no bloquea la rueda
+  const anyOpen = document.querySelector('.overlay.show:not(#workerOverlay), .ovDin:not(.ovCierra)') !== null;
   if(anyOpen && !scrollLocked){
     scrollLockY = window.scrollY;
     document.documentElement.style.overflowY = 'hidden';
