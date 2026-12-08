@@ -2277,7 +2277,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.78.1';
+const APP_VERSION = '0.78.2';
 const BACKEND_REQUERIDO = 151;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -9867,6 +9867,8 @@ const proyHoy = () => diaLocalDe(Date.now());
 const proyPct = (arr, q) => { const a = arr.slice().sort((x, y) => x - y), i = (a.length - 1) * q, lo = Math.floor(i); return a[lo] + (a[Math.min(a.length - 1, lo + 1)] - a[lo]) * (i - lo); };
 // @@proyeccion-equipo: el ritmo se saca por ceramista presente (m² ÷ jornadas de la asistencia) y se multiplica por los ceramistas que se pongan; así no depende de cuántos eran antes
 const PROY_EST = {x: 0, off: {}, datos: null, sab: false, sn: 1};   // x: ceramistas extra (con el rendimiento promedio); off: los que se sacan del cálculo   // sab: se trabaja los sábados (medio día, hasta la 1) con sn ceramistas
+// @@proy-peso: una sola regla para "se trabaja ese día": lun a vie sin feriado vale 1; el sábado (sin feriado) vale w solo si está el check de sábados; domingo y feriado 0
+const proyPeso = (d, w) => proyHabil(d) ? 1 : (PROY_EST.sab && proyFecha(d).getUTCDay() === 6 && PROY_FERIADOS.indexOf(d) < 0 ? w : 0);
 function proyCalcular(extraM2){
   const hoy = proyHoy(), dia = {}, wdia = {};
   let total = 0, hecho = 0, fechadoTodo = 0, primero = '', sinM2 = 0;
@@ -9894,7 +9896,7 @@ function proyCalcular(extraM2){
   const wjor = (w, a, b) => { let t = 0, th = 0; (w.asistencia || []).forEach(x => { if(x.d >= a && x.d <= b){ const v = rdJornada(x); t += v; if(proyHabil(x.d)) th += v; } }); return {t, th}; };
   const escala = todos.some(w => wjor(w, ini, ayer).t > 0);
   const nHoy = activosDelArea('Cerámica').length;
-  let trabs = [], mpjProm = 0, pProm = 0, ritmo = 0, mSin = 0;
+  let trabs = [], mpjProm = 0, pProm = 0, ritmo = 0;
   const semanas = [];
   if(escala){
     const act = todos.filter(w => w.activo !== false && !(w.inicio && w.inicio > hoy) && !(w.fin && w.fin < hoy));
@@ -9903,7 +9905,6 @@ function proyCalcular(extraM2){
     mpjProm = sj ? sm / sj : 0; pProm = np ? sp / np : 0;
     trabs.forEach(t => { t.nuevo = t.mpj == null; if(t.nuevo){ t.mpj = mpjProm; t.p = pProm; } t.on = !PROY_EST.off[t.nombre]; t.dia = t.mpj * t.p; });
     ritmo = trabs.reduce((a, t) => a + (t.on ? t.dia : 0), 0) + PROY_EST.x * mpjProm * pProm;
-    mSin = Math.max(0, suma(ini, ayer) - todos.reduce((a, w) => a + wsum(w.nombre, ini, ayer), 0));   // m² de la ventana que no se pudieron asignar a un ceramista de la asistencia
     // semanas: cuánto se alejó cada semana del ritmo normal por jornada (esa variación se aplica al ritmo del equipo de hoy)
     const mV = todos.reduce((a, w) => a + wsum(w.nombre, ini, ayer), 0), jV = todos.reduce((a, w) => a + wjor(w, ini, ayer).t, 0), base0 = jV ? mV / jV : 0;
     for(let l = proySuma(proyLunes(hoy), -7); semanas.length < 8 && primero && l > proyLunes(primero); l = proySuma(l, -7)){
@@ -9921,14 +9922,13 @@ function proyCalcular(extraM2){
   const fin = r => {
     if(!(r > 0)) return null;
     const rSab = PROY_EST.sab ? (escala ? mpjProm * pProm * PROY_EST.sn * 0.5 * (ritmo > 0 ? r / ritmo : 1) : r * PROY_EST.sn * 0.5 / (nHoy || 1)) : 0;   // sábado = medio día por ceramista
-    const serie = [{d: hoy, y: hecho}];
-    let d = hoy, k = 0, y = hecho; while(y < total - 1e-9 && serie.length < 900){ d = proySuma(d, 1); const w = proyFecha(d).getUTCDay(); const sab = w === 6 && rSab > 0 && PROY_FERIADOS.indexOf(d) < 0; if(!proyHabil(d) && !sab) continue; if(!sab) k++; y = Math.min(total, y + (sab ? rSab : r)); serie.push({d, y}); }
+    let d = hoy, k = 0, y = hecho; while(y < total - 1e-9 && k < 900){ d = proySuma(d, 1); const pw = proyPeso(d, rSab / r); if(!pw) continue; if(proyHabil(d)) k++; y = Math.min(total, y + r * pw); }
     return {fecha: d, dias: k, r, wsab: rSab / r, serie: [{d: hoy, y: hecho}, {d, y: Math.min(total, y)}]};   // @@proy-recta: la proyección va en línea recta de hoy a la fecha de término
   };
   // línea real: acumulado por día; parte de lo terminado antes de que se guardaran fechas
   const base = hecho - fechadoTodo, real = [];
   if(primero){ let acum = base; real.push({d: proySuma(primero, -1), y: base}); for(let d = primero; d <= hoy; d = proySuma(d, 1)){ acum += dia[d] || 0; if(proyHabil(d) || dia[d]) real.push({d, y: acum}); } if(real[real.length - 1].d < hoy) real.push({d: hoy, y: acum}); }
-  return {hoy, total, hecho, falta, sinM2, primero, ritmo, rs, semanas, real, base, ceramistas: nHoy, escala, trabs, mpjProm, pProm, mSin, esc: {opt: fin(opt), prob: fin(prob), pes: fin(pes)}};
+  return {hoy, total, hecho, falta, sinM2, primero, ritmo, rs, real, base, escala, trabs, mpjProm, esc: {opt: fin(opt), prob: fin(prob), pes: fin(pes)}};
 }
 const fm1 = n => (Math.round(n * 10) / 10).toLocaleString('es-CL');
 const PROY_DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
@@ -9991,7 +9991,7 @@ function proyEnlazar(raiz){
   const fm = n => (Math.round(n) ).toLocaleString('es-CL'), valor = (serie, d) => { let y = null, a = null; for(const q of serie){ if(q.d <= d){ y = q.y; a = q; } else { if(a && q.d > a.d){ const t = (proyFecha(d) - proyFecha(a.d)) / (proyFecha(q.d) - proyFecha(a.d)); y = a.y + (q.y - a.y) * t; } break; } } return y; };
   // @@proy-solo-dias-de-trabajo: el cursor salta solo entre días que se trabajan (sin sábado, domingo ni feriado; el sábado solo si está el check) y la proyección avanza por esos días
   const P0 = Q.P, fechasReal = new Set(P0.real.map(q => q.d));
-  const peso = (d, w) => d <= P0.hoy ? 0 : proyHabil(d) ? 1 : (PROY_EST.sab && proyFecha(d).getUTCDay() === 6 && PROY_FERIADOS.indexOf(d) < 0 ? w : 0);
+  const peso = (d, w) => d <= P0.hoy ? 0 : proyPeso(d, w);
   const sirve = d => d <= P0.hoy ? fechasReal.has(d) : peso(d, 1) > 0;
   const acum = (d, w) => { let t = 0; for(let x = proySuma(P0.hoy, 1); x <= d; x = proySuma(x, 1)) t += peso(x, w); return t; };
   svg.addEventListener('pointermove', e => {
