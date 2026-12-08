@@ -538,19 +538,15 @@
   @media (prefers-reduced-motion:reduce){.tab.active,.stats-tab.activa{animation:none;box-shadow:0 0 8px 1px rgba(160,110,255,.6);}.tab.active::after,.stats-tab.activa::after{display:none;}}
   .counter-pill{font-size:12px;color:var(--sub);padding:7px 12px;border:1px dashed var(--border-strong);border-radius:var(--radius);}
 
-  /* @@sombra-categoria: #content pasa a ser una tarjeta (fondo + relleno, sin esquinas redondas) con un contorno fino,
-     una sombra difusa hacia afuera y un resplandor hacia adentro, todo teñido por categoría.
-     Se puede apagar (botón junto a "Mi color"): data-marco="off" deja #content exactamente como antes de este efecto. */
-  #content{background:var(--panel);border-radius:0;padding:18px;box-shadow:0 0 0 2px color-mix(in srgb,var(--cat-color,#000) 50%,transparent),0 8px 22px color-mix(in srgb,var(--cat-color,#000) 22%,transparent),inset 0 0 20px 2px color-mix(in srgb,var(--cat-color,#000) 16%,transparent);transition:box-shadow .35s ease;}
-  body[data-marco="off"] #content{background:none;padding:0;box-shadow:none;}
+  /* @@neon-piso: el color de la categoría (cerámica, frague, pasillos) ya no enmarca #content; va en la carcasa del piso y en su línea separadora */
   body[data-cat="ceramica"]{--cat-color:var(--cat-ceramica);}
   body[data-cat="frague"]{--cat-color:var(--cat-frague);}
   body[data-cat="pasillos"]{--cat-color:var(--cat-pasillos);}
 
   .floor-block{margin-bottom:26px;}
   .floor-title{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
-  .floor-title h2{font-size:15px;margin:0;color:var(--text);font-weight:700;background:var(--panel-soft);border:1px solid var(--border);padding:5px 10px;}
-  .floor-title .line{flex:1;height:1px;background:var(--border);}
+  .floor-title h2{font-size:15px;margin:0;color:var(--text);font-weight:700;background:var(--panel-soft);border:1px solid var(--cat-color,var(--border));padding:5px 10px;box-shadow:0 0 6px color-mix(in srgb,var(--cat-color,transparent) 45%,transparent);transition:border-color .35s ease,box-shadow .35s ease;}
+  .floor-title .line{flex:1;height:2px;background:var(--cat-color,var(--border));box-shadow:0 0 5px color-mix(in srgb,var(--cat-color,transparent) 70%,transparent),0 0 12px color-mix(in srgb,var(--cat-color,transparent) 35%,transparent);transition:background .35s ease,box-shadow .35s ease;}
   .floor-title .badge{font-size:11px;color:var(--sub);}
 
   table.dept-table{width:100%;border-collapse:separate;border-spacing:0;background:transparent;border:none;table-layout:fixed;}
@@ -1748,7 +1744,6 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
     <div class="rb-der" id="rbDer" style="display:none;">
       <button type="button" class="btn small" id="miColorBtn"><i class="ic ib ic-paleta"></i>Mi color</button>
       <div class="mc-pop" id="miColorPop"></div>
-      <button type="button" class="btn small" id="marcoColorBtn"><i class="ic ib ic-circulo"></i>Marco de color</button>
     </div>
   </div>
   <div id="recordatoriosBar" class="rec-bar" style="display:none;"></div>
@@ -2289,7 +2284,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.78.5';
+const APP_VERSION = '0.78.6';
 const BACKEND_REQUERIDO = 151;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -4164,7 +4159,7 @@ function switchCategoria(newCat){
     if(typeof salirSeleccion === 'function') salirSeleccion();   // @@seleccion-multiple: no se arrastra entre pestañas
     activeCategoria = newCat;
     try{ localStorage.setItem(claveCta('progresoObraCategoria'), activeCategoria); }catch(err){}
-    document.body.setAttribute('data-cat', seccionPanel());   // @@sombra-categoria: recolorea el marco de #content según la pestaña
+    document.body.setAttribute('data-cat', seccionPanel());   // @@neon-piso: recolorea el neón de los pisos según la pestaña
     avisarSeccion();
     populateFilters();
     // ===== en "Solo con avance" el piso donde estaba se fuerza a mostrarse en la otra pestaña, aunque ahí todavía no tenga avance =====
@@ -5909,21 +5904,6 @@ document.getElementById('miColorPop').addEventListener('click', (e) => {
   if(b.dataset.mc === 'listo'){ document.getElementById('miColorPop').classList.remove('show'); return; }
   try{ localStorage.removeItem(claveColorUsuario()); }catch(err){}
   pintarMiColor(); aplicarColorUsuario(true);
-});
-// @@sombra-categoria: botón para prender/apagar el marco de color de #content; se guarda por cuenta
-function marcoColorActivo(){
-  try{ return localStorage.getItem(claveCta('progresoObraMarcoColor')) !== 'off'; }catch(err){ return true; }
-}
-function aplicarMarcoColor(){
-  const on = marcoColorActivo();
-  document.body.setAttribute('data-marco', on ? 'on' : 'off');
-  const b = document.getElementById('marcoColorBtn');
-  if(b){ b.classList.toggle('primary', on); b.innerHTML = '<i class="ic ib ic-circulo"></i>Marco de color: ' + (on ? 'Sí' : 'No'); }
-}
-document.getElementById('marcoColorBtn').addEventListener('click', () => {
-  const nuevo = !marcoColorActivo();
-  try{ localStorage.setItem(claveCta('progresoObraMarcoColor'), nuevo ? 'on' : 'off'); }catch(err){}
-  aplicarMarcoColor();
 });
 function actualizarEspaciado(){
   document.body.classList.toggle('esp-dptos', espaciadoDptos);
@@ -10393,8 +10373,7 @@ setTimeout(function(){
     }
   }
   try{ const savedCat = localStorage.getItem(claveCta('progresoObraCategoria')); if(savedCat) activeCategoria = savedCat; }catch(err){}
-  document.body.setAttribute('data-cat', seccionPanel());   // @@sombra-categoria: marco de color desde la primera pintada, sin esperar a cambiar de pestaña
-  aplicarMarcoColor();
+  document.body.setAttribute('data-cat', seccionPanel());   // @@neon-piso: color desde la primera pintada, sin esperar a cambiar de pestaña
   document.getElementById('filterVista').value = vistaPisos;
   populateFilters();
   try{
