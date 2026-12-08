@@ -2277,7 +2277,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.74.26';
+const APP_VERSION = '0.74.27';
 const BACKEND_REQUERIDO = 151;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -4374,7 +4374,8 @@ function telPartir(v){
   if(d.length === 9 && d[0] === '9') return {cod: COD_TEL[0][0], num: telNum4y4(d.slice(1))};
   return {cod: COD_TEL[0][0], num: telNum4y4(d.slice(-8))};
 }
-const correoValido = c => c.length <= 60 && /^[a-z0-9](?:[a-z0-9._+-]*[a-z0-9])?@gmail\.com$/i.test(c) && c.indexOf('..') < 0;
+const DOMINIOS_CORREO = ['gmail.com', 'hotmail.com', 'outlook.com', 'ca4.cl'];
+const correoValido = c => c.length <= 60 && /^[a-z0-9](?:[a-z0-9._+-]*[a-z0-9])?@[a-z0-9.-]+$/i.test(c) && c.indexOf('..') < 0 && DOMINIOS_CORREO.indexOf(c.split('@')[1].toLowerCase()) >= 0;
 const correoCompleto = c => { c = limpiaTxt(c, 60).replace(/\s/g, ''); return c && c.indexOf('@') < 0 ? c + '@gmail.com' : c; };
 function openWorkerDatosModal(worker){
   const ws = workerStatus[worker] || defaultWorkerEntry(worker);
@@ -4391,7 +4392,7 @@ function openWorkerDatosModal(worker){
     ${nacHtml}
     ${campo('datosDireccion', 'Dirección', ws.direccion, '', 'maxlength="120"')}
     ${telHtml}
-    ${campo('datosCorreo', 'Correo', ws.correo, 'Solo Gmail. Si escribes solo el nombre, se agrega @gmail.com.', 'maxlength="60" inputmode="email" placeholder="nombre@gmail.com"')}
+    ${campo('datosCorreo', 'Correo', ws.correo, 'Gmail, Hotmail, Outlook o @ca4.cl. Si escribes solo el nombre, se agrega @gmail.com.', 'maxlength="60" inputmode="email" placeholder="nombre@gmail.com"')}
 
     <div class="ds-sec">Contrato</div>
     ${controlesIngreso(ws, {bloqueado:true})}
@@ -4423,7 +4424,7 @@ function openWorkerDatosModal(worker){
     const telNum = document.getElementById('datosTelNum').value.replace(/\D/g, '');
     if(telNum && telNum.length !== 8) return falla('datosTelNum', 'El teléfono debe tener 8 números (4 y 4).');
     const correoTxt = correoCompleto(document.getElementById('datosCorreo').value);
-    if(correoTxt && !correoValido(correoTxt)) return falla('datosCorreo', 'El correo debe ser Gmail: nombre@gmail.com.');
+    if(correoTxt && !correoValido(correoTxt)) return falla('datosCorreo', 'El correo debe terminar en @gmail.com, @hotmail.com, @outlook.com o @ca4.cl.');
     workerStatus[worker] = workerStatus[worker] || defaultWorkerEntry(worker);
     workerStatus[worker].afp = document.getElementById('datosAfp').value;
     const dI = leerIngreso(ws);
