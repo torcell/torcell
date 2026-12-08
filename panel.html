@@ -4422,18 +4422,21 @@ function ultimoDiaHtml(w){
 function diasTrabajadosHtml(){
   return `<div class="rate-row"><label>Días trabajados en total</label><span style="width:220px;display:inline-block;font-weight:600;" id="datosDiasTotal">Cargando…</span></div>
     <div class="rate-row"><label>Días trabajados el último mes</label><span style="width:220px;display:inline-block;font-weight:600;" id="datosDiasMes">Cargando…</span></div>
-    <div class="rate-row"><label>Sábados trabajados (dato suelto)</label><span style="width:220px;display:inline-block;font-weight:600;" id="datosDiasSab">Cargando…</span></div>
-    <p style="margin:2px 0 8px;font-size:11px;color:var(--sub);">P cuenta como 1 día y medio día como 0,5. El domingo no se cuenta. El sábado es solo registro, no se suma al total ni al mes. Lo entrega la asistencia, no se escribe a mano.</p>`;
+    <div class="rate-row"><label>Sábados trabajados</label><span style="width:220px;display:inline-block;font-weight:600;" id="datosDiasSabTotal">Cargando…</span></div>
+    <div class="rate-row"><label>Sábados el último mes</label><span style="width:220px;display:inline-block;font-weight:600;" id="datosDiasSabMes">Cargando…</span></div>
+    <p style="margin:2px 0 8px;font-size:11px;color:var(--sub);">P cuenta como 1 día y medio día como 0,5. El domingo no se cuenta. El sábado es dato suelto, no se suma al total ni al mes. Lo entrega la asistencia, no se escribe a mano.</p>`;
 }
 function actualizarDiasTrabajadosModal(worker){
   cargarResumenAsistTrab().then(res => {
-    const elTot = document.getElementById('datosDiasTotal'), elMes = document.getElementById('datosDiasMes'), elSab = document.getElementById('datosDiasSab');
-    if(!elTot || !elMes || !elSab) return; // la ventana ya se cerró
+    const elTot = document.getElementById('datosDiasTotal'), elMes = document.getElementById('datosDiasMes');
+    const elSabTot = document.getElementById('datosDiasSabTotal'), elSabMes = document.getElementById('datosDiasSabMes');
+    if(!elTot || !elMes || !elSabTot || !elSabMes) return; // la ventana ya se cerró
     const r = res[worker];
     const sinDatos = !DB_URL ? 'Sin datos (modo prueba)' : diasTxt(0);
     elTot.textContent = r ? diasTxt(r.total) : sinDatos;
     elMes.textContent = r ? diasTxt(r.mes) : sinDatos;
-    elSab.textContent = r ? (diasTxt(r.sabados||0) + ' (' + diasTxt(r.sabadosMes||0) + ' el último mes)') : sinDatos;
+    elSabTot.textContent = r ? diasTxt(r.sabados||0) : sinDatos;
+    elSabMes.textContent = r ? diasTxt(r.sabadosMes||0) : sinDatos;
   });
 }
 function leerIngreso(wsBloqueado){
