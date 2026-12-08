@@ -1,0 +1,62 @@
+// ===== Gestionar trabajadores como ventana flotante (version anterior, inactiva) =====
+// Guardado el 08-12-2026 al pasar la ventana a vista dentro de la pagina (@@trabajadores-en-pagina).
+// Para volver: pegar el HTML y el JS de abajo en panel.html en lugar de los actuales, y sacar el CSS de #workerOverlay / .wk-pagina / .wk-lado.
+// Version completa de esa epoca: commit 7965cbe^ (git show 7965cbe^:panel.html)
+
+// ===== HTML =====
+<div class="overlay" id="workerOverlay">
+  <div class="modal" style="max-width:780px;">
+    <h3>Gestionar trabajadores</h3>
+    <button class="btn small" id="histTodosBtn" style="margin-bottom:10px;"><i class="ic ib ic-historial"></i>Historial de trabajo de todos</button>
+    <div class="add-worker-row">
+      <button class="btn primary small" id="addWorkerBtn">+ Nuevo trabajador <i class="tnuevo" data-hasta="2026-11-21">Nuevo</i></button>
+    </div>
+    <div class="add-worker-msg" id="addWorkerMsg"></div>
+    <div class="wk-orden">
+      <label for="wkOrden">Ordenar <i class="tnuevo" data-hasta="2026-11-17">Nuevo</i></label>
+      <select id="wkOrden"><option value="alfa">Por orden alfabético</option><option value="inicio">Por fecha de inicio</option></select>
+      <label class="wk-chk"><input type="checkbox" id="wkInact"> Inactivos después de los activos</label>
+      <label class="wk-chk"><input type="checkbox" id="wkFin"> Finiquitados al final</label>
+    </div>
+    <div id="workerList"></div>
+    <div class="actions"><button class="btn" id="workerGuardarSolo" type="button">Guardar</button><button class="btn primary" id="workerGuardarCerrar">Guardar y cerrar</button><button class="btn" id="workerCerrarSin" type="button">Cerrar</button></div>
+  </div>
+</div>
+
+
+// ===== JS =====
+// ===== Ventana Gestionar trabajadores =====
+const workerOverlay = document.getElementById('workerOverlay');
+let wkSnap = null, wkQuitados = [];
+function wkTomarSnap(){ wkSnap = JSON.stringify({ws: workerStatus}); wkQuitados = []; }
+// @@gestionar-sin-lag: dentro de la ventana no se redibuja el panel de atrás en cada clic; se hace una sola vez al cerrar o guardar
+let wkPend = false;
+function wkRedibujar(){ if(workerOverlay.classList.contains('show')){ wkPend = true; return; } wkPend = false; render(); }
+function wkVaciarPend(){ if(!wkPend) return; setTimeout(() => { if(wkPend){ wkPend = false; render(); } }, 260); }
+document.getElementById('toggleWorkerPanel').addEventListener('click', () => {
+  wkTomarSnap();
+  renderWorkerPanel();
+  workerOverlay.classList.add('show');
+});
+document.getElementById('workerGuardarCerrar').addEventListener('click', () => {
+  scheduleSave(); saveNow();
+  closeOverlayAnimated(workerOverlay);
+  wkTomarSnap();
+  wkVaciarPend();
+});
+document.getElementById('workerGuardarSolo').addEventListener('click', () => guardarMantener(workerOverlay, 'workerGuardarCerrar'));
+// Cerrar: deshace lo editado en la ventana (lo ya quitado no vuelve)
+document.getElementById('workerCerrarSin').addEventListener('click', () => {
+  workerOverlay._mantener = false;
+  if(wkSnap && wkSnap !== JSON.stringify({ws: workerStatus})){
+    const o = JSON.parse(wkSnap);
+    Object.keys(workerStatus).forEach(k => delete workerStatus[k]); Object.assign(workerStatus, o.ws);
+    wkQuitados.forEach(n => { delete workerStatus[n]; });
+    rebuildWorkerList(); wkPend = true;
+  }
+  closeOverlayAnimated(workerOverlay);
+  wkVaciarPend();
+});
+// la rueda fuera de la lista no mueve la página de atrás
+workerOverlay.addEventListener('wheel', (e) => { if(!e.target.closest('#workerList')) e.preventDefault(); }, {passive:false});
+workerOverlay.addEventListener('touchmove', (e) => { if(!e.target.closest('#workerList')) e.preventDefault(); }, {passive:false});

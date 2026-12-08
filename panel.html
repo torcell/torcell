@@ -917,6 +917,9 @@
   .rate-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;}
   .rate-row label{font-size:12.5px;color:var(--text);}
   .rate-row input{width:110px;}
+  /* @@fechas-a-escuadra: los campos de valor fijo de 220px no se encogen (antes un rótulo largo los corría) y la fecha tiene el mismo alto y marco que los otros campos */
+  .rate-row > [style*="width:220px"]{flex:0 0 220px;}
+  .rate-row input[type=date]{box-sizing:border-box;height:31px;background:var(--panel);border:1px solid var(--border-strong);color:var(--text);padding:7px 9px;border-radius:var(--radius);font-size:13px;font-family:inherit;outline:none;}
   .rate-row input[type=checkbox]{width:18px;height:18px;flex:none;}
   /* ===== precios por trabajador ===== */
   .rt-tit{font-size:12.5px;font-weight:700;color:var(--text);margin:14px 0 2px;}
@@ -941,6 +944,8 @@
   .worker-row:last-child{border-bottom:none;}
   .worker-row .wname{font-size:13.5px;font-weight:600;flex:1;color:var(--text);display:flex;align-items:center;gap:6px;}
   .worker-row .wcontrols{display:flex;gap:8px;}
+  /* @@desde-a-escuadra: la fecha "desde" va en la misma fila de controles, con el mismo ancho en todos para que se vea a escuadra */
+  .worker-row .wdesde{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;flex:0 0 130px;padding:0 9px;border:1px solid var(--border);background:var(--soft,transparent);font-size:12px;color:var(--sub);white-space:nowrap;}
   .worker-row select{min-width:130px;}
   .rename-btn{border:1px solid var(--border-strong);background:var(--panel);color:var(--sub);font-size:10.5px;padding:2px 6px;cursor:pointer;border-radius:var(--radius);}
   .rename-btn:disabled{opacity:.45;cursor:not-allowed;}
@@ -1131,8 +1136,23 @@
 
   /* @@trabajadores-en-pagina: prueba, reemplaza la ventana flotante por una vista dentro de la misma página (se puede volver atrás si no resulta) */
   #workerOverlay{position:static;background:none;display:none;padding:0;z-index:auto;margin-bottom:20px;}
-  #workerOverlay.show{display:block;animation:none;}
-  #workerOverlay .modal{display:flex;flex-direction:column;max-height:none;max-width:980px;margin:0 auto;width:100%;box-shadow:none;animation:none;}
+  #workerOverlay.show{display:block;}
+  #workerOverlay .modal{display:flex;flex-direction:column;max-height:none;max-width:980px;margin:0;flex:1 1 auto;min-width:0;width:auto;box-shadow:none;animation:none;}
+  /* @@trabajadores-botones-lado: modal a la izquierda y botones fijos al costado derecho */
+  #workerOverlay .wk-pagina{display:flex;align-items:flex-start;gap:14px;max-width:1000px;margin:0 auto;}
+  #workerOverlay .wk-lado{position:sticky;top:12px;display:flex;flex-direction:column;gap:8px;width:190px;flex:0 0 190px;}
+  #workerOverlay .wk-lado .btn{width:100%;}
+  @media (max-width:720px){
+    #workerOverlay .wk-pagina{flex-direction:column;align-items:stretch;gap:0;}
+    #workerOverlay .wk-lado{order:2;position:sticky;top:auto;bottom:0;z-index:5;flex-direction:row;width:auto;flex:none;gap:6px;padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px));background:var(--bg);}
+    #workerOverlay .wk-lado .btn{flex:1 1 0;min-width:0;padding-left:6px;padding-right:6px;}
+  }
+  /* @@transicion-vistas: la vista entra y sale con un desvanecido corto, nada aparece de golpe */
+  @keyframes wkEntra{from{opacity:0;}to{opacity:1;}}
+  #workerOverlay.show{animation:wkEntra .22s ease both;}
+  #workerOverlay.show.wk-saliendo{opacity:0;transition:opacity .16s ease;animation:none;}
+  body.wk-volviendo #toolbarFiltros,body.wk-volviendo #content,body.wk-volviendo #stats,body.wk-volviendo #porTrabajador{animation:wkEntra .24s ease both;}
+  @media (prefers-reduced-motion:reduce){#workerOverlay.show,body.wk-volviendo #toolbarFiltros,body.wk-volviendo #content,body.wk-volviendo #stats,body.wk-volviendo #porTrabajador{animation:none;}#workerOverlay.show.wk-saliendo{transition:none;}}
   #workerVolverBtn{margin-bottom:10px;}
   /* se oculta lo demás del panel mientras se ve "Gestionar trabajadores" como página */
   body.vista-trabajadores #toolbarFiltros,
@@ -1905,6 +1925,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 </div>
 
 <div class="overlay" id="workerOverlay">
+  <div class="wk-pagina">
   <div class="modal" style="max-width:780px;">
     <button class="btn small" id="workerVolverBtn" type="button">◀ Volver</button>
     <h3>Gestionar trabajadores</h3>
@@ -1920,7 +1941,9 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
       <label class="wk-chk"><input type="checkbox" id="wkFin"> Finiquitados al final</label>
     </div>
     <div id="workerList"></div>
-    <div class="actions"><button class="btn" id="workerGuardarSolo" type="button">Guardar</button><button class="btn primary" id="workerGuardarCerrar">Guardar y volver</button><button class="btn" id="workerCerrarSin" type="button">Volver sin guardar</button></div>
+  </div>
+  <!-- @@trabajadores-botones-lado: los botones de guardar van al costado y se quedan a la vista al bajar -->
+  <div class="wk-lado"><button class="btn" id="workerGuardarSolo" type="button">Guardar</button><button class="btn primary" id="workerGuardarCerrar" type="button">Guardar y volver</button><button class="btn" id="workerCerrarSin" type="button">Volver sin guardar</button></div>
   </div>
 </div>
 
@@ -2228,7 +2251,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.74.20';
+const APP_VERSION = '0.74.21';
 const BACKEND_REQUERIDO = 151;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -4233,8 +4256,9 @@ function renderWorkerPanel(){
     const ini = iniDe(w);
     return `
     <div class="worker-row">
-      <div class="wname">${esc(nomVis(w))}${ini ? `<small>desde ${ini.split('-').reverse().join('-')}</small>` : ''}</div>
+      <div class="wname">${esc(nomVis(w))}</div>
       <div class="wcontrols">
+        <span class="wdesde" title="Fecha de ingreso">${ini ? 'Desde ' + ini.split('-').reverse().join('-') : 'Sin fecha'}</span>
         <select data-worker="${esc(w)}" data-field="especialidad">
           <option value="ceramista" ${ws.especialidad==='ceramista'?'selected':''}>Ceramista</option>
           <option value="fraguador" ${ws.especialidad==='fraguador'?'selected':''}>Fraguador</option>
@@ -8606,6 +8630,23 @@ function wkMostrarPagina(si){
   // @@trabajadores-en-pagina: al abrir, la vista baja hasta el título y la lista; al volver, sube
   if(si) workerOverlay.scrollIntoView({block: 'start'}); else window.scrollTo({top: 0});
 }
+// @@transicion-vistas: cierra la vista con desvanecido y recién después muestra el panel (que también entra con desvanecido)
+let wkCerrando = false;
+function wkCerrarVista(){
+  if(workerOverlay._mantener){ workerOverlay._mantener = false; return false; }   // "Guardar" se queda en la vista
+  if(wkCerrando) return false;
+  wkCerrando = true;
+  workerOverlay.classList.add('wk-saliendo');
+  setTimeout(() => {
+    workerOverlay.classList.remove('show', 'wk-saliendo');
+    document.body.classList.add('wk-volviendo');
+    wkMostrarPagina(false);
+    setTimeout(() => document.body.classList.remove('wk-volviendo'), 320);
+    wkCerrando = false;
+    wkVaciarPend();
+  }, 170);
+  return true;
+}
 let wkSnap = null, wkQuitados = [];
 function wkTomarSnap(){ wkSnap = JSON.stringify({ws: workerStatus}); wkQuitados = []; }
 // @@gestionar-sin-lag: dentro de la ventana no se redibuja el panel de atrás en cada clic; se hace una sola vez al cerrar o guardar
@@ -8620,10 +8661,8 @@ document.getElementById('toggleWorkerPanel').addEventListener('click', () => {
 });
 document.getElementById('workerGuardarCerrar').addEventListener('click', () => {
   scheduleSave(); saveNow();
-  closeOverlayAnimated(workerOverlay);
-  wkMostrarPagina(false);
   wkTomarSnap();
-  wkVaciarPend();
+  wkCerrarVista();
 });
 document.getElementById('workerGuardarSolo').addEventListener('click', () => guardarMantener(workerOverlay, 'workerGuardarCerrar'));
 // Volver / Cerrar: deshace lo editado en la vista (lo ya quitado no vuelve)
@@ -8635,9 +8674,7 @@ function wkVolverSinGuardar(){
     wkQuitados.forEach(n => { delete workerStatus[n]; });
     rebuildWorkerList(); wkPend = true;
   }
-  closeOverlayAnimated(workerOverlay);
-  wkMostrarPagina(false);
-  wkVaciarPend();
+  wkCerrarVista();
 }
 document.getElementById('workerCerrarSin').addEventListener('click', wkVolverSinGuardar);
 document.getElementById('workerVolverBtn').addEventListener('click', wkVolverSinGuardar);
