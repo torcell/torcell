@@ -916,6 +916,17 @@
   .modal .actions > .btn:first-child:nth-last-child(3), .modal .actions > .btn:first-child:nth-last-child(3) ~ .btn{flex:1 1 0;min-width:0;}
   .rate-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;}
   .rate-row label{font-size:12.5px;color:var(--text);}
+  /* @@datos-ordenado: "Datos del trabajador" en secciones, con los comentarios como ayuda al pasar el cursor */
+  .ds-sec{display:flex;align-items:center;gap:4px;margin:18px 0 10px;padding-bottom:5px;border-bottom:1px solid var(--border);font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--sub);}
+  .ds-sec:first-child{margin-top:2px;}
+  .ds-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 4px;}
+  .ds-tile{border:1px solid var(--border);background:var(--soft);padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0;}
+  .ds-tile small{font-size:11px;color:var(--sub);}
+  .ds-tile b{font-size:15px;font-weight:700;overflow-wrap:anywhere;}
+  .ayuda-tip{position:relative;display:inline-flex;vertical-align:middle;margin-left:5px;color:var(--sub);cursor:help;font-size:13px;outline:none;text-transform:none;letter-spacing:0;font-weight:400;}
+  .ayuda-tip::after{content:attr(data-tip);position:absolute;left:-6px;top:calc(100% + 6px);z-index:30;width:max-content;max-width:230px;padding:7px 9px;background:var(--panel);border:1px solid var(--border-strong);box-shadow:0 4px 14px rgba(0,0,0,.22);color:var(--text);font-size:11.5px;line-height:1.35;white-space:normal;opacity:0;visibility:hidden;transition:opacity .12s ease;pointer-events:none;}
+  .ayuda-tip:hover::after,.ayuda-tip:focus::after{opacity:1;visibility:visible;}
+  .ayuda-tip:hover,.ayuda-tip:focus{color:var(--accent);}
   .rate-row input{width:110px;}
   /* @@fechas-a-escuadra: los campos de valor fijo de 220px no se encogen (antes un rótulo largo los corría) y la fecha tiene el mismo alto y marco que los otros campos */
   .rate-row > [style*="width:220px"]{flex:0 0 220px;}
@@ -2263,7 +2274,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.74.24';
+const APP_VERSION = '0.74.25';
 const BACKEND_REQUERIDO = 151;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -4345,32 +4356,34 @@ function renderWorkerDocsList(worker){
 
 function openWorkerDatosModal(worker){
   const ws = workerStatus[worker] || defaultWorkerEntry(worker);
+  const campo = (id, rotulo, val, tip) => `<div class="rate-row"><label>${rotulo}${tip ? ayudaTip(tip) : ''}</label><input type="text" id="${id}" style="width:220px;" value="${esc(val||'')}"></div>`;
   const bodyHtml = `
-    <div class="rate-row"><label>Nombre</label><input type="text" id="datosNombre" maxlength="60" style="width:220px;" value="${esc(worker)}"></div>
+    <div class="ds-sec">Datos personales</div>
+    <div class="rate-row"><label>Nombre${ayudaTip(`El PIN de acceso de ${worker} se agrega directo en la pestaña "Usuarios" de la base de datos (PIN, Nombre = "${worker}" exacto, Rol = 3).`)}</label><input type="text" id="datosNombre" maxlength="60" style="width:220px;" value="${esc(worker)}"></div>
+    ${campo('datosRut', 'RUT', ws.rut)}
+    ${campo('datosNacionalidad', 'Nacionalidad', ws.nacionalidad)}
+    ${campo('datosDireccion', 'Dirección', ws.direccion)}
+    ${campo('datosTelefono', 'Teléfono', ws.telefono)}
+    ${campo('datosCorreo', 'Correo', ws.correo)}
+
+    <div class="ds-sec">Contrato</div>
+    ${controlesIngreso(ws, {bloqueado:true})}
     <div class="rate-row"><label>AFP</label><select id="datosAfp" style="width:220px;">
       <option value="" ${!ws.afp || ws.afp==='No especificada' ? 'selected' : ''}>Elegir AFP</option>
       ${AFP_OPTIONS.map(a => `<option value="${esc(a)}" ${ws.afp===a?'selected':''}>${esc(a)}</option>`).join('')}
     </select></div>
-    ${controlesIngreso(ws, {bloqueado:true})}
+
+    <div class="ds-sec">Asistencia${ayudaTip('P cuenta como 1 día y medio día como 0,5. El domingo no se cuenta. El sábado es dato suelto, no se suma al total ni al mes. Todo esto lo entrega la asistencia, no se escribe a mano.')}</div>
     ${ultimoDiaHtml(worker)}
-    <p style="margin:2px 0 8px;font-size:11px;color:var(--sub);">Fuera de las fechas de ingreso y finiquito no cuenta en el rendimiento ni en los promedios. Vacío = sin límite.</p>
     ${diasTrabajadosHtml()}
-    <div class="rate-row"><label>RUT</label><input type="text" id="datosRut" style="width:220px;" value="${esc(ws.rut||'')}"></div>
-    <div class="rate-row"><label>Teléfono</label><input type="text" id="datosTelefono" style="width:220px;" value="${esc(ws.telefono||'')}"></div>
-    <div class="rate-row"><label>Correo</label><input type="text" id="datosCorreo" style="width:220px;" value="${esc(ws.correo||'')}"></div>
-    <div class="rate-row"><label>Nacionalidad</label><input type="text" id="datosNacionalidad" style="width:220px;" value="${esc(ws.nacionalidad||'')}"></div>
-    <div class="rate-row"><label>Dirección</label><input type="text" id="datosDireccion" style="width:220px;" value="${esc(ws.direccion||'')}"></div>
 
-    <p style="margin:14px 0 6px;font-size:11.5px;color:var(--sub);">El PIN de acceso de ${esc(worker)} se agrega directo en la pestaña "Usuarios" de la base de datos (PIN, Nombre = "${esc(worker)}" exacto, Rol = 3).</p>
+    <div class="ds-sec">Precio</div>
+    <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;margin-bottom:10px;"><input type="checkbox" id="datosVePrecioReal" ${ws.vePrecioReal?'checked':''}> Ve su precio real${ayudaTip('Precio que ve este trabajador si inicia sesión. Si no está marcado, ve el precio base.')}</label>
+    <div class="rate-row"><label>Tarifa propia ($/m²)${ayudaTip('Solo Cerámica, opcional. Vacío = precio base.')}</label><input type="text" inputmode="decimal" autocomplete="off" data-dinero id="datosTarifaPropia" style="width:220px;" value="${esc(milesTxt(ws.tarifaPropia||''))}" placeholder="precio base"></div>
 
-    <p style="margin:14px 0 6px;font-size:12.5px;color:var(--text);">Precio que ve este trabajador si inicia sesión</p>
-    <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:8px;"><input type="checkbox" id="datosVePrecioReal" ${ws.vePrecioReal?'checked':''}> Puede ver su precio real (si no, ve el precio base)</label>
-    <div class="rate-row"><label>Tarifa propia Cerámica ($/m², opcional)</label><input type="text" inputmode="decimal" autocomplete="off" data-dinero id="datosTarifaPropia" style="width:220px;" value="${esc(milesTxt(ws.tarifaPropia||''))}" placeholder="vacío = precio base"></div>
-
-    <p style="margin:14px 0 6px;font-size:12.5px;color:var(--text);">Archivos (foto carnet, contrato, etc.)</p>
+    <div class="ds-sec">Archivos${ayudaTip('Foto carnet, contrato, etc. Se guardan solo en este navegador, no en la base de datos. Si limpias el navegador o cambias de equipo, se pierden: usa "Exportar datos" para respaldarlos.')}</div>
     <div id="datosDocsList"></div>
     <input type="file" id="datosFileInput" accept="image/*,application/pdf" style="margin-top:6px;">
-    <p style="font-size:11px;color:#a97e00;margin:6px 0 0;">Esto se guarda solo en este navegador/panel (no se sube a la base de datos, los archivos pesan mucho para eso). Si limpias el navegador o cambias de equipo, se pierden — usa "Exportar datos" si quieres respaldarlos.</p>
   `;
   openInputModal(`Datos de ${worker}`, bodyHtml, () => {
     workerStatus[worker] = workerStatus[worker] || defaultWorkerEntry(worker);
@@ -4442,35 +4455,36 @@ document.addEventListener('click', (e) => {
 // ===== Nuevo trabajador =====
 // @@ingreso-bloqueado: en "Datos del trabajador" (bloqueado:true) el Cargo y la Fecha de ingreso ya no se editan aquí,
 // los trae el contrato (Generador de contratos); si hay que rectificarlos se cambian directo en la base de datos.
+// @@datos-ordenado: el comentario sale al pasar el cursor (o al tocar el icono en el celular)
+const ayudaTip = txt => `<span class="ayuda-tip" tabindex="0" role="img" aria-label="${esc(txt)}" data-tip="${esc(txt)}"><i class="ic ic-ayuda"></i></span>`;
 function controlesIngreso(ws, opts){
   const bloqueado = !!(opts && opts.bloqueado);
   const cargoTxt = (CARGOS.find(c => c[0] === ws.especialidad) || [,'Sin cargo'])[1];
   const cargoHtml = bloqueado
-    ? `<div class="rate-row"><label>Cargo</label><span style="width:220px;display:inline-block;font-weight:600;">${esc(cargoTxt)}</span></div>`
+    ? `<div class="rate-row"><label>Cargo${ayudaTip('Cargo y fecha de ingreso los trae el contrato; para rectificarlos hay que cambiarlos en la base de datos.')}</label><span style="width:220px;display:inline-block;font-weight:600;">${esc(cargoTxt)}</span></div>`
     : `<div class="rate-row"><label>Cargo</label><select id="nwCargo" style="width:220px;">${CARGOS.map(c => `<option value="${c[0]}" ${ws.especialidad===c[0]?'selected':''}>${c[1]}</option>`).join('')}</select></div>`;
   const ingresoHtml = bloqueado
-    ? `<div class="rate-row"><label>Fecha de ingreso (contrato)</label><span style="width:220px;display:inline-block;font-weight:600;">${ws.inicio ? fechaDMY(ws.inicio) : 'Sin fecha'}</span></div>`
+    ? `<div class="rate-row"><label>Fecha de ingreso</label><span style="width:220px;display:inline-block;font-weight:600;">${ws.inicio ? fechaDMY(ws.inicio) : 'Sin fecha'}</span></div>`
     : `<div class="rate-row"><label>Fecha de ingreso (contrato)</label><input type="date" id="nwInicio" style="width:220px;" value="${esc(ws.inicio||'')}"></div>`;
   return `
     ${cargoHtml}
     ${ingresoHtml}
-    ${bloqueado ? '<p style="margin:2px 0 8px;font-size:11px;color:var(--sub);">Cargo y fecha de ingreso los trae el contrato; para rectificarlos hay que cambiarlos en la base de datos.</p>' : ''}
     <div class="rate-row"><label>Método de entrada</label><select id="nwMetodo" style="width:220px;"><option value="">Elegir</option>${METODOS_ENTRADA.map(m => `<option ${ws.ingreso===m?'selected':''}>${esc(m)}</option>`).join('')}</select></div>
-    <div class="rate-row"><label>Fecha de finiquito</label><input type="date" id="nwFin" style="width:220px;" value="${esc(ws.fin||'')}"></div>`;
+    <div class="rate-row"><label>Fecha de finiquito${bloqueado ? ayudaTip('Fuera de las fechas de ingreso y finiquito no cuenta en el rendimiento ni en los promedios. Vacío = sin límite.') : ''}</label><input type="date" id="nwFin" style="width:220px;" value="${esc(ws.fin||'')}"></div>`;
 }
 function ultimoDiaHtml(w){
   const u = ULT_DIA_TRAB[w];
-  return `<div class="rate-row"><label>Último día trabajado</label><span style="width:220px;display:inline-block;font-weight:600;">${u ? fechaDMY(u) : 'Sin asistencia registrada'}</span></div>
-    <p style="margin:2px 0 8px;font-size:11px;color:var(--sub);">Lo entrega la asistencia, no se escribe a mano.</p>`;
+  return `<div class="rate-row"><label>Último día trabajado${ayudaTip('Lo entrega la asistencia, no se escribe a mano.')}</label><span style="width:220px;display:inline-block;font-weight:600;">${u ? fechaDMY(u) : 'Sin asistencia registrada'}</span></div>`;
 }
 // @@dias-trabajados: "días trabajados en total" y "del último mes", al lado de "Último día trabajado"
 // @@sabado-dato-suelto: el domingo no cuenta en nada; el sábado se muestra aparte como dato suelto, no se suma al total/mes
 function diasTrabajadosHtml(){
-  return `<div class="rate-row"><label>Días trabajados en total</label><span style="width:220px;display:inline-block;font-weight:600;" id="datosDiasTotal">Cargando…</span></div>
-    <div class="rate-row"><label>Días trabajados el último mes</label><span style="width:220px;display:inline-block;font-weight:600;" id="datosDiasMes">Cargando…</span></div>
-    <div class="rate-row"><label>Sábados trabajados</label><span style="width:220px;display:inline-block;font-weight:600;" id="datosDiasSabTotal">Cargando…</span></div>
-    <div class="rate-row"><label>Sábados el último mes</label><span style="width:220px;display:inline-block;font-weight:600;" id="datosDiasSabMes">Cargando…</span></div>
-    <p style="margin:2px 0 8px;font-size:11px;color:var(--sub);">P cuenta como 1 día y medio día como 0,5. El domingo no se cuenta. El sábado es dato suelto, no se suma al total ni al mes. Lo entrega la asistencia, no se escribe a mano.</p>`;
+  return `<div class="ds-tiles">
+    <div class="ds-tile"><small>Días trabajados · total</small><b id="datosDiasTotal">Cargando…</b></div>
+    <div class="ds-tile"><small>Días trabajados · último mes</small><b id="datosDiasMes">Cargando…</b></div>
+    <div class="ds-tile"><small>Sábados · total</small><b id="datosDiasSabTotal">Cargando…</b></div>
+    <div class="ds-tile"><small>Sábados · último mes</small><b id="datosDiasSabMes">Cargando…</b></div>
+  </div>`;
 }
 function actualizarDiasTrabajadosModal(worker){
   cargarResumenAsistTrab().then(res => {
