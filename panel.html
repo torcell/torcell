@@ -1686,7 +1686,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 <script>try{if(sessionStorage.getItem('cargaEntrando')==='1')document.getElementById('cgV3').className='cg3 cgquieta';}catch(e){}</script>
 <script src="carga.js?v=12"></script>
 <script src="comun.js?v=5"></script><!-- @@comun -->
-<script src="rendimiento.js?v=30" defer></script><!-- @@rendimiento-comun -->
+<script src="rendimiento.js?v=31" defer></script><!-- @@rendimiento-comun -->
 <script>if(!window.CargaPagina){var o=document.getElementById('cargaGlobal');if(o)o.style.display='none';window.CargaPagina={el:null,cortar:function(){},espera:function(){},hecho:function(){},mensaje:function(){},fin:function(){return Promise.resolve();},error:function(d){if(d)location.replace(d);return Promise.resolve();},salir:function(d){if(d)location.replace(d);return Promise.resolve();}};window.salirConError=function(d){if(d)location.replace(d);};}</script>
 <div id="cielo" aria-hidden="true"></div>
 <div id="ramas" aria-hidden="true"></div>
@@ -2277,7 +2277,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.78.2';
+const APP_VERSION = '0.78.3';
 const BACKEND_REQUERIDO = 151;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -9892,8 +9892,9 @@ function proyCalcular(extraM2){
   // @@proyeccion-por-trabajador: cada ceramista aporta con su propio m² por jornada y su propia asistencia; el equipo es la suma
   const D = PROY_EST.datos, hAy = habiles(ini, ayer) || 1;
   const todos = D && Array.isArray(D.trabajadores) ? D.trabajadores.filter(w => w.especialidad !== 'fraguador' && !esPropio(w.nombre)) : [];
-  const wsum = (nom, a, b) => { let t = 0; const o = wdia[nom] || {}; for(let d = a; d <= b; d = proySuma(d, 1)) t += o[d] || 0; return t; };
-  const wjor = (w, a, b) => { let t = 0, th = 0; (w.asistencia || []).forEach(x => { if(x.d >= a && x.d <= b){ const v = rdJornada(x); t += v; if(proyHabil(x.d)) th += v; } }); return {t, th}; };
+  // @@proy-solo-dias-con-asistencia: los m² de un ceramista cuentan solo los días que tiene asistencia registrada (sin eso no hay jornada con qué dividir); la asistencia se mide sobre los días registrados
+  const wsum = (w, a, b) => { let t = 0; const o = wdia[w.nombre] || {}; (w.asistencia || []).forEach(x => { if(x.d >= a && x.d <= b) t += o[x.d] || 0; }); return t; };
+  const wjor = (w, a, b) => { let t = 0, th = 0, rh = 0; (w.asistencia || []).forEach(x => { if(x.d >= a && x.d <= b){ const v = rdJornada(x); t += v; if(proyHabil(x.d)){ th += v; rh++; } } }); return {t, th, rh}; };
   const escala = todos.some(w => wjor(w, ini, ayer).t > 0);
   const nHoy = activosDelArea('Cerámica').length;
   let trabs = [], mpjProm = 0, pProm = 0, ritmo = 0;
@@ -9901,14 +9902,14 @@ function proyCalcular(extraM2){
   if(escala){
     const act = todos.filter(w => w.activo !== false && !(w.inicio && w.inicio > hoy) && !(w.fin && w.fin < hoy));
     let sm = 0, sj = 0, sp = 0, np = 0;
-    act.forEach(w => { const J = wjor(w, ini, ayer), m = wsum(w.nombre, ini, ayer); trabs.push({nombre: w.nombre, m, j: J.t, p: J.th / hAy, mpj: J.t > 0 ? m / J.t : null}); if(J.t > 0){ sm += m; sj += J.t; sp += J.th / hAy; np++; } });
+    act.forEach(w => { const J = wjor(w, ini, ayer), m = wsum(w, ini, ayer), pw = J.rh ? J.th / J.rh : 0; trabs.push({nombre: w.nombre, m, j: J.t, p: pw, mpj: J.t > 0 ? m / J.t : null}); if(J.t > 0){ sm += m; sj += J.t; sp += pw; np++; } });
     mpjProm = sj ? sm / sj : 0; pProm = np ? sp / np : 0;
     trabs.forEach(t => { t.nuevo = t.mpj == null; if(t.nuevo){ t.mpj = mpjProm; t.p = pProm; } t.on = !PROY_EST.off[t.nombre]; t.dia = t.mpj * t.p; });
     ritmo = trabs.reduce((a, t) => a + (t.on ? t.dia : 0), 0) + PROY_EST.x * mpjProm * pProm;
     // semanas: cuánto se alejó cada semana del ritmo normal por jornada (esa variación se aplica al ritmo del equipo de hoy)
-    const mV = todos.reduce((a, w) => a + wsum(w.nombre, ini, ayer), 0), jV = todos.reduce((a, w) => a + wjor(w, ini, ayer).t, 0), base0 = jV ? mV / jV : 0;
+    const mV = todos.reduce((a, w) => a + wsum(w, ini, ayer), 0), jV = todos.reduce((a, w) => a + wjor(w, ini, ayer).t, 0), base0 = jV ? mV / jV : 0;
     for(let l = proySuma(proyLunes(hoy), -7); semanas.length < 8 && primero && l > proyLunes(primero); l = proySuma(l, -7)){
-      const l6 = proySuma(l, 6), mw = todos.reduce((a, w) => a + wsum(w.nombre, l, l6), 0), jw = todos.reduce((a, w) => a + wjor(w, l, l6).t, 0);
+      const l6 = proySuma(l, 6), mw = todos.reduce((a, w) => a + wsum(w, l, l6), 0), jw = todos.reduce((a, w) => a + wjor(w, l, l6).t, 0);
       if(jw > 0 && base0 > 0) semanas.unshift({l, r: ritmo * (mw / jw) / base0});
     }
   } else {

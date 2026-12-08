@@ -587,7 +587,7 @@ function renderRendimiento(raiz, datos, esc, opc){
     $('rdSelD').style.display = vista === 'dia' ? '' : 'none'; $('rdSelW').style.display = vista === 'semana' ? '' : 'none'; $('rdSelM').style.display = vista === 'mes' ? '' : 'none';
     let desde, hasta, titulo, sub = '';
     if(vista === 'dia'){ const f = $('rdDia').value || hoy, d = rdFecha(f); desde = hasta = f; titulo = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'][d.getUTCDay()] + ' ' + d.getUTCDate() + ' de ' + RD_MES[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); sub = d.getUTCDay() === 0 ? 'Los domingos no se registra asistencia.' : ''; }
-    else if(vista === 'semana'){ const l = $('rdSem').value, w = infoSem(l); desde = l; hasta = rdSuma(l, 6); titulo = 'Semana ' + w.n + ' · ' + w.rango + w.tag; sub = w.nota; }
+    else if(vista === 'semana'){ const l = $('rdSem').value, w = infoSem(l); desde = l; hasta = rdSuma(l, 6); titulo = 'Semana ' + w.n + ' · ' + w.rango + w.tag; sub = w.nota + (l === hoyLun ? (w.nota ? ' · ' : '') + 'Semana en curso: solo cuentan los días que van.' : ''); }
     else if(vista === 'mes'){ const m = $('rdMes').value; desde = m + '-01'; hasta = m + '-31'; titulo = RD_MES[Number(m.substring(5)) - 1] + ' ' + m.substring(0, 4); sub = 'Suma por la fecha real de cada día: las semanas que mezclan dos meses se reparten día a día.'; }
     else { desde = '0000-01-01'; hasta = '9999-12-31'; titulo = 'Total acumulado'; sub = 'Desde la semana ' + 1 + ' (' + fd(primera) + ') hasta hoy · ' + todasSem.length + ' semanas.'; }
     titulo = etq + ' · ' + titulo;
@@ -633,7 +633,7 @@ function renderRendimiento(raiz, datos, esc, opc){
     };
     const ord = filas.slice().sort((a, b) => (b.pct == null ? -1 : b.pct) - (a.pct == null ? -1 : a.pct) || b.r.m2 - a.r.m2);
     out.innerHTML = '<div class="rd-tit">' + esc(titulo) + '</div>' + (sub ? '<div class="rd-sub">' + esc(sub) + '</div>' : '')
-      + '<div class="rd-res"><div><b>' + fmt(totM2) + ' m²</b><span>del equipo en el período</span></div><div><b>' + fmt(prom) + ' m²</b><span>promedio por día trabajado</span></div><div><b>' + (asEq == null ? '—' : Math.round(asEq) + '%') + '</b><span>asistencia del equipo' + (asEq == null ? ' (sin registrar)' : '') + '</span></div></div>'
+      + '<div class="rd-res"><div><b>' + fmt(totM2) + ' m²</b><span>del equipo en el período</span></div><div><b>' + (totDias ? fmt(prom) + ' m²' : '—') + '</b><span>promedio por día trabajado' + (totDias ? '' : ' (sin asistencia registrada)') + '</span></div><div><b>' + (asEq == null ? '—' : Math.round(asEq) + '%') + '</b><span>asistencia del equipo' + (asEq == null ? ' (sin registrar)' : '') + '</span></div></div>'
       + (topD ? '<div class="rd-res"><div><b>' + fmt(topD.mm.dia.max) + ' m²</b><span>máximo en un día · ' + esc(topD.nombre) + ' (' + fd(topD.mm.dia.maxK) + ')</span></div><div><b>' + fmt(botD.mm.dia.min) + ' m²</b><span>mínimo en un día · ' + esc(botD.nombre) + ' (' + fd(botD.mm.dia.minK) + ')</span></div></div>' : '')
       + '<div class="rd-dest">'
       + (conPct.length ? '<div class="rd-d ok"><small>Más rinde</small><b>' + esc(conPct[0].nombre) + '</b><span>' + fmt(conPct[0].r.porDia) + ' m² por día</span></div><div class="rd-d bad"><small>Menos rinde</small><b>' + esc(conPct[conPct.length - 1].nombre) + '</b><span>' + fmt(conPct[conPct.length - 1].r.porDia) + ' m² por día</span></div>' : '')
