@@ -1445,6 +1445,18 @@
 .as-ley i.sw{display:inline-flex;width:20px;height:20px;align-items:center;justify-content:center;color:#fff;margin-right:5px;vertical-align:middle;}
 .as-ley i.sw.p{background:var(--ok,#43a047);}.as-ley i.sw.s{background:var(--warn,#d99a00);}
 .as-nota{font-size:12px;color:var(--sub);margin:4px 0 0;}
+/* @@asistencia-compacta: en PC las casillas son rectángulos bajos, no cuadrados grandes */
+.as-sem tbody tr:hover th.nom,.as-sem tbody tr:hover td{background-color:rgba(127,127,127,.07);}
+.as-sem th.fer,.as-sem thead th.fer small{color:var(--sub);opacity:.55;cursor:default;}
+.as-c.fer:disabled{background:repeating-linear-gradient(135deg,rgba(127,127,127,.22) 0 2px,transparent 2px 7px);}
+@media(min-width:561px){
+  .as-sem{--cs:46px;}
+  .as-c{aspect-ratio:auto;height:30px;font-size:14px;}
+  .as-sem tbody th.nom{padding:2px 10px;font-size:13px;}
+  .as-sem thead th{padding:3px 0;}
+  .as-fila{padding:5px 0;}
+  .as-seg button{padding:4px 10px;}
+}
 /* @@asistencia-mes: tabla resumen de días asistidos por mes */
 .as-mes{width:100%;border-collapse:collapse;}
 .as-mes th,.as-mes td{border:1px solid var(--border);padding:6px 8px;text-align:center;font-size:13px;}
@@ -2277,7 +2289,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.78.4';
+const APP_VERSION = '0.78.5';
 const BACKEND_REQUERIDO = 151;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -7737,15 +7749,15 @@ async function abrirAsistencia(){
     if(dias.filter(f => f <= hoy).every(f => ASIST_OK[f]) && !hayReg) h += '<div class="as-aviso as-sinreg">Sin registro de asistencia en esta semana</div>';
     if(!filas.length) h += '<div class="as-aviso">No hay trabajadores activos.</div>';
     else {
-      h += '<table class="as-sem"><colgroup><col>' + dias.map(() => '<col class="cd">').join('') + '</colgroup><thead><tr><th class="nom0"></th>' + dias.map(f => '<th data-f="' + f + '" class="' + (f === hoy ? 'hoy' : '') + '" title="Ver el día"><b>' + Number(f.slice(8)) + '</b><small>' + DC[dow(f)] + '</small></th>').join('') + '</tr></thead><tbody>'
+      h += '<table class="as-sem"><colgroup><col>' + dias.map(() => '<col class="cd">').join('') + '</colgroup><thead><tr><th class="nom0"></th>' + dias.map(f => '<th data-f="' + f + '" class="' + (f === hoy ? 'hoy' : '') + (esFeriado(f) ? ' fer' : '') + '" title="' + (esFeriado(f) ? 'Feriado' : 'Ver el día') + '"><b>' + Number(f.slice(8)) + '</b><small>' + DC[dow(f)] + '</small></th>').join('') + '</tr></thead><tbody>'
         + filas.map((n, i) => '<tr><th class="nom">' + esc(nomVis(n)) + '</th>' + dias.map(f => {
-            const x = est(f, n), fut = f > hoy || !vigente(n, f), blq = !fut && f !== hoy && !otrosDias;
-            return '<td><button type="button" class="as-c ' + (x.e ? 'on-' + x.e : '') + (fut ? ' fut' : '') + (blq ? ' blq' : '') + '" data-f="' + f + '" data-i="' + i + '"' + (fut || blq ? ' disabled' : '') + ' aria-label="' + esc(n) + ' ' + f + '">' + ico(x.e) + '</button></td>';
+            const x = est(f, n), fer = esFeriado(f), fut = f > hoy || fer || !vigente(n, f), blq = !fut && f !== hoy && !otrosDias;
+            return '<td><button type="button" class="as-c ' + (x.e ? 'on-' + x.e : '') + (fer ? ' fer' : (fut ? ' fut' : '')) + (blq ? ' blq' : '') + '" data-f="' + f + '" data-i="' + i + '"' + (fut || blq ? ' disabled' : '') + ' aria-label="' + esc(n) + ' ' + f + '">' + ico(x.e) + '</button></td>';
           }).join('') + '</tr>').join('')
         + '</tbody><tfoot><tr><th>Presentes</th>' + dias.map(f => '<td data-cp="' + f + '"></td>').join('') + '</tr><tr><th>Medio día</th>' + dias.map(f => '<td data-cs="' + f + '"></td>').join('') + '</tr></tfoot></table>'
         + (atras ? '<label class="as-hab"><input type="checkbox" id="asHab"' + (otrosDias ? ' checked' : '') + '>Habilitar marcar otros días</label>' : '')
         + '<div class="as-ley"><span><i class="sw p"><i class="ic ic-ok"></i></i>Presente</span><span><i class="sw s"><i class="ic ic-prohibido"></i></i>Medio día</span></div>'
-        + '<p class="as-nota">Solo se marca el día de hoy; para marcar otros días activa el check. Toca una casilla para cambiar: vacío → Presente → Medio día → vacío. Toca el número del día para ver ese día (motivo y hora de salida). Sábado: marca solo a quienes fueron.</p>';
+        + '<p class="as-nota">Solo se marca el día de hoy; para marcar otros días activa el check. Toca una casilla para cambiar: vacío → Presente → Medio día → vacío. Toca el número del día para ver ese día (motivo y hora de salida). Sábado: marca solo a quienes fueron. Feriados: no se marca. A las 23:00, quien no tenga marca ese día queda en falta.</p>';
     }
     h += pieHtml(false);
     cuerpo.innerHTML = h;
@@ -7754,13 +7766,14 @@ async function abrirAsistencia(){
       const c = ASIST_CACHE[f], l = c ? filas.filter(n => c.estado[n] && c.estado[n].e) : [];
       const p = l.filter(n => c.estado[n].e === 'P').length, s = l.filter(n => c.estado[n].e === 'S').length;
       const a = cuerpo.querySelector('[data-cp="' + f + '"]'), b = cuerpo.querySelector('[data-cs="' + f + '"]');
-      if(a) a.textContent = c && f <= hoy ? p : ''; if(b) b.textContent = c && f <= hoy ? s : '';
+      const ver = c && f <= hoy && !esFeriado(f);
+      if(a) a.textContent = ver ? p : ''; if(b) b.textContent = ver ? s : '';
     });
     cuentas();
     cuerpo.querySelector('#asAnt').onclick = () => { fecha = sumar(fecha, -7); irSem(); };
     cuerpo.querySelector('#asSig').onclick = () => { fecha = sumar(fecha, 7); if(fecha > hoy) fecha = hoy; irSem(); };
     cuerpo.querySelector('#asHoy').onclick = () => { fecha = hoy; irSem(); };
-    cuerpo.querySelectorAll('.as-sem thead th[data-f]').forEach(th => th.onclick = () => { if(th.dataset.f > hoy || (!atras && th.dataset.f < hoy)) return; fecha = th.dataset.f; vista = 'dia'; ir(fecha); });
+    cuerpo.querySelectorAll('.as-sem thead th[data-f]').forEach(th => th.onclick = () => { if(th.dataset.f > hoy || esFeriado(th.dataset.f) || (!atras && th.dataset.f < hoy)) return; fecha = th.dataset.f; vista = 'dia'; ir(fecha); });
     const hab = cuerpo.querySelector('#asHab'); if(hab) hab.onchange = () => { otrosDias = hab.checked; pintarSem(); };
     const tabla = cuerpo.querySelector('.as-sem');
     if(tabla) tabla.onclick = ev => {
@@ -7780,7 +7793,7 @@ async function abrirAsistencia(){
   function diasDelMes(y, m){
     const ult = new Date(Date.UTC(y, m, 0)).getUTCDate(), arr = [];
     for(let d = 1; d <= ult; d++) arr.push(y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0'));
-    return arr.filter(f => dow(f) !== 0);   // sin domingos
+    return arr.filter(f => dow(f) !== 0 && !esFeriado(f));   // sin domingos ni feriados
   }
   async function irMes(){
     const clave = mesY + '-' + mesM, dias = diasDelMes(mesY, mesM).filter(f => f <= rdHoy());
@@ -7824,7 +7837,9 @@ async function abrirAsistencia(){
     if(vista === 'mes') return pintarMes();
     const d = dow(fecha), sab = d === 6;
     let h = tabsAs() + '<div class="as-bar"><button class="btn" type="button" id="asAnt"' + (atras ? '' : ' disabled') + '>◀</button><input type="date" id="asFecha" value="' + fecha + '" max="' + rdHoy() + '"' + (atras ? '' : ' min="' + rdHoy() + '"') + '><button class="btn" type="button" id="asSig"' + (fecha >= rdHoy() ? ' disabled' : '') + '>▶</button><button class="btn" type="button" id="asHoy">Hoy</button><span class="as-dia">' + DIAS[d] + '</span></div><div class="as-carga" id="asCarga"><span class="cg"><i></i><span class="ct"></span></span></div>';
+    const fer = esFeriado(fecha);   // @@asistencia-feriado
     if(d === 0) h += '<div class="as-aviso">Los domingos no se registra asistencia.</div>';
+    else if(fer) h += '<div class="as-aviso">Feriado: no se registra asistencia, el día no cuenta.</div>';
     else {
       if(sab) h += '<div class="as-aviso">Sábado: marca solo a quienes fueron. Quien no se marca simplemente no fue (no cuenta como falta).</div>';
       if(ASIST_OK[fecha] && !Object.keys(estado).some(n => estado[n] && estado[n].e) && !asNBuf()) h += '<div class="as-aviso as-sinreg">Sin registro de asistencia</div>';
@@ -7838,7 +7853,7 @@ async function abrirAsistencia(){
         return f + '</div>';
       }).join('') : (ASIST_OK[fecha] ? '<div class="as-aviso">No hay trabajadores activos.</div>' : '');
     }
-    h += pieHtml(d !== 0);
+    h += pieHtml(d !== 0 && !fer);
     cuerpo.innerHTML = h;
     engancharTabs(); actCarga();
     cuerpo.querySelector('#asAnt').onclick = () => ir(sumar(fecha, -1));
@@ -9857,18 +9872,19 @@ function graficoM2Dptos(forzar){
 // Método (el de los profesionales): m² que faltan ÷ m² por día hábil. El ritmo sale de las últimas 4 semanas (20 días hábiles);
 // el rango (optimista / pesimista) sale de las semanas buenas y malas de las últimas 8. Fines de semana y feriados no son días de trabajo.
 // Fuentes: planificación de obra por cantidades (restante ÷ rendimiento) y promedio móvil de 4 semanas como ventana habitual.
-const PROY_FERIADOS = ['2026-12-08', '2026-12-25', '2027-01-01', '2027-03-26', '2027-05-21', '2027-06-21', '2027-06-28', '2027-07-16', '2027-09-17', '2027-10-11', '2027-11-01', '2027-12-08'];   // solo los que caen de lunes a viernes
+const FERIADOS_CL = ['2026-06-29', '2026-07-16', '2026-09-18', '2026-09-19', '2026-10-12', '2026-10-31', '2026-11-01', '2026-12-08', '2026-12-25', '2027-01-01', '2027-03-26', '2027-03-27', '2027-05-01', '2027-05-21', '2027-06-28', '2027-07-16', '2027-09-18', '2027-09-19', '2027-10-11', '2027-10-31', '2027-11-01', '2027-12-08', '2027-12-25'];   // @@feriados: la misma lista que el servidor (FERIADOS_CL); la usan la proyección y la asistencia
+const esFeriado = f => FERIADOS_CL.indexOf(f) >= 0;
 const PROY_OFICIAL = '2027-01-01';   // término oficial de la obra (el mismo que usaba Rendimiento)
 const proyFecha = s => new Date(s + 'T00:00:00Z');
 const proySuma = (s, n) => { const d = proyFecha(s); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().substring(0, 10); };
-const proyHabil = s => { const w = proyFecha(s).getUTCDay(); return w > 0 && w < 6 && PROY_FERIADOS.indexOf(s) < 0; };
+const proyHabil = s => { const w = proyFecha(s).getUTCDay(); return w > 0 && w < 6 && !esFeriado(s); };
 const proyLunes = s => proySuma(s, -((proyFecha(s).getUTCDay() + 6) % 7));
 const proyHoy = () => diaLocalDe(Date.now());
 const proyPct = (arr, q) => { const a = arr.slice().sort((x, y) => x - y), i = (a.length - 1) * q, lo = Math.floor(i); return a[lo] + (a[Math.min(a.length - 1, lo + 1)] - a[lo]) * (i - lo); };
 // @@proyeccion-equipo: el ritmo se saca por ceramista presente (m² ÷ jornadas de la asistencia) y se multiplica por los ceramistas que se pongan; así no depende de cuántos eran antes
 const PROY_EST = {x: 0, off: {}, datos: null, sab: false, sn: 1};   // x: ceramistas extra (con el rendimiento promedio); off: los que se sacan del cálculo   // sab: se trabaja los sábados (medio día, hasta la 1) con sn ceramistas
 // @@proy-peso: una sola regla para "se trabaja ese día": lun a vie sin feriado vale 1; el sábado (sin feriado) vale w solo si está el check de sábados; domingo y feriado 0
-const proyPeso = (d, w) => proyHabil(d) ? 1 : (PROY_EST.sab && proyFecha(d).getUTCDay() === 6 && PROY_FERIADOS.indexOf(d) < 0 ? w : 0);
+const proyPeso = (d, w) => proyHabil(d) ? 1 : (PROY_EST.sab && proyFecha(d).getUTCDay() === 6 && !esFeriado(d) ? w : 0);
 function proyCalcular(extraM2){
   const hoy = proyHoy(), dia = {}, wdia = {};
   let total = 0, hecho = 0, fechadoTodo = 0, primero = '', sinM2 = 0;
