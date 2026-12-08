@@ -3136,7 +3136,7 @@ function updateDbBadge(){
   if(dbStatus === 'online'){
     // @@web-en-vivo: "En vivo" = los cambios de otros aparatos llegan solos
     const vivo = enVivoWeb.conectado();
-    el.innerHTML = vivo ? 'En vivo' + (Date.now() < new Date('2026-12-09T23:59:59').getTime() ? ' <i class="tnuevo">Nuevo</i>' : '') : 'En línea';
+    el.innerHTML = vivo ? 'En vivo' : 'En línea';
     el.className = 'db-badge online';
     el.title = (vivo ? 'Los cambios de otros aparatos y del programa llegan solos. ' : '') + (dbLastOkTs ? `Conectado bien. Última respuesta correcta: ${new Date(dbLastOkTs).toLocaleTimeString('es-CL')}.` : 'Conectado bien.');
   } else {
