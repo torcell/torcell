@@ -2263,7 +2263,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.74.23';
+const APP_VERSION = '0.74.24';
 const BACKEND_REQUERIDO = 151;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -4498,8 +4498,11 @@ function leerIngreso(wsBloqueado){
   };
 }
 // ===== contratos recientes: solo ayudan a escribir el nombre; el trabajador se crea al guardar =====
+// @@contrato-autocompleta: datos del contrato (RUT, nacionalidad, correo, dirección) para llenar al crear el trabajador desde un contrato
+let contratosDatosNuevo = {};
 async function cargarContratosRecientes(){
   let lista = [];
+  contratosDatosNuevo = {};
   try{
     if(DB_URL && sessionToken){
       const r = await llamarDb('contratosRecientes');
@@ -4509,6 +4512,7 @@ async function cargarContratosRecientes(){
   const sel = document.getElementById('nwContrato'); if(!sel) return;
   const yaEsta = n => ALL_WORKERS.some(w => w.toLowerCase() === n.toLowerCase());
   lista = lista.filter(x => !yaEsta(x.nombre));
+  lista.forEach(x => { if(x.datos && typeof x.datos === 'object') contratosDatosNuevo[x.nombre] = x.datos; });
   sel.innerHTML = lista.length
     ? '<option value="">Elegir (opcional)</option>' + lista.map(x => `<option value="${esc(x.nombre)}">${esc(x.nombre)}${/^\d{4}-\d{2}-\d{2}$/.test(x.ingreso || '') ? ' · ' + x.ingreso.split('-').reverse().join('/') : ''}</option>`).join('')
     : '<option value="">Sin contratos recientes</option>';
@@ -4540,6 +4544,9 @@ document.getElementById('addWorkerBtn').addEventListener('click', () => {
     if(d.fin && d.fin < d.inicio) return err('El finiquito no puede ser antes del ingreso.');
     ALL_WORKERS.push(name);
     workerStatus[name] = {estado: d.fin && d.fin < rdHoy() ? 'finiquitado' : 'activo', especialidad: d.especialidad, inicio: d.inicio, fin: d.fin, ingreso: d.ingreso};
+    // @@contrato-autocompleta: si el nombre sale de un contrato, trae sus datos (solo lo que el contrato tiene)
+    const dc = contratosDatosNuevo[name];
+    if(dc) ['rut', 'nacionalidad', 'correo', 'direccion'].forEach(k => { const v = typeof dc[k] === 'string' ? dc[k].replace(/[<>"'`\\]/g, '').trim().slice(0, 120) : ''; if(v) workerStatus[name][k] = v; });
     asegurarIdTrab(name);
     markSettingsDirty();
     populateFilters(); renderWorkerPanel(); render();
