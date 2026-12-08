@@ -1138,21 +1138,33 @@
   #workerOverlay{position:static;background:none;display:none;padding:0;z-index:auto;margin-bottom:20px;}
   #workerOverlay.show{display:block;}
   #workerOverlay .modal{display:flex;flex-direction:column;max-height:none;max-width:980px;margin:0;flex:1 1 auto;min-width:0;width:auto;box-shadow:none;animation:none;}
-  /* @@trabajadores-botones-lado: modal a la izquierda y botones fijos al costado derecho */
-  #workerOverlay .wk-pagina{display:flex;align-items:flex-start;gap:14px;max-width:1000px;margin:0 auto;}
-  #workerOverlay .wk-lado{position:sticky;top:12px;display:flex;flex-direction:column;gap:8px;width:190px;flex:0 0 190px;}
+  /* @@trabajadores-botones-lado: el modal queda al centro de la página y los botones fijos al costado derecho */
+  #workerOverlay .wk-pagina{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,780px) minmax(0,1fr);column-gap:14px;align-items:start;max-width:none;margin:0;}
+  #workerOverlay .modal{grid-column:2;}
+  #workerOverlay .wk-lado{grid-column:3;justify-self:start;position:sticky;top:12px;display:flex;flex-direction:column;gap:8px;width:190px;}
   #workerOverlay .wk-lado .btn{width:100%;}
-  @media (max-width:720px){
-    #workerOverlay .wk-pagina{flex-direction:column;align-items:stretch;gap:0;}
-    #workerOverlay .wk-lado{order:2;position:sticky;top:auto;bottom:0;z-index:5;flex-direction:row;width:auto;flex:none;gap:6px;padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px));background:var(--bg);}
+  /* con poco ancho no cabe el costado: los botones pasan a una barra fija abajo */
+  @media (max-width:1240px){
+    #workerOverlay .wk-pagina{display:block;}
+    #workerOverlay .wk-lado{position:sticky;top:auto;bottom:0;z-index:5;flex-direction:row;width:auto;gap:6px;padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px));background:var(--bg);max-width:780px;margin:0 auto;}
     #workerOverlay .wk-lado .btn{flex:1 1 0;min-width:0;padding-left:6px;padding-right:6px;}
   }
-  /* @@transicion-vistas: la vista entra y sale con un desvanecido corto, nada aparece de golpe */
-  @keyframes wkEntra{from{opacity:0;}to{opacity:1;}}
-  #workerOverlay.show{animation:wkEntra .22s ease both;}
-  #workerOverlay.show.wk-saliendo{opacity:0;transition:opacity .16s ease;animation:none;}
-  body.wk-volviendo #toolbarFiltros,body.wk-volviendo #content,body.wk-volviendo #stats,body.wk-volviendo #porTrabajador{animation:wkEntra .24s ease both;}
-  @media (prefers-reduced-motion:reduce){#workerOverlay.show,body.wk-volviendo #toolbarFiltros,body.wk-volviendo #content,body.wk-volviendo #stats,body.wk-volviendo #porTrabajador{animation:none;}#workerOverlay.show.wk-saliendo{transition:none;}}
+  /* @@transicion-vistas: el panel se desvanece, entra la vista de trabajadores subiendo un poco, y los botones salen del borde hacia su lugar */
+  @keyframes wkEntra{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+  @keyframes wkPanelEntra{from{opacity:0;}to{opacity:1;}}
+  @keyframes wkBotonLado{from{opacity:0;transform:translateX(90px);}to{opacity:1;transform:none;}}
+  @keyframes wkBotonAbajo{from{opacity:0;transform:translateY(70px);}to{opacity:1;transform:none;}}
+  #workerOverlay.show .modal{animation:wkEntra .34s cubic-bezier(.22,.8,.3,1) both;}
+  #workerOverlay.show .wk-lado .btn{animation:wkBotonLado .42s cubic-bezier(.22,.8,.3,1) both;}
+  #workerOverlay.show .wk-lado .btn:nth-child(2){animation-delay:.06s;}
+  #workerOverlay.show .wk-lado .btn:nth-child(3){animation-delay:.12s;}
+  @media (max-width:1240px){ #workerOverlay.show .wk-lado .btn{animation-name:wkBotonAbajo;} }
+  #workerOverlay.wk-saliendo .modal{opacity:0;transform:translateY(14px);transition:opacity .18s ease,transform .18s ease;animation:none;}
+  #workerOverlay.wk-saliendo .wk-lado .btn{opacity:0;transform:translateX(90px);transition:opacity .18s ease,transform .18s ease;animation:none;}
+  @media (max-width:1240px){ #workerOverlay.wk-saliendo .wk-lado .btn{transform:translateY(70px);} }
+  body.wk-pasando #toolbarFiltros,body.wk-pasando #content,body.wk-pasando #stats,body.wk-pasando #porTrabajador{opacity:0;transition:opacity .17s ease;}
+  body.wk-volviendo #toolbarFiltros,body.wk-volviendo #content,body.wk-volviendo #stats,body.wk-volviendo #porTrabajador{animation:wkPanelEntra .3s ease both;}
+  @media (prefers-reduced-motion:reduce){#workerOverlay.show .modal,#workerOverlay.show .wk-lado .btn,body.wk-volviendo #toolbarFiltros,body.wk-volviendo #content,body.wk-volviendo #stats,body.wk-volviendo #porTrabajador{animation:none;}#workerOverlay.wk-saliendo .modal,#workerOverlay.wk-saliendo .wk-lado .btn,body.wk-pasando #toolbarFiltros,body.wk-pasando #content,body.wk-pasando #stats,body.wk-pasando #porTrabajador{transition:none;}}
   #workerVolverBtn{margin-bottom:10px;}
   /* se oculta lo demás del panel mientras se ve "Gestionar trabajadores" como página */
   body.vista-trabajadores #toolbarFiltros,
@@ -2251,7 +2263,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.74.21';
+const APP_VERSION = '0.74.22';
 const BACKEND_REQUERIDO = 151;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -8653,11 +8665,20 @@ function wkTomarSnap(){ wkSnap = JSON.stringify({ws: workerStatus}); wkQuitados 
 let wkPend = false;
 function wkRedibujar(){ if(workerOverlay.classList.contains('show')){ wkPend = true; return; } wkPend = false; render(); }
 function wkVaciarPend(){ if(!wkPend) return; setTimeout(() => { if(wkPend){ wkPend = false; render(); } }, 260); }
+// @@transicion-vistas: al abrir, primero se desvanece el panel y recién después entra la vista (nada cambia de golpe)
+let wkAbriendo = false;
 document.getElementById('toggleWorkerPanel').addEventListener('click', () => {
+  if(wkAbriendo || wkCerrando || workerOverlay.classList.contains('show')) return;
+  wkAbriendo = true;
   wkTomarSnap();
   renderWorkerPanel();
-  workerOverlay.classList.add('show');
-  wkMostrarPagina(true);
+  document.body.classList.add('wk-pasando');
+  setTimeout(() => {
+    workerOverlay.classList.add('show');
+    wkMostrarPagina(true);
+    document.body.classList.remove('wk-pasando');
+    wkAbriendo = false;
+  }, 180);
 });
 document.getElementById('workerGuardarCerrar').addEventListener('click', () => {
   scheduleSave(); saveNow();
