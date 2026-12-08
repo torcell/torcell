@@ -92,7 +92,6 @@ main h2{margin:0 0 4px;font-size:17px;}
 .lista-pins th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--sub);}
 .lista-pins td.p{font-size:17px;font-weight:700;letter-spacing:3px;font-variant-numeric:tabular-nums;white-space:nowrap;}
 .ren-aviso{border:1px solid var(--bad);color:var(--bad);padding:8px 10px;font-size:12.5px;margin:0 0 12px;}
-.tnuevo-a{display:inline-block;border-radius:999px;background:var(--ok);color:#111;font-size:9px;font-weight:700;padding:1px 6px;margin-left:6px;vertical-align:1px;font-style:normal;}
 @media print{body *{visibility:hidden !important;} #listaPins,#listaPins *{visibility:visible !important;} #listaPins{position:absolute;left:0;top:0;width:100%;background:#fff;color:#000;border:0;} #listaPins .no-imp{display:none !important;} .lista-pins th,.lista-pins td{color:#000;border-color:#999;}}
 .pinbox .pin{font-size:38px;font-weight:700;letter-spacing:8px;margin:10px 0;font-variant-numeric:tabular-nums;}
 .matriz{width:100%;border-collapse:collapse;}
@@ -328,6 +327,7 @@ header.top .btn{box-sizing:border-box;display:inline-flex;align-items:center;jus
 header.top .cs-btn{height:34px;width:170px;padding:0 10px;}
 @media (max-width:520px){header.top #irMenu{margin-left:0 !important;}}
 </style>
+<link rel="stylesheet" href="tag-nuevo.css?v=1"><!-- @@tag-nuevo-grafico -->
 <link rel="stylesheet" href="iconos.css?v=1"><!-- @@iconos-lapiz -->
 </head>
 <body>
@@ -355,7 +355,7 @@ header.top .cs-btn{height:34px;width:170px;padding:0 10px;}
     <button type="button" data-t="seguridad">Seguridad<small>alertas y respaldos</small></button>
     <button type="button" data-t="ventanas">Ventanas<small>qué puede abrir cada uno</small></button>
     <button type="button" data-t="generador">Generador<small>documentos de contratación</small></button>
-    <button type="button" data-t="quitados">Quitados<i class="tnuevo-a" id="quNuevo">Nuevo</i><small>trabajadores quitados del panel</small></button>
+    <button type="button" data-t="quitados">Quitados<i class="tnuevo t-verde" id="quNuevo">Nuevo</i><small>trabajadores quitados del panel</small></button>
   </nav>
   <main id="main"></main>
 </div>
