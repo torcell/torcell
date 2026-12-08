@@ -1,0 +1,52 @@
+// ===== Proyecciones archivadas del panel (inactivas) =====
+// Guardado el 08-12-2026 (@@proyecciones-archivadas). Se sacaron del panel a pedido de Ismael; no se perdió nada.
+// NO se tocó la proyección de Oficina Técnica (oficina_tecnica.html) ni "Proyección Lógica" (proyeccion_logica.html).
+// Para volver: pegar cada bloque donde dice "DONDE", dentro de panel.html.
+// Version completa de esa epoca: commit f203250 (git show f203250:panel.html)
+
+// ===== 1) Estadisticas: funcion computeProjection (DONDE: justo antes de renderStatsView) =====
+function computeProjection(cells){
+  const hist = paymentHistory.filter(h => h.type === 'pago').sort((a,b) => a.ts - b.ts);
+  let texto = 'Todavía no hay suficiente historial de pagos para proyectar una fecha. Esto se va llenando solo a medida que generes liquidaciones y confirmes pagos.';
+  if(hist.length >= 2){
+    const dias = Math.max(1, (hist[hist.length-1].ts - hist[0].ts) / 86400000);
+    const totalPagadoHist = hist.reduce((s,h) => s + h.totalFinal, 0);
+    const ritmoDia = totalPagadoHist / dias;
+    let totalProyecto = 0, totalPagadoAhora = 0;
+    cells.forEach(c => {
+      const st = getState(c.id);
+      if(!st.m2) return;
+      const precio = st.m2 * rate1For(c.categoria, st.trabajador);
+      totalProyecto += precio;
+      if(resolveEstado(st) === 'pagado') totalPagadoAhora += precio;
+    });
+    const restante = totalProyecto - totalPagadoAhora;
+    if(ritmoDia > 0 && restante > 0){
+      const diasRestantes = Math.ceil(restante / ritmoDia);
+      const fecha = new Date(Date.now() + diasRestantes*86400000);
+      texto = `A tu ritmo de pago actual (~${money(ritmoDia)} por día, calculado desde tu historial), se estima que terminarías de pagar todo alrededor del <b>${fecha.toLocaleDateString('es-CL',{day:'2-digit',month:'2-digit',year:'numeric'})}</b> (unos ${diasRestantes} días más).`;
+    } else if(restante <= 0){
+      texto = '¡Ya está todo pagado en esta categoría!';
+    }
+  }
+  return texto;
+}
+
+
+// ===== 2) Estadisticas: la linea de la constante (DONDE: dentro de renderStatsView, antes de armar statsBody) =====
+  const proyeccion = isAdmin ? (preciosOcultos() ? 'Los precios están ocultos. Pulsa "Mostrar precios" para verlo.' : computeProjection(cells)) : 'Esta información solo la ve el Admin.';
+
+// ===== 3) Estadisticas: el bloque de HTML (DONDE: al final del statsBody, despues de "Dinero pagado acumulado") =====
+    <h4 style="margin:0 0 8px;font-size:13px;">Proyección</h4>
+    <p style="font-size:13px;color:var(--text);background:var(--panel-soft);border:1px solid var(--border);padding:10px 12px;">${proyeccion}</p>
+
+// ===== 4) Rendimiento: "Proyeccion 3" (boton, resaltado, rama y clic) =====
+// boton (DONDE: junto a rdT2 en abrirRendimiento):
+<button class="btn" id="rdT3" type="button">Proyección 3</button>
+// resaltado (DONDE: dentro de ver(n), en la linea que alterna las clases "primary"):
+ov.querySelector('#rdT3').classList.toggle('primary', n === 3);
+// rama (DONDE: dentro de ver(n), despues de la rama n === 2):
+if(n === 3){ cuerpo.textContent = ''; const c3 = document.createElement('div'); cuerpo.appendChild(c3); renderRendimiento2(c3, {cer: cerDatos(), ceramistas: activosDelArea('Cerámica').length}, esc, {efectivo: true}); return; }   // @@fecha-efectiva: Proyección 3 (prueba), misma función con el día corregido
+// clic (DONDE: debajo del clic de rdT2):
+ov.querySelector('#rdT3').addEventListener('click', () => ver(3));
+// Nota: la opcion {efectivo:true} de renderRendimiento2 (rendimiento.js) queda sin uso; sigue ahi por si se restaura.

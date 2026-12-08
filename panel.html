@@ -2263,7 +2263,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.74.22';
+const APP_VERSION = '0.74.23';
 const BACKEND_REQUERIDO = 151;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -7428,21 +7428,20 @@ async function abrirAdministracion(){
 document.getElementById('adminBtn').addEventListener('click', abrirAdministracion);
 // @@rendimiento-comun: arreglo de partidas de cerámica que lee rendimiento.js (el mismo formato que manda el servidor)
 function cerDatos(){
-  // @@propio-sin-proyeccion: lo que hace directo el contratista (No Asignado) no es ritmo del equipo, no debe mover ritmo ni fechas; para el Rendimiento y la Proyección es como si esa partida no existiera
-  return ALL_CELLS.filter(c => c.categoria === 'Cerámica' && !esPropio(getState(c.id).trabajador)).map(c => { const st = getState(c.id); return {area: c.area, piso: c.pisoNum, m2: Number(st.m2) || 0, hecho: !!(st.terminado || st.pagado), dia: st.terminadoTs ? diaLocalDe(st.terminadoTs) : '', ts: st.terminadoTs || null, w: st.trabajador || ''}; });   // @@fecha-efectiva: ts es la hora real, la usa Proyección 3 (prueba)
+  // @@propio-sin-proyeccion: lo que hace directo el contratista (No Asignado) no es ritmo del equipo, no debe mover ritmo ni fechas; para el Rendimiento es como si esa partida no existiera
+  return ALL_CELLS.filter(c => c.categoria === 'Cerámica' && !esPropio(getState(c.id).trabajador)).map(c => { const st = getState(c.id); return {area: c.area, piso: c.pisoNum, m2: Number(st.m2) || 0, hecho: !!(st.terminado || st.pagado), dia: st.terminadoTs ? diaLocalDe(st.terminadoTs) : '', ts: st.terminadoTs || null, w: st.trabajador || ''}; });   // @@fecha-efectiva: ts es la hora real
 }
 async function abrirRendimiento(){
   const demo = !DB_URL;
   const ov = nuevaVentanaDin(); // @@ventana-din
-  ov.innerHTML = '<div style="background:var(--panel);color:var(--text);border:1px solid var(--border-strong);max-width:980px;width:100%;max-height:92vh;overflow:auto;padding:16px;"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;"><b style="font-size:16px;flex:1;"><i class="ic ic-tendencia"></i> Rendimiento por trabajador' + (demo ? ' (prueba, datos de ejemplo)' : '') + '</b><button class="btn primary" id="rdT1" type="button">Rendimiento</button><button class="btn" id="rdT2" type="button">Rendimiento 2</button><button class="btn" id="rdT3" type="button">Proyección 3</button><button class="btn" id="rdCerrar" type="button">Cerrar</button></div><div id="rdCuerpo" style="font-size:13px;">Cargando…</div></div>';
+  ov.innerHTML = '<div style="background:var(--panel);color:var(--text);border:1px solid var(--border-strong);max-width:980px;width:100%;max-height:92vh;overflow:auto;padding:16px;"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;"><b style="font-size:16px;flex:1;"><i class="ic ic-tendencia"></i> Rendimiento por trabajador' + (demo ? ' (prueba, datos de ejemplo)' : '') + '</b><button class="btn primary" id="rdT1" type="button">Rendimiento</button><button class="btn" id="rdT2" type="button">Rendimiento 2</button><button class="btn" id="rdCerrar" type="button">Cerrar</button></div><div id="rdCuerpo" style="font-size:13px;">Cargando…</div></div>';
   autoAlto(ov.firstElementChild, ov.querySelector('#rdCuerpo'));
   ov.addEventListener('click', e => { if(e.target.id === 'rdCerrar') cerrarDin(ov); });
   const cuerpo = ov.querySelector('#rdCuerpo'), cache = {};
   async function ver(n){
-    ov.querySelector('#rdT1').classList.toggle('primary', n === 1); ov.querySelector('#rdT2').classList.toggle('primary', n === 2); ov.querySelector('#rdT3').classList.toggle('primary', n === 3);
+    ov.querySelector('#rdT1').classList.toggle('primary', n === 1); ov.querySelector('#rdT2').classList.toggle('primary', n === 2);
     cuerpo.textContent = 'Cargando…';
     if(n === 2){ cuerpo.textContent = ''; const c2 = document.createElement('div'); cuerpo.appendChild(c2); renderRendimiento2(c2, {cer: cerDatos(), ceramistas: activosDelArea('Cerámica').length}, esc); return; }   // @@rend2-semanal: sale de las partidas del panel, no pide nada al servidor
-    if(n === 3){ cuerpo.textContent = ''; const c3 = document.createElement('div'); cuerpo.appendChild(c3); renderRendimiento2(c3, {cer: cerDatos(), ceramistas: activosDelArea('Cerámica').length}, esc, {efectivo: true}); return; }   // @@fecha-efectiva: Proyección 3 (prueba), misma función con el día corregido
     if(!cache[n]){
       if(demo){ await new Promise(r => setTimeout(r, 250)); cache[n] = rendDemo(); }
       else { cache[n] = await llamarDb('rendimientoDatos'); }
@@ -7453,7 +7452,6 @@ async function abrirRendimiento(){
   }
   ov.querySelector('#rdT1').addEventListener('click', () => ver(1));
   ov.querySelector('#rdT2').addEventListener('click', () => ver(2));
-  ov.querySelector('#rdT3').addEventListener('click', () => ver(3));
   ver(1);
 }
 document.getElementById('rendBtn').addEventListener('click', abrirRendimiento);
@@ -9738,31 +9736,43 @@ function barsHtml(items, unitFmt){
     </div>`).join('');
 }
 
-function computeProjection(cells){
-  const hist = paymentHistory.filter(h => h.type === 'pago').sort((a,b) => a.ts - b.ts);
-  let texto = 'Todavía no hay suficiente historial de pagos para proyectar una fecha. Esto se va llenando solo a medida que generes liquidaciones y confirmes pagos.';
-  if(hist.length >= 2){
-    const dias = Math.max(1, (hist[hist.length-1].ts - hist[0].ts) / 86400000);
-    const totalPagadoHist = hist.reduce((s,h) => s + h.totalFinal, 0);
-    const ritmoDia = totalPagadoHist / dias;
-    let totalProyecto = 0, totalPagadoAhora = 0;
-    cells.forEach(c => {
-      const st = getState(c.id);
-      if(!st.m2) return;
-      const precio = st.m2 * rate1For(c.categoria, st.trabajador);
-      totalProyecto += precio;
-      if(resolveEstado(st) === 'pagado') totalPagadoAhora += precio;
-    });
-    const restante = totalProyecto - totalPagadoAhora;
-    if(ritmoDia > 0 && restante > 0){
-      const diasRestantes = Math.ceil(restante / ritmoDia);
-      const fecha = new Date(Date.now() + diasRestantes*86400000);
-      texto = `A tu ritmo de pago actual (~${money(ritmoDia)} por día, calculado desde tu historial), se estima que terminarías de pagar todo alrededor del <b>${fecha.toLocaleDateString('es-CL',{day:'2-digit',month:'2-digit',year:'numeric'})}</b> (unos ${diasRestantes} días más).`;
-    } else if(restante <= 0){
-      texto = '¡Ya está todo pagado en esta categoría!';
-    }
-  }
-  return texto;
+// ===== @@avance-m2-dptos: avance real (no es proyección) en m² solo de departamentos: pisos 2 al 22, sin pasillos ni muro cocina =====
+function celdasDptoM2(){
+  return ALL_CELLS.filter(c => c.categoria === 'Cerámica' && c.pisoNum >= 2 && c.pisoNum <= 22 && c.dpto !== 'Pasillo' && c.area !== 'Muro Cocina');
+}
+function graficoM2Dptos(){
+  if(activeCategoria !== 'Cerámica') return '';
+  const orden = ['pagado', 'entregado', 'proceso', 'pendiente'];
+  const nom = {pagado:'Pagado', entregado:'Terminado', proceso:'Partida', pendiente:'Pendiente'};
+  const col = {pagado:'var(--pagado)', entregado:'var(--entregado)', proceso:'var(--proceso)', pendiente:'var(--pendiente)'};
+  const vacio = () => ({pagado:0, entregado:0, proceso:0, pendiente:0});
+  const tot = vacio(), porPiso = {};
+  let sinM2 = 0;
+  celdasDptoM2().forEach(c => {
+    const st = getState(c.id), m = Number(st.m2) || 0;
+    if(!m){ sinM2++; return; }
+    const e = resolveEstado(st);
+    tot[e] += m;
+    (porPiso[c.pisoNum] = porPiso[c.pisoNum] || vacio())[e] += m;
+  });
+  const suma = o => orden.reduce((a, k) => a + o[k], 0);
+  const total = suma(tot);
+  if(!total) return '<h4 style="margin:0 0 8px;font-size:13px;">Avance en m² de departamentos</h4><p style="font-size:12px;color:var(--sub);">Todavía no hay m² registrados en los departamentos.</p>';
+  const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+  const barra = (o, alto) => '<div style="display:flex;gap:2px;height:' + alto + 'px;background:var(--panel-soft);border:1px solid var(--border);">'
+    + orden.map(k => o[k] ? '<div title="' + nom[k] + ': ' + ptFm2(o[k]) + ' m²" style="flex:' + o[k] + ' 1 0;min-width:2px;background:' + col[k] + ';"></div>' : '').join('') + '</div>';
+  const hecho = tot.pagado + tot.entregado;
+  const leyenda = orden.map(k => '<div style="display:flex;align-items:center;gap:6px;font-size:12px;"><span style="width:11px;height:11px;background:' + col[k] + ';display:inline-block;"></span>' + nom[k] + ': <b>' + ptFm2(tot[k]) + ' m²</b> (' + pct(tot[k], total) + '%)</div>').join('');
+  const filas = Object.keys(porPiso).map(Number).sort((a, b) => a - b).map(n => {
+    const o = porPiso[n], t = suma(o);
+    return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;"><div style="width:90px;font-size:11.5px;text-align:right;">Piso ' + n + '</div><div style="flex:1;">' + barra(o, 15) + '</div><div style="width:132px;font-size:11px;color:var(--sub);white-space:nowrap;">' + pct(o.pagado + o.entregado, t) + '% de ' + ptFm2(t) + ' m²</div></div>';
+  }).join('');
+  return '<h4 style="margin:0 0 8px;font-size:13px;">Avance en m² de departamentos (pisos 2 al 22, sin pasillos ni muro cocina)</h4>'
+    + '<p style="margin:0 0 8px;font-size:13px;"><b>' + ptFm2(hecho) + ' m²</b> de ' + ptFm2(total) + ' m² terminados o pagados (<b>' + pct(hecho, total) + '%</b>)</p>'
+    + '<div style="margin-bottom:8px;">' + barra(tot, 22) + '</div>'
+    + '<div style="display:flex;gap:6px 18px;flex-wrap:wrap;margin-bottom:12px;">' + leyenda + '</div>'
+    + '<div style="margin-bottom:6px;">' + filas + '</div>'
+    + (sinM2 ? '<p style="margin:0 0 20px;font-size:11px;color:var(--sub);">' + sinM2 + ' partida' + (sinM2 === 1 ? '' : 's') + ' sin m² registrados no se cuentan.</p>' : '<div style="margin-bottom:20px;"></div>');
 }
 
 function renderStatsView(){
@@ -9825,7 +9835,6 @@ function renderStatsView(){
     moneyChart = `<p style="font-size:12px;color:var(--sub);">${isAdmin ? 'Los precios están ocultos. Pulsa "Mostrar precios" para verlos.' : 'Los montos solo los ve el Admin.'}</p>`;
   }
 
-  const proyeccion = isAdmin ? (preciosOcultos() ? 'Los precios están ocultos. Pulsa "Mostrar precios" para verlo.' : computeProjection(cells)) : 'Esta información solo la ve el Admin.';
 
   document.getElementById('statsBody').innerHTML = `
     <div style="display:flex;gap:24px;flex-wrap:wrap;margin-bottom:22px;">
@@ -9841,8 +9850,7 @@ function renderStatsView(){
     <div style="margin-bottom:20px;">${workerBars}</div>
     <h4 style="margin:0 0 8px;font-size:13px;">Dinero pagado acumulado en el tiempo</h4>
     <div style="margin-bottom:20px;">${moneyChart}</div>
-    <h4 style="margin:0 0 8px;font-size:13px;">Proyección</h4>
-    <p style="font-size:13px;color:var(--text);background:var(--panel-soft);border:1px solid var(--border);padding:10px 12px;">${proyeccion}</p>
+    ${graficoM2Dptos()}
   `;
 }
 
