@@ -1129,7 +1129,16 @@
   .liq-hist-entry .tag.pago{background:var(--pagado);color:#fff;}
   .liq-hist-entry .tag.retencion{background:#a97e00;color:#fff;}
 
-  #workerOverlay .modal{display:flex;flex-direction:column;max-height:88vh;}
+  /* @@trabajadores-en-pagina: prueba, reemplaza la ventana flotante por una vista dentro de la misma página (se puede volver atrás si no resulta) */
+  #workerOverlay{position:static;background:none;display:none;padding:0;z-index:auto;margin-bottom:20px;}
+  #workerOverlay.show{display:block;animation:none;}
+  #workerOverlay .modal{display:flex;flex-direction:column;max-height:none;max-width:980px;margin:0 auto;width:100%;box-shadow:none;animation:none;}
+  #workerVolverBtn{margin-bottom:10px;}
+  /* se oculta lo demás del panel mientras se ve "Gestionar trabajadores" como página */
+  body.vista-trabajadores #toolbarFiltros,
+  body.vista-trabajadores #content,
+  body.vista-trabajadores #stats,
+  body.vista-trabajadores #porTrabajador{display:none !important;}
   /* @@wk-scroll-borde: la corredera de #workerList se corre hasta el borde real de la ventana (antes quedaba pegada a los botones de cada fila) */
   #workerList{overflow-y:auto;flex:1 1 auto;min-height:0;margin:6px -20px 10px -20px;padding:0 20px;overscroll-behavior:contain;scrollbar-gutter:stable;}
   .wk-orden{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;padding:8px 0;border-top:1px solid var(--border);}
@@ -1897,6 +1906,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 <div class="overlay" id="workerOverlay">
   <div class="modal" style="max-width:780px;">
+    <button class="btn small" id="workerVolverBtn" type="button">◀ Volver</button>
     <h3>Gestionar trabajadores</h3>
     <button class="btn small" id="histTodosBtn" style="margin-bottom:10px;"><i class="ic ib ic-historial"></i>Historial de trabajo de todos</button>
     <div class="add-worker-row">
@@ -1910,7 +1920,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
       <label class="wk-chk"><input type="checkbox" id="wkFin"> Finiquitados al final</label>
     </div>
     <div id="workerList"></div>
-    <div class="actions"><button class="btn" id="workerGuardarSolo" type="button">Guardar</button><button class="btn primary" id="workerGuardarCerrar">Guardar y cerrar</button><button class="btn" id="workerCerrarSin" type="button">Cerrar</button></div>
+    <div class="actions"><button class="btn" id="workerGuardarSolo" type="button">Guardar</button><button class="btn primary" id="workerGuardarCerrar">Guardar y volver</button><button class="btn" id="workerCerrarSin" type="button">Volver sin guardar</button></div>
   </div>
 </div>
 
@@ -8585,6 +8595,16 @@ document.getElementById('btnLimpiarFiltros').addEventListener('click', () => {
 });
 // ===== Ventana Gestionar trabajadores =====
 const workerOverlay = document.getElementById('workerOverlay');
+// @@trabajadores-en-pagina: prueba, en vez de ventana flotante esta sección reemplaza el panel principal (filtros + departamentos);
+// si no resulta se revierte este bloque y el CSS de arriba sin tocar nada más
+(function moverVistaTrabajadores(){
+  const ancla = document.getElementById('toolbarFiltros');
+  if(ancla && ancla.parentNode) ancla.parentNode.insertBefore(workerOverlay, ancla);
+})();
+function wkMostrarPagina(si){
+  document.body.classList.toggle('vista-trabajadores', si);
+  if(si) window.scrollTo({top: 0});
+}
 let wkSnap = null, wkQuitados = [];
 function wkTomarSnap(){ wkSnap = JSON.stringify({ws: workerStatus}); wkQuitados = []; }
 // @@gestionar-sin-lag: dentro de la ventana no se redibuja el panel de atrás en cada clic; se hace una sola vez al cerrar o guardar
@@ -8595,16 +8615,18 @@ document.getElementById('toggleWorkerPanel').addEventListener('click', () => {
   wkTomarSnap();
   renderWorkerPanel();
   workerOverlay.classList.add('show');
+  wkMostrarPagina(true);
 });
 document.getElementById('workerGuardarCerrar').addEventListener('click', () => {
   scheduleSave(); saveNow();
   closeOverlayAnimated(workerOverlay);
+  wkMostrarPagina(false);
   wkTomarSnap();
   wkVaciarPend();
 });
 document.getElementById('workerGuardarSolo').addEventListener('click', () => guardarMantener(workerOverlay, 'workerGuardarCerrar'));
-// Cerrar: deshace lo editado en la ventana (lo ya quitado no vuelve)
-document.getElementById('workerCerrarSin').addEventListener('click', () => {
+// Volver / Cerrar: deshace lo editado en la vista (lo ya quitado no vuelve)
+function wkVolverSinGuardar(){
   workerOverlay._mantener = false;
   if(wkSnap && wkSnap !== JSON.stringify({ws: workerStatus})){
     const o = JSON.parse(wkSnap);
@@ -8613,11 +8635,12 @@ document.getElementById('workerCerrarSin').addEventListener('click', () => {
     rebuildWorkerList(); wkPend = true;
   }
   closeOverlayAnimated(workerOverlay);
+  wkMostrarPagina(false);
   wkVaciarPend();
-});
-// la rueda fuera de la lista no mueve la página de atrás
-workerOverlay.addEventListener('wheel', (e) => { if(!e.target.closest('#workerList')) e.preventDefault(); }, {passive:false});
-workerOverlay.addEventListener('touchmove', (e) => { if(!e.target.closest('#workerList')) e.preventDefault(); }, {passive:false});
+}
+document.getElementById('workerCerrarSin').addEventListener('click', wkVolverSinGuardar);
+document.getElementById('workerVolverBtn').addEventListener('click', wkVolverSinGuardar);
+// @@trabajadores-en-pagina: ya no es ventana flotante sobre el panel, así que la rueda/touch se dejan scrollear la página normal (antes se bloqueaban fuera de #workerList)
 // orden de la lista (se acuerda en este navegador)
 const WK_ORDEN_KEY = 'progresoObraOrdenTrab';
 let wkOrden = {modo:'alfa', inact:true, fin:true};
