@@ -515,6 +515,10 @@
   @media (max-width:480px){
     .tab{font-size:11.5px;}
     .tab-tag{font-size:8.5px;padding:2px 5px;}
+    .tab-tag-izq{white-space:normal;text-align:center;border-radius:9px;overflow:visible;}
+    .tab-tag-der{flex:none;}   /* @@tag-pasillos-separado: en celular angosto el texto baja a dos líneas en vez de cortarse */
+  }
+  @media (max-width:900px){   /* @@tag-pasillos-separado: el texto de Pasillos (ceramistas + fraguadores) es más largo, pasa a la forma corta antes */
     .tab-tag-izq .f-largo{display:none;}
     .tab-tag-izq .f-corto{display:inline;}
   }
@@ -2284,7 +2288,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.78.6';
+const APP_VERSION = '0.78.7';
 const BACKEND_REQUERIDO = 151;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -4670,7 +4674,7 @@ function statsDeCategoria(cat){
 const TAG_ESP = {
   Cerámica:{sing:'Ceramista', plur:'Ceramistas', abrev:'Cer'},
   Frague:{sing:'Fraguador', plur:'Fraguadores', abrev:'Fra', sinPartida:true},   // @@frague-sin-partida: frague pasa directo de Pendiente a Terminado, nunca tiene Partida
-  Pasillos:{sing:'Trabajador', plur:'Trabajadores', abrev:'Pas'}
+  Pasillos:{}   // su texto se arma aparte (ceramistas y fraguadores separados)
 };
 function datosTagTab(cat){
   const r = statsDeCategoria(cat);
@@ -4685,19 +4689,18 @@ function datosTagTab(cat){
 // hay disponibles para esta pestaña, no cuántos nombres distintos aparecen alguna vez en una celda (eso contaba inactivos y finiquitados)
 function datosTagPasillos(){
   const cells = ALL_CELLS.filter(c => c.area === 'Pasillos');
-  const trabProceso = new Set();
+  const procCer = new Set();   // @@tag-pasillos-separado: ceramistas con partida en pasillos (frague no tiene partida)
   let pend = 0, proc = 0, ent = 0, pag = 0;
   cells.forEach(c => {
     const st = getState(c.id);
     const e = resolveEstado(st);
-    if(e === 'proceso' && st.trabajador) trabProceso.add(st.trabajador);
+    if(e === 'proceso' && st.trabajador && c.categoria === 'Cerámica') procCer.add(st.trabajador);
     if(e === 'pendiente') pend++; else if(e === 'proceso') proc++; else if(e === 'entregado') ent++; else if(e === 'pagado') pag++;
   });
   const totalCeldas = pend + proc + ent + pag;
   const pct = totalCeldas ? Math.round((ent + pag) / totalCeldas * 100) : 0;
-  const totalTrab = Array.from(new Set([...activosDelArea('Cerámica'), ...activosDelArea('Frague')]));
-  const conPartida = totalTrab.filter(w => trabProceso.has(w)).length;
-  return {total: totalTrab.length, conPartida, pct};
+  const cer = activosDelArea('Cerámica'), fra = activosDelArea('Frague');
+  return {cer: cer.length, conPartida: cer.filter(w => procCer.has(w)).length, fra: fra.length, pct};
 }
 function pintarTagsTab(){
   Object.keys(TAG_ESP).forEach(cat => {
@@ -4708,12 +4711,19 @@ function pintarTagsTab(){
     const esp = TAG_ESP[cat];
     const d = cat === 'Pasillos' ? datosTagPasillos() : datosTagTab(cat);
     derEl.textContent = d.pct + '%';
-    if(d.total <= 1){ izqEl.innerHTML = ''; return; }   // @@tag-oculta-si-uno: con 1 solo no aporta nada mostrar el conteo (pidió esto para Frague, pero vale igual para cualquiera)
-    const nombre = d.total === 1 ? esp.sing : esp.plur;
-    const conPartidaLargo = esp.sinPartida ? '' : ` · ${d.conPartida} con partida`;
-    const conPartidaCorto = esp.sinPartida ? '' : ` · ${d.conPartida} act`;
-    const largo = `${d.total} ${nombre}${conPartidaLargo}`;
-    const corto = `${d.total} ${esp.abrev}${conPartidaCorto}`;   // en celular angosto no cabe el texto largo
+    // @@tag-uno-visible: con 1 solo también se muestra ("1 Fraguador"); solo se oculta si no hay ninguno
+    const pl = (n, o) => n === 1 ? o.sing : o.plur;
+    let largo, corto;
+    if(cat === 'Pasillos'){   // ceramistas (con partida) y fraguadores por separado
+      const C = TAG_ESP['Cerámica'], F = TAG_ESP.Frague;
+      if(!d.cer && !d.fra){ izqEl.innerHTML = ''; return; }
+      largo = [d.cer ? `${d.cer} ${pl(d.cer, C)} · ${d.conPartida} con partida` : '', d.fra ? `${d.fra} ${pl(d.fra, F)}` : ''].filter(Boolean).join(' · ');
+      corto = [d.cer ? `${d.cer} ${C.abrev} · ${d.conPartida} act` : '', d.fra ? `${d.fra} ${F.abrev}` : ''].filter(Boolean).join(' · ');
+    } else {
+      if(!d.total){ izqEl.innerHTML = ''; return; }
+      largo = `${d.total} ${pl(d.total, esp)}${esp.sinPartida ? '' : ` · ${d.conPartida} con partida`}`;
+      corto = `${d.total} ${esp.abrev}${esp.sinPartida ? '' : ` · ${d.conPartida} act`}`;   // en celular angosto no cabe el texto largo
+    }
     izqEl.innerHTML = `<span class="f-largo">${esc(largo)}</span><span class="f-corto">${esc(corto)}</span>`;
   });
 }
