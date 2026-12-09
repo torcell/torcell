@@ -141,7 +141,7 @@ function proyeccionTermino(datos){
 function proyEnlazar(raiz){
   const svg = raiz.querySelector('#proySvg'), lect = raiz.querySelector('#proyLect'), cl = raiz.querySelector('#proyCl'), Q = window.__proy;
   if(!svg || !Q) return;
-  const caja = svg.parentElement; if(caja) caja.scrollLeft = caja.scrollWidth;   // en celular se ve primero la parte nueva: hoy y la proyección
+  const caja = svg.parentElement; if(caja) caja.scrollLeft = Math.max(0, Q.X(Q.P.hoy) / Q.W * caja.scrollWidth - caja.clientWidth * 0.4);   // en celular el gráfico se deja mirando el día de hoy, con la línea real a la izquierda
   const fm = n => (Math.round(n) ).toLocaleString('es-CL'), valor = (serie, d) => { let y = null, a = null; for(const q of serie){ if(q.d <= d){ y = q.y; a = q; } else { if(a && q.d > a.d){ const t = (proyFecha(d) - proyFecha(a.d)) / (proyFecha(q.d) - proyFecha(a.d)); y = a.y + (q.y - a.y) * t; } break; } } return y; };
   // @@proy-solo-dias-de-trabajo: el cursor salta solo entre días que se trabajan (sin sábado, domingo ni feriado; el sábado solo si está el check) y la proyección avanza por esos días
   const P0 = Q.P, fechasReal = new Set(P0.real.map(q => q.d));
