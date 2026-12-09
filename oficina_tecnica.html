@@ -117,6 +117,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 <style>
 /* ==== invitado: solo mira ==== */
 body.lectura main{pointer-events:none;}
+body.lectura .proy-of{pointer-events:auto;}   /* @@proy-en-oficina: los controles de la proyección solo simulan, también sirven al invitado */
 body.lectura .fl-vin{pointer-events:auto;}   /* @@flujo-vinculos: ir al cuadro no modifica nada, también sirve al invitado */
 .avlect{font-size:12.5px;padding:8px 12px;margin:8px 14px;border:1px solid var(--border,#888);line-height:1.35;}
 </style>
@@ -162,7 +163,7 @@ header h1 .enc{display:inline-block;white-space:nowrap;margin-left:12px;font-siz
 <script src="carga.js?v=12"></script>
 <script src="comun.js?v=5"></script><!-- @@comun -->
 <script src="flujo.js?v=6"></script><!-- @@flujo-comun -->
-<script src="rendimiento.js?v=32"></script><!-- @@rendimiento-comun --><script src="proyeccion.js?v=2"></script><!-- @@proyeccion-termino -->
+<script src="rendimiento.js?v=32"></script><!-- @@rendimiento-comun --><script src="proyeccion.js?v=3"></script><!-- @@proyeccion-termino -->
 <script>if(!window.CargaPagina){var o=document.getElementById('cargaGlobal');if(o)o.style.display='none';window.CargaPagina={el:null,cortar:function(){},espera:function(){},hecho:function(){},mensaje:function(){},fin:function(){return Promise.resolve();},error:function(d){if(d)location.replace(d);return Promise.resolve();},salir:function(d){if(d)location.replace(d);return Promise.resolve();}};window.salirConError=function(d){if(d)location.replace(d);};}</script>
 <header>
   <img class="brand-logo lt" alt="Constructora Cerro Apoquindo" src="img/logo-claro.png?v=1"><img class="brand-logo dk" alt="Constructora Cerro Apoquindo" src="img/logo-oscuro.png?v=1"><div class="t"><h1><i class="ic ic-escuadra"></i> Oficina Técnica<span class="enc">Encargado: Edwin Carroz</span></h1><p>Obra Bellavista · La Florida</p><p class="hq">Conectado como: <b id="quien"></b></p></div>
@@ -287,7 +288,7 @@ async function pintarRend(){
 // ===== @@proy-en-oficina: la proyección de término del panel (proyeccion.js); las partidas salen de la base: pisos 2 al 22, solo piso y muro baño =====
 let PROY_PINTAR = null;
 const proyFuente = () => ({datos: CER, nHoy: rdCeramistasActuales(CER, n => n === 'No Asignado') || 0,
-  cer: (CER.cer || []).filter(c => R2_SOLO.indexOf(c.area) >= 0 && c.piso >= 2 && c.piso <= 22).map(c => ({m2: c.m2, hecho: !!c.hecho, dia: c.dia || '', w: c.w || '', propio: c.w === 'No Asignado'}))});
+  cer: (CER.cer || []).filter(c => R2_SOLO.indexOf(c.area) >= 0 && c.piso >= 2 && c.piso <= 22).map(c => ({piso: c.piso, m2: c.m2, hecho: !!c.hecho, dia: c.dia || '', w: c.w || '', propio: c.w === 'No Asignado'}))});
 // ===== @@revisar-cambios: se revisa cada 30 s con la pestaña visible y al volver a ella. Si algo cambió en la base, se redibuja solo esa parte =====
 async function revisarCambios(){
   if(REV_EN_CURSO || document.hidden || Date.now() - ULT_REV < 5000) return;
@@ -378,13 +379,13 @@ if(window.CargaPagina) CargaPagina.fin();
   av.textContent = 'Estás como invitado: puedes mirar, pero no modificar nada en esta sección.';
   var m = document.querySelector('main'); if(m) m.parentNode.insertBefore(av, m);
   ['beforeinput','input','keydown','paste','drop'].forEach(function(ev){
-    document.addEventListener(ev, function(e){ if(e.target && e.target.closest && e.target.closest('main') && (ev !== 'keydown' || e.key === 'Enter' || e.key.length === 1)){ e.preventDefault(); e.stopPropagation(); } }, true);
+    document.addEventListener(ev, function(e){ if(e.target && e.target.closest && e.target.closest('main') && !e.target.closest('.proy-of') && (ev !== 'keydown' || e.key === 'Enter' || e.key.length === 1)){ e.preventDefault(); e.stopPropagation(); } }, true);
   });
   // @@sin-reloj-lectura: se bloquea una vez y de nuevo solo cuando la página vuelve a dibujarse (antes se repetía cada 0,6 s)
-  var bloquear = function(){ document.querySelectorAll('main [contenteditable],main input,main select,main textarea').forEach(function(x){ if(x.getAttribute('contenteditable') !== null) x.setAttribute('contenteditable','false'); else x.disabled = true; }); };
+  var bloquear = function(){ document.querySelectorAll('main [contenteditable],main input,main select,main textarea').forEach(function(x){ if(x.closest('.proy-of')) return; if(x.getAttribute('contenteditable') !== null) x.setAttribute('contenteditable','false'); else x.disabled = true; }); };
   bloquear();
   var rafBl = 0;
   if(m) new MutationObserver(function(){ if(rafBl) return; rafBl = requestAnimationFrame(function(){ rafBl = 0; bloquear(); }); }).observe(m, {childList: true, subtree: true});
 })();
 </script>
-<!-- ==== VERSION: Oficina Técnica · v1.5.10 · 09-12-2026 ==== -->
+<!-- ==== VERSION: Oficina Técnica · v1.5.12 · 09-12-2026 ==== -->

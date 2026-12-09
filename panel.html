@@ -1697,7 +1697,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 <script>try{if(sessionStorage.getItem('cargaEntrando')==='1')document.getElementById('cgV3').className='cg3 cgquieta';}catch(e){}</script>
 <script src="carga.js?v=12"></script>
 <script src="comun.js?v=5"></script><!-- @@comun -->
-<script src="rendimiento.js?v=32" defer></script><!-- @@rendimiento-comun --><script src="proyeccion.js?v=2" defer></script><!-- @@proyeccion-termino -->
+<script src="rendimiento.js?v=32" defer></script><!-- @@rendimiento-comun --><script src="proyeccion.js?v=3" defer></script><!-- @@proyeccion-termino -->
 <script>if(!window.CargaPagina){var o=document.getElementById('cargaGlobal');if(o)o.style.display='none';window.CargaPagina={el:null,cortar:function(){},espera:function(){},hecho:function(){},mensaje:function(){},fin:function(){return Promise.resolve();},error:function(d){if(d)location.replace(d);return Promise.resolve();},salir:function(d){if(d)location.replace(d);return Promise.resolve();}};window.salirConError=function(d){if(d)location.replace(d);};}</script>
 <div id="cielo" aria-hidden="true"></div>
 <div id="ramas" aria-hidden="true"></div>
@@ -2287,7 +2287,7 @@ button>.ic.ib{position:absolute;left:10px;top:50%;margin-top:-.525em;vertical-al
 
 // @@barra-real: se declaran desde el inicio todos los pasos de la carga, así la barra parte en 0% y solo sube con lo que realmente cargó
 if(window.CargaPagina && CargaPagina.espera){ CargaPagina.espera('version'); CargaPagina.espera('datos'); }
-const APP_VERSION = '0.79.4';
+const APP_VERSION = '0.79.5';
 const BACKEND_REQUERIDO = 151;
 const REVISAR_VERSION_CADA_MS = 5 * 60 * 1000;   // @@version-liviana: antes 30 s bajando la página entera; ahora lee un archivo de pocos bytes
 const REVISAR_VERSION_AL_VOLVER_MS = 60 * 1000;
@@ -7506,7 +7506,7 @@ function cerDatos(){
   return ALL_CELLS.filter(c => c.categoria === 'Cerámica' && !esPropio(getState(c.id).trabajador)).map(c => { const st = getState(c.id); return {area: c.area, piso: c.pisoNum, m2: Number(st.m2) || 0, hecho: !!(st.terminado || st.pagado), dia: st.terminadoTs ? diaLocalDe(st.terminadoTs) : '', ts: st.terminadoTs || null, w: st.trabajador || ''}; });   // @@fecha-efectiva: ts es la hora real
 }
 // @@proyeccion-termino: partidas de los departamentos tal como las lee proyeccion.js (celdasDptoM2 está más abajo)
-const proyCeldasPanel = () => celdasDptoM2().map(c => { const st = getState(c.id), e = resolveEstado(st); return {m2: Number(st.m2) || 0, hecho: e === 'pagado' || e === 'entregado', dia: st.terminadoTs ? diaLocalDe(st.terminadoTs) : '', w: st.trabajador, propio: esPropio(st.trabajador)}; });
+const proyCeldasPanel = () => celdasDptoM2().map(c => { const st = getState(c.id), e = resolveEstado(st); return {piso: c.pisoNum, m2: Number(st.m2) || 0, hecho: e === 'pagado' || e === 'entregado', dia: st.terminadoTs ? diaLocalDe(st.terminadoTs) : '', w: st.trabajador, propio: esPropio(st.trabajador)}; });
 async function abrirRendimiento(){
   const demo = !DB_URL;
   const ov = nuevaVentanaDin(); // @@ventana-din
