@@ -58,7 +58,7 @@
 .py-sh .py-s3{font-weight:400;}
 .py-s3.up{color:var(--ok,#43a047);}
 .py-s3.down{color:var(--bad,#c0392b);}
-.py-e{display:inline-block;font-style:normal;font-size:11px;font-weight:700;line-height:18px;padding:0 8px;border-radius:999px;border:1px solid currentColor;color:var(--sub);}
+.py-e{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:20px;vertical-align:middle;font-style:normal;font-size:11px;font-weight:700;line-height:0;padding:0 8px;border-radius:999px;border:1px solid currentColor;color:var(--sub);}   /* @@tag-imagen: flex para que la imagen del texto quede centrada en la cápsula */
 .py-e.freno{color:var(--warn,#d99a00);}
 .py-e.parada{color:var(--rojo-tag);}
 .py-e.curso{color:var(--accent);}

@@ -4,7 +4,7 @@
 // ===== estilos: se cargan solos junto con este archivo; rendimientoListo avisa cuando ya están puestos =====
 window.rendimientoListo = new Promise(ok => {
   if(document.getElementById('rendimientoCss')) return ok();
-  const l = document.createElement('link'); l.id = 'rendimientoCss'; l.rel = 'stylesheet'; l.href = 'rendimiento.css?v=7';
+  const l = document.createElement('link'); l.id = 'rendimientoCss'; l.rel = 'stylesheet'; l.href = 'rendimiento.css?v=8';
   l.onload = l.onerror = () => ok();
   const s0 = document.head.querySelector('style'); document.head.insertBefore(l, s0);   // antes de los estilos de la página, así ella puede ajustar lo suyo (cápsulas, temas)
 });
@@ -126,10 +126,10 @@ function renderRendimiento2(raiz, datos, esc, opts){
       + '<div class="py-fc"><span class="py-cap">Ritmo</span><div class="py-tabs" role="group" aria-label="Semanas para calcular el ritmo">' + [[1, 'Última semana <small>(si sigue como la última semana)</small>'], [4, '4 semanas'], [8, '8 semanas'], [0, 'Toda la obra']].map(t => '<button type="button" class="py-tab r2-tab' + (E.ritmo === t[0] ? ' on' : '') + '" data-r2r="' + t[0] + '" aria-pressed="' + (E.ritmo === t[0]) + '">' + t[1] + '</button>').join('') + '</div></div>%TRAB%</div>';
     const pon = h => { const t0 = box ? box.scrollTop : 0; raiz.innerHTML = h; if(box) box.scrollTop = t0; };
     const claves = Object.keys(sem).sort();
-    if(!ar.length){ pon(cab + '<div class="rd-vacio">No hay partidas de cerámica con m² cargados.</div>'); return; }
-    if(!(K > 0)){ pon(cab + ctl.replace('%TRAB%', '') + '<div class="rd-vacio">Marca al menos una partida para ver la proyección.</div>'); return; }
-    if(hecho >= K - 0.001){ pon(cab + ctl.replace('%TRAB%', '') + '<div class="rd-vacio">Lo marcado ya está terminado: ' + fmt(K) + ' m².</div>'); return; }
-    if(!claves.length){ pon(cab + ctl.replace('%TRAB%', '') + '<div class="rd-vacio">Todavía no hay m² terminados con fecha en lo marcado.</div>'); return; }
+    if(!ar.length){ pon((opts.sinProy ? '' : cab) + '<div class="rd-vacio">No hay partidas de cerámica con m² cargados.</div>'); return; }
+    if(!(K > 0)){ pon((opts.sinProy ? '' : cab + ctl.replace('%TRAB%', '')) + '<div class="rd-vacio">Marca al menos una partida para ver la proyección.</div>'); return; }
+    if(hecho >= K - 0.001){ pon((opts.sinProy ? '' : cab + ctl.replace('%TRAB%', '')) + '<div class="rd-vacio">Lo marcado ya está terminado: ' + fmt(K) + ' m².</div>'); return; }
+    if(!claves.length){ pon((opts.sinProy ? '' : cab + ctl.replace('%TRAB%', '')) + '<div class="rd-vacio">Todavía no hay m² terminados con fecha en lo marcado.</div>'); return; }
     // ===== semanas, de lunes a domingo =====
     const l0 = claves[0] < rdLunes(R2_INICIO) ? claves[0] : rdLunes(R2_INICIO), S = [];
     for(let l = l0; l <= lunHoy; l = rdSuma(l, 7)) S.push({l, n: S.length + 1, fin: rdSuma(l, 6), m: sem[l] || 0, cur: l === lunHoy && hoy < rdSuma(l, 4)});
@@ -177,6 +177,7 @@ function renderRendimiento2(raiz, datos, esc, opts){
       s += '<line x1="' + f1(X(xHoy)) + '" y1="' + f1(Y(lleva)) + '" x2="' + f1(X(xe)) + '" y2="' + f1(Y(ye)) + '" stroke="var(--warn,#d99a00)" stroke-width="2" stroke-dasharray="7 4"/><circle cx="' + f1(X(xe)) + '" cy="' + f1(Y(ye)) + '" r="4" fill="var(--warn,#d99a00)" stroke="var(--panel)" stroke-width="2"/><text x="' + f1(X(xe) - 7) + '" y="' + f1(Y(ye) + 26) + '" font-size="10" text-anchor="end" fill="var(--warn,#d99a00)">' + fF(fEst).substring(0, 5) + '</text>'; }
     s += '<line x1="' + f1(X(xHoy)) + '" x2="' + f1(X(xHoy)) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="var(--sub)" stroke-dasharray="3 3"/><text x="' + f1(X(xHoy) - 4) + '" y="' + (H - B - 5) + '" font-size="10" text-anchor="end" fill="var(--sub)">hoy</text></svg></div>';
     h += s + '<div class="py-ley">' + leyLinea('var(--accent)', '', 'Real, al cierre de cada semana') + (base > 0 && xF > xPl ? leyLinea('var(--accent)', '2 4', 'Sin fecha por semana') : '') + (rit > 0 ? leyLinea('var(--warn,#d99a00)', '6 3', 'Proyección') : '') + leyLinea('var(--ok,#43a047)', '8 3', 'Plan oficial') + '</div>';
+    if(opts.sinProy) h = '';   // @@proy-en-oficina: Oficina Técnica muestra la proyección de término del panel (proyeccion.js) y de aquí deja solo el rendimiento semanal
     // ===== rendimiento semanal =====
     const dfs = (a, b) => { if(!(b > 0)) return {c: 'eq', t: '—'}; const p = Math.round((a - b) / b * 100); return p === 0 ? {c: 'eq', t: 'igual'} : p > 0 ? {c: 'up', t: '+' + p + ' %'} : {c: 'down', t: '−' + Math.abs(p) + ' %'}; };
     const fila = w => {
@@ -210,8 +211,10 @@ function renderRendimiento2(raiz, datos, esc, opts){
       + '<div class="r2-tb"' + (E.per !== 'sem' && E.altoTb ? ' style="min-height:' + E.altoTb + 'px"' : '') + '>' + (E.per === 'sem' ? tablaSem : tablaPer) + '</div>'   // @@rend-periodos: la tabla conserva el alto de la semanal para que la ventana no se mueva
       + '<details class="rd-nota"><summary>Cómo se calcula</summary>'
       + '<p>Cada partida cuenta entera en la semana (lunes a domingo) en que se marcó terminada. Lo marcado como terminado en sábado o domingo no entra al cálculo.</p>'
-      + '<p>Los checks de Partidas y Pisos eligen qué m² se cuentan. El botón "Solo piso y muro baño" cuenta únicamente esas dos partidas en los pisos 2 al 22.</p>'
+      + (opts.sinProy ? '' : (
+      '<p>Los checks de Partidas y Pisos eligen qué m² se cuentan. El botón "Solo piso y muro baño" cuenta únicamente esas dos partidas en los pisos 2 al 22.</p>'
       + '<p>El ritmo es el promedio de m² por semana de las semanas completas elegidas; la semana en curso (hasta el jueves) no entra. El término estimado sale de dividir lo que falta por ese ritmo, contando 5 días hábiles por semana (lunes a viernes), así que la fecha nunca cae en sábado ni domingo. La obra empieza a contar el 29/05/2026 y la fecha oficial es el 01/01/2027.</p>'
+      ))
       + '<p>En la tabla por períodos, Ceramistas son los distintos ceramistas que terminaron m² en el período, y Días trabajador son los días con asistencia de esos mismos ceramistas. Solo aparecen donde hay asistencia registrada. El ritmo y la proyección no usan la asistencia.</p></details>';
     pon(h);
     const tb = raiz.querySelector('.r2-tb'); if(tb && E.per === 'sem') E.altoTb = tb.offsetHeight;
